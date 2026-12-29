@@ -16,12 +16,45 @@ export const TITLE_MAX = 100
 export const ANNOUNCEMENT_MIN = 5
 export const ANNOUNCEMENT_MAX = 1000
 
+export type AnnouncementAudience = 'all' | 'only' | 'except' | 'test'
+
 export interface Announcement {
   id: string
   title: string
   body: string
   createdAt: string
   recipientCount: number
+  audience: AnnouncementAudience
+  /** Alıcı firma sayısı. */
+  companyCount: number
+  /** Okuyan firma sayısı; `null` bilinmiyor (bildirimi silinmiş eski duyuru). */
+  readCount: number | null
+  /** `only`: seçilenler, `except`: hariç tutulanlar (silinmiş firmalar yok, boş olabilir). Diğerlerinde `null`. */
+  companyNames: string[] | null
+}
+
+export interface AnnouncementInput {
+  /** Panel üretir: aynı kimlikle ikinci çağrı yeni bildirim göndermez. */
+  id: string
+  title: string
+  body: string
+  audience: AnnouncementAudience
+  /** Yalnız `only` / `except` için dolu. */
+  companyIds: string[]
+}
+
+export interface AnnounceResult {
+  sent: number
+  repeated: boolean
+  /** İlk gönderimin alıcı türü. */
+  audience: AnnouncementAudience
+}
+
+export interface AnnouncementRecipient {
+  companyId: string
+  companyName: string | null
+  read: boolean
+  readAt: string | null
 }
 
 export interface SupportSummary {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { ScrollText } from 'lucide-vue-next'
+import { Megaphone, ScrollText } from 'lucide-vue-next'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
@@ -11,6 +11,7 @@ import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
 import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
 import AdminCompanyWebDevices from './components/AdminCompanyWebDevices.vue'
 import AdminTrialForm from './components/AdminTrialForm.vue'
+import AnnouncementDialog from '../support/components/AnnouncementDialog.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -20,6 +21,12 @@ const company = useQuery({
   queryKey: ['admin', 'company', companyId],
   queryFn: () => api.admin.company(companyId.value),
 })
+
+const announcing = ref(false)
+const announcementPreset = computed(() => ({
+  audience: 'only' as const,
+  companyIds: [companyId.value],
+}))
 
 const tab = useQueryTab(['notes', 'notices', 'changes', 'devices'])
 const tabItems = computed(() => [
@@ -63,11 +70,21 @@ const tabItems = computed(() => [
               </p>
             </div>
           </div>
-          <Button as-child variant="outline">
-            <RouterLink :to="{ name: 'admin-logs', query: { company: company.data.value.id } }">
-              <ScrollText aria-hidden="true" />{{ $t('logs.companyLink') }}
-            </RouterLink>
-          </Button>
+          <div class="flex flex-wrap gap-2">
+            <Button variant="outline" @click="announcing = true">
+              <Megaphone aria-hidden="true" />{{ $t('announcements.toCompany') }}
+            </Button>
+            <Button as-child variant="outline">
+              <RouterLink :to="{ name: 'admin-logs', query: { company: company.data.value.id } }">
+                <ScrollText aria-hidden="true" />{{ $t('logs.companyLink') }}
+              </RouterLink>
+            </Button>
+          </div>
+          <AnnouncementDialog
+            :key="companyId"
+            v-model:open="announcing"
+            :preset="announcementPreset"
+          />
         </div>
         <AlertMessage v-if="company.data.value.deletion" variant="warning">
           {{

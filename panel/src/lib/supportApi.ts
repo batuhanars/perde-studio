@@ -3,6 +3,9 @@ import type {
   AdminSupportRow,
   AdminSupportThread,
   Announcement,
+  AnnouncementInput,
+  AnnouncementRecipient,
+  AnnounceResult,
   SupportCreateInput,
   SupportFilter,
   SupportListItem,
@@ -153,9 +156,19 @@ const realAdminSupport = {
   async close(id: string): Promise<void> {
     await rpc('admin_support_close', { p_request: id })
   },
-  /** Bildirim giden firma sayısını döner. */
-  async announce(title: string, body: string): Promise<number> {
-    return Number(await rpc('admin_announce', { p_title: title, p_body: body }))
+  async announce(input: AnnouncementInput): Promise<AnnounceResult> {
+    const r = (await rpc('admin_announce', {
+      p_id: input.id,
+      p_title: input.title,
+      p_body: input.body,
+      p_audience: input.audience,
+      p_company_ids: input.companyIds.length ? input.companyIds : null,
+    })) as Row
+    return {
+      sent: Number(r.sent),
+      repeated: r.repeated === true,
+      audience: str(r.audience) as AnnounceResult['audience'],
+    }
   },
   async announcements(): Promise<Announcement[]> {
     return ((await rpc('admin_announcements')) as Row[]).map((r) => ({
@@ -164,6 +177,18 @@ const realAdminSupport = {
       body: str(r.body),
       createdAt: str(r.created_at),
       recipientCount: Number(r.recipient_count),
+      audience: str(r.audience) as Announcement['audience'],
+      companyCount: Number(r.company_count),
+      readCount: r.read_count === null ? null : Number(r.read_count),
+      companyNames: Array.isArray(r.company_names) ? r.company_names.map(str) : null,
+    }))
+  },
+  async announcementRecipients(id: string): Promise<AnnouncementRecipient[]> {
+    return ((await rpc('admin_announcement_recipients', { p_id: id })) as Row[]).map((r) => ({
+      companyId: str(r.company_id),
+      companyName: strOrNull(r.company_name),
+      read: r.read === true,
+      readAt: strOrNull(r.read_at),
     }))
   },
   async deleteAnnouncement(id: string): Promise<void> {

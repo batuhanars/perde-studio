@@ -17,6 +17,8 @@ export interface MockCompany {
   orders: number
   createdAt: string
   isTest?: boolean
+  /** Sahibi pasif: sunucu duyuru alıcısı saymaz, panelin firma listesinden anlaşılmaz. */
+  ownerInactive?: boolean
   isFirstHundred?: boolean
 }
 

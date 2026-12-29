@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import type { SupportCreateInput, SupportFilter } from '@/types/support'
+import type { AnnouncementInput, SupportCreateInput, SupportFilter } from '@/types/support'
 import { api } from '@/lib/api'
 import { NOTIFICATIONS_KEY } from '@/composables/useNotifications'
 
@@ -92,14 +92,25 @@ export function useAnnouncements() {
   })
   const refresh = () => queryClient.invalidateQueries({ queryKey: ANNOUNCEMENTS_KEY })
   const announce = useMutation({
-    mutationFn: (v: { title: string; body: string }) => api.adminSupport.announce(v.title, v.body),
-    onSuccess: refresh,
+    mutationFn: (input: AnnouncementInput) => api.adminSupport.announce(input),
+    // Cevabı alınamayan istek gitmiş olabilir: her durumda geçmiş yenilenir.
+    onSettled: refresh,
   })
   const remove = useMutation({
     mutationFn: (id: string) => api.adminSupport.deleteAnnouncement(id),
     onSettled: refresh,
   })
   return { list, announce, remove }
+}
+
+/** Bir duyurunun okuyan / okumayan firmaları; `id` `null` ise istek atılmaz. */
+export function useAnnouncementRecipients(id: Ref<string | null>) {
+  return useQuery({
+    queryKey: computed(() => [...ANNOUNCEMENTS_KEY, id.value, 'recipients']),
+    queryFn: () => api.adminSupport.announcementRecipients(id.value!),
+    enabled: computed(() => id.value !== null),
+    refetchOnMount: 'always',
+  })
 }
 
 /** Sol menü rozeti: cevap bekleyen talep sayısı. */

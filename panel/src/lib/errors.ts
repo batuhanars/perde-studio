@@ -23,6 +23,8 @@ export type ApiErrorKind =
   | 'invalid_iban'
   | 'invalid_input'
   | 'update_required'
+  | 'no_recipients'
+  | 'company_without_owner'
   | 'edit_held'
   | 'order_cancelled'
   | 'permission'
@@ -93,6 +95,9 @@ const BILLING_MESSAGE_KINDS: Record<string, ApiErrorKind> = {
   invalid_days: 'invalid_input',
   invalid_price: 'invalid_input',
   invalid_input: 'invalid_input',
+  // duyuru alıcıları
+  no_recipients: 'no_recipients',
+  company_without_owner: 'company_without_owner',
   // destek talebi günlük/saatlik sınırı
   too_many: 'rate_limited',
 }

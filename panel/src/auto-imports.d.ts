@@ -153,6 +153,7 @@ declare global {
   const useAdminSupportList: typeof import('./composables/useSupport').useAdminSupportList
   const useAdminSupportThread: typeof import('./composables/useSupport').useAdminSupportThread
   const useAnimate: typeof import('@vueuse/core').useAnimate
+  const useAnnouncementRecipients: typeof import('./composables/useSupport').useAnnouncementRecipients
   const useAnnouncements: typeof import('./composables/useSupport').useAnnouncements
   const useArchiveSearch: typeof import('./composables/useArchiveSearch').useArchiveSearch
   const useArrayDifference: typeof import('@vueuse/core').useArrayDifference
@@ -610,6 +611,7 @@ declare module 'vue' {
     readonly useAdminSupportList: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportList']>
     readonly useAdminSupportThread: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportThread']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
+    readonly useAnnouncementRecipients: UnwrapRef<typeof import('./composables/useSupport')['useAnnouncementRecipients']>
     readonly useAnnouncements: UnwrapRef<typeof import('./composables/useSupport')['useAnnouncements']>
     readonly useArchiveSearch: UnwrapRef<typeof import('./composables/useArchiveSearch')['useArchiveSearch']>
     readonly useArrayDifference: UnwrapRef<typeof import('@vueuse/core')['useArrayDifference']>
