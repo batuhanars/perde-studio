@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { SHOWS_PHONE_LAYOUT } from '../../lib/deviceLayout';
 import { placeholder } from '../../lib/placeholder';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { PasswordField } from '../../components/shared/PasswordField';
@@ -12,8 +13,8 @@ import { signInErrorText } from './authTexts';
 import { PasswordResetForm } from './PasswordResetForm';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
-/** Marka rozetinin ekranın kısa kenarına oranı (piksel sabiti yok, kural 7). */
-const BADGE_RATIO = 0.12;
+/** Marka rozetinin ekranın kısa kenarına oranı (piksel sabiti yok, kural 7); telefonda oran büyür, yoksa rozet küçük kalır. */
+const BADGE_RATIO = SHOWS_PHONE_LAYOUT ? 0.28 : 0.12;
 
 /**
  * Giriş ekranı (Kimlik K2, contract §7.2). Alt metin ve kayıt bağlantısı yok (kayıt web'de, kural 6).
