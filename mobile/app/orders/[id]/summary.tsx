@@ -2,6 +2,8 @@ import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 
 import { measurementRouteDecision } from '@shared/domain/order';
+import { SHOWS_PHONE_LAYOUT } from '../../../src/lib/deviceLayout';
+import { PhoneMeasureRoute } from '../../../src/screens/phone/measure/PhoneMeasureRoute';
 import { OrderSummaryScreen } from '../../../src/screens/summary/OrderSummaryScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 
@@ -19,6 +21,7 @@ export default function Summary() {
 
   useFocusEffect(
     useCallback(() => {
+      if (SHOWS_PHONE_LAYOUT) return;
       const store = useMeasurementStore.getState();
       if (measurementRouteDecision(store.orders, id) === 'open' && store.selectedOrderId !== id) store.selectOrder(id);
     }, [id])
@@ -29,6 +32,9 @@ export default function Summary() {
   }
   const order = orders.find((candidate) => candidate.id === id);
   if (order === undefined) return <Redirect href="/customers" />;
+
+  // Telefonda iş sayfası gelene kadar (AT3) iş doğrudan ölçüde açılır.
+  if (SHOWS_PHONE_LAYOUT) return <PhoneMeasureRoute id={id} />;
 
   return <OrderSummaryScreen order={order} />;
 }

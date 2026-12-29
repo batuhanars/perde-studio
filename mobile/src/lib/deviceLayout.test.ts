@@ -1,4 +1,4 @@
-import { isPhoneSize, shouldShowPhonePrototype } from './deviceLayout';
+import { isPhoneSize, usesPhoneLayout } from './deviceLayout';
 
 describe('isPhoneSize', () => {
   it('kısa kenar 600 dp altındaysa telefon', () => {
@@ -18,10 +18,10 @@ describe('isPhoneSize', () => {
   });
 });
 
-describe('shouldShowPhonePrototype', () => {
-  it('yalnız anahtar açık VE cihaz telefonken', () => {
-    expect(shouldShowPhonePrototype(true, true)).toBe(true);
-    expect(shouldShowPhonePrototype(true, false)).toBe(false);
-    expect(shouldShowPhonePrototype(false, true)).toBe(false);
+describe('usesPhoneLayout', () => {
+  it('yalnız anahtar açık VE cihaz telefonken; anahtar kapalıyken telefon da tablet düzenini görür', () => {
+    expect(usesPhoneLayout(true, true)).toBe(true);
+    expect(usesPhoneLayout(true, false)).toBe(false);
+    expect(usesPhoneLayout(false, true)).toBe(false);
   });
 });

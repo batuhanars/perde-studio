@@ -22,11 +22,13 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AppText } from '../src/components/ui/AppText';
 import { configureIdGenerator } from '@shared/lib/id';
+import { SHOWS_PHONE_LAYOUT } from '../src/lib/deviceLayout';
 import { useReminderSync } from '../src/notifications/useReminderSync';
 import { useReminderTap } from '../src/notifications/useReminderTap';
 import { usePersistenceGate } from '../src/persistence/usePersistenceGate';
 import { AuthGate } from '../src/screens/auth/AuthGate';
-import { lockPhonePortrait } from '../src/screens/measurement/phone/lockPortrait';
+import { lockPhonePortrait } from '../src/screens/phone/lockPortrait';
+import { PhoneTopInset } from '../src/screens/phone/PhoneTopInset';
 import { AppUpdateBanner } from '../src/screens/update/AppUpdateBanner';
 import { SCREEN_BACKGROUND } from '../src/theme/screenBackground';
 
@@ -107,16 +109,19 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar hidden />
-      <View className="flex-1">
-        {/* Güncelleme bandı (Senkron K5): kabuğun üstünde, her ekranda; giriş anahtarından bağımsız. */}
-        <AppUpdateBanner />
+      {/* Tablet tam ekran; telefonda durum çubuğu görünür. */}
+      {SHOWS_PHONE_LAYOUT ? <StatusBar style="dark" /> : <StatusBar hidden />}
+      <PhoneTopInset>
         <View className="flex-1">
-          <AuthGate>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
-          </AuthGate>
+          {/* Güncelleme bandı (Senkron K5): kabuğun üstünde, her ekranda; giriş anahtarından bağımsız. */}
+          <AppUpdateBanner />
+          <View className="flex-1">
+            <AuthGate>
+              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }} />
+            </AuthGate>
+          </View>
         </View>
-      </View>
+      </PhoneTopInset>
     </SafeAreaProvider>
   );
 }

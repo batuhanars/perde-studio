@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
 
+import { SHOWS_PHONE_LAYOUT } from '../../src/lib/deviceLayout';
+import { PhoneShell } from '../../src/screens/phone/PhoneShell';
 import { AppShell } from '../../src/screens/shell/AppShell';
 import { SCREEN_BACKGROUND } from '../../src/theme/screenBackground';
 
@@ -26,8 +28,10 @@ import { SCREEN_BACKGROUND } from '../../src/theme/screenBackground';
  * `customers/[id]` varsayılan kaymayı korur.
  */
 export default function ShellLayout() {
+  // Telefonda rail yerine alt sekme çubuğu; yollar aynı.
+  const Shell = SHOWS_PHONE_LAYOUT ? PhoneShell : AppShell;
   return (
-    <AppShell>
+    <Shell>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BACKGROUND } }}>
         <Stack.Screen name="customers/index" options={{ animation: 'none' }} />
         <Stack.Screen name="supply/index" options={{ animation: 'none' }} />
@@ -36,6 +40,6 @@ export default function ShellLayout() {
         <Stack.Screen name="report/index" options={{ animation: 'none' }} />
         <Stack.Screen name="settings/index" options={{ animation: 'none' }} />
       </Stack>
-    </AppShell>
+    </Shell>
   );
 }

@@ -2,6 +2,8 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 
 import { measurementRouteDecision } from '@shared/domain/order';
+import { SHOWS_PHONE_LAYOUT } from '../../../src/lib/deviceLayout';
+import { PhoneMeasureRoute } from '../../../src/screens/phone/measure/PhoneMeasureRoute';
 import { MeasurementScreen } from '../../../src/screens/measurement/MeasurementScreen';
 import { useMeasurementStore } from '../../../src/store/measurementStore';
 
@@ -25,7 +27,8 @@ export default function Measurement() {
   const selectOrder = useMeasurementStore((state) => state.selectOrder);
 
   const decision = measurementRouteDecision(orders, id);
-  const needsSelect = decision === 'open' && selectedOrderId !== id;
+  // Telefonda seçimi `PhoneMeasureRoute` yapar (yalnız ekran öndeyken).
+  const needsSelect = !SHOWS_PHONE_LAYOUT && decision === 'open' && selectedOrderId !== id;
 
   useEffect(() => {
     if (needsSelect) selectOrder(id);
@@ -34,6 +37,7 @@ export default function Measurement() {
   if (decision !== 'open') {
     return <Redirect href="/customers" />;
   }
+  if (SHOWS_PHONE_LAYOUT) return <PhoneMeasureRoute id={id} />;
   if (needsSelect) {
     return null;
   }

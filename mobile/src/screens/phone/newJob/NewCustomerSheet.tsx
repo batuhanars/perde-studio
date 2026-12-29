@@ -1,0 +1,34 @@
+import { useState } from 'react';
+
+import { isCustomerInputComplete } from '@shared/domain/customer';
+import { AppText } from '../../../components/ui/AppText';
+import { BottomSheet } from '../BottomSheet';
+import { PhoneButton } from '../PhoneButton';
+import { PhoneTextField } from '../PhoneTextField';
+
+interface NewCustomerSheetProps {
+  initialName: string;
+  initialPhone: string;
+  onClose: () => void;
+  onSubmit: (input: { name: string; phone: string; address: string }) => void;
+}
+
+export function NewCustomerSheet({ initialName, initialPhone, onClose, onSubmit }: NewCustomerSheetProps) {
+  const [name, setName] = useState(initialName);
+  const [phone, setPhone] = useState(initialPhone);
+  const [address, setAddress] = useState('');
+
+  return (
+    <BottomSheet title="Yeni Müşteri" onClose={onClose}>
+      <AppText variant="subtitle">Ad ve telefon zorunludur. Adresi sonra da girebilirsiniz.</AppText>
+      <PhoneTextField label="Ad Soyad" value={name} onChangeText={setName} autoCapitalize="words" />
+      <PhoneTextField label="Telefon" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+      <PhoneTextField label="Adres (isteğe bağlı)" value={address} onChangeText={setAddress} autoCapitalize="words" />
+      <PhoneButton
+        label="Kaydet ve İş Aç"
+        disabled={!isCustomerInputComplete({ name, phone })}
+        onPress={() => onSubmit({ name, phone, address })}
+      />
+    </BottomSheet>
+  );
+}
