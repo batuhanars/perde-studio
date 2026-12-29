@@ -93,7 +93,7 @@ export const LAYOUT = {
 } as const;
 
 /**
- * Telefonda eklenen pencerenin tuvaldeki yeri bu kutu genişliğine göre hesaplanır (Telefon T0 §4): telefonun
+ * Telefonda eklenen pencerenin tuvaldeki yeri bu kutu genişliğine göre hesaplanır (AT1 §6): telefonun
  * kendi genişliği verilirse pencereler tablette üst üste biner. Tabletin EN DAR kutusu seçildi: genişlik birimi
  * kutu daraldıkça büyür, bu yüzden bu referansla konan pencere hiçbir tablette binmez (geniş tablette aralık açılır).
  */
