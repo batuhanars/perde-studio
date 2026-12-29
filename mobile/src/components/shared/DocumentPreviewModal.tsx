@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 import Pdf from 'react-native-pdf';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SHOWS_PHONE_LAYOUT } from '../../lib/deviceLayout';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
 
@@ -49,18 +50,23 @@ function BarButton({ label, onPress, disabled = false }: { label: string; onPres
 export function DocumentPreviewModal({ uri, title, onShare, onPrint, onClose, actionsDisabled = false, toolbar, emptyText = null }: DocumentPreviewModalProps) {
   const insets = useSafeAreaInsets();
   const [failed, setFailed] = useState(false);
+  const heading = (
+    <AppText variant="body" className="flex-1 text-center font-sans-bold text-base text-text" numberOfLines={1}>
+      {title}
+    </AppText>
+  );
 
   return (
     <Modal visible animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View className="flex-1 bg-page" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <View className="flex-row items-center gap-2.5 border-b border-line-softer bg-white px-4 py-2.5">
           <BarButton label="Kapat" onPress={onClose} />
-          <AppText variant="body" className="flex-1 text-center font-sans-bold text-base text-text" numberOfLines={1}>
-            {title}
-          </AppText>
+          {SHOWS_PHONE_LAYOUT ? <View className="flex-1" /> : heading}
           <BarButton label="Paylaş" onPress={onShare} disabled={actionsDisabled} />
           <BarButton label="Yazdır" onPress={onPrint} disabled={actionsDisabled} />
         </View>
+        {/* Telefonda başlık düğmelerin arasına sığmaz, kendi satırında durur. */}
+        {SHOWS_PHONE_LAYOUT && <View className="flex-row bg-white px-4 py-2">{heading}</View>}
         {toolbar}
 
         {emptyText !== null ? (
