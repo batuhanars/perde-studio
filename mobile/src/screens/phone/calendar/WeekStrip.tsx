@@ -1,7 +1,10 @@
+import { DateTimePickerAndroid, type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, type NativeScrollEvent, type NativeSyntheticEvent, Pressable, useWindowDimensions, View } from 'react-native';
 
+import { deliveryDateFromPicker, deliveryDateToPickerValue } from '@shared/domain/orderSummary';
 import { AppText } from '../../../components/ui/AppText';
+import { MaterialIcons } from '../../../components/ui/Icon';
 import { addDays } from '../../../store/calendarStore';
 import { TOUCH } from '../../../theme/layout';
 import { dayTitle } from '../today/todayText';
@@ -61,6 +64,19 @@ export function WeekStrip({ selected, today, isMarked, onSelect }: WeekStripProp
     list.current?.scrollToIndex({ index: target, animated: near });
   }, [target]);
 
+  /** Uzak güne tek seferde gitmek için sistemin ay takvimi; şeridin sınırları dışı seçilemez. */
+  function pickDate() {
+    DateTimePickerAndroid.open({
+      value: deliveryDateToPickerValue(selected) ?? new Date(),
+      mode: 'date',
+      minimumDate: deliveryDateToPickerValue(addDays(origin, -WEEKS_EACH_SIDE * 7)) ?? undefined,
+      maximumDate: deliveryDateToPickerValue(addDays(origin, WEEKS_EACH_SIDE * 7)) ?? undefined,
+      onChange: (event: DateTimePickerEvent, date?: Date) => {
+        if (event.type === 'set' && date !== undefined) onSelect(deliveryDateFromPicker(date));
+      },
+    });
+  }
+
   function settle(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const index = Math.round(event.nativeEvent.contentOffset.x / width);
     const weeks = index - shown.current;
@@ -80,7 +96,18 @@ export function WeekStrip({ selected, today, isMarked, onSelect }: WeekStripProp
   return (
     <View className="gap-1 border-b border-line bg-white pb-2 pt-1">
       <View className="flex-row items-center px-4" style={{ minHeight: TOUCH.rowMin }}>
-        <AppText className="flex-1 font-sans-bold text-[16px]">{weekTitle(selected)}</AppText>
+        <View className="flex-1 flex-row">
+          <Pressable
+            onPress={pickDate}
+            accessibilityRole="button"
+            accessibilityLabel={`${weekTitle(selected)}, tarih seç`}
+            className="flex-row items-center gap-1 pr-3"
+            style={{ minHeight: TOUCH.rowMin }}
+          >
+            <AppText className="font-sans-bold text-[16px]">{weekTitle(selected)}</AppText>
+            <MaterialIcons name="expand-more" size={22} className="text-text-secondary" />
+          </Pressable>
+        </View>
         {selected !== today && (
           <Pressable
             onPress={() => onSelect(today)}

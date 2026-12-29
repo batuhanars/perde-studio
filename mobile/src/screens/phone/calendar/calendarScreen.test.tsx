@@ -16,6 +16,12 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), useFoc
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('../../../components/ui/Icon', () => ({ MaterialIcons: () => null }));
 jest.mock('../../../remote/config', () => ({ AUTH_ENABLED: true, isRemoteConfigured: () => true }));
+const mockOpenPicker = jest.fn();
+jest.mock('@react-native-community/datetimepicker', () => ({
+  __esModule: true,
+  default: () => null,
+  DateTimePickerAndroid: { open: (options: unknown) => mockOpenPicker(options) },
+}));
 jest.mock('../PhoneBell', () => ({ PhoneBell: () => null }));
 jest.mock('expo-sqlite/kv-store', () => ({ __esModule: true, default: { getItemSync: () => null, setItemSync: () => {}, removeItemSync: () => {} } }));
 let mockReadOnly = false;
@@ -101,6 +107,16 @@ it('kaydırınca hafta değişir, "Bugün" geri döner', async () => {
   expect(text()).not.toContain('Ölçü · Ayşe Yılmaz');
   await press('Bugün');
   expect(text()).toContain('28 Aralık - 3 Ocak');
+});
+
+it('hafta başlığından seçilen uzak güne gider; vazgeçince yerinde kalır', async () => {
+  show(<CalendarScreen />);
+  await press(/tarih seç/);
+  const { onChange } = mockOpenPicker.mock.calls[0][0];
+  act(() => onChange({ type: 'dismissed' }));
+  expect(text()).toContain('28 Aralık - 3 Ocak');
+  act(() => onChange({ type: 'set' }, new Date(2027, 2, 18)));
+  expect(text()).toContain('15 - 21 Mart');
 });
 
 it('salt okunurda yazan düğmeler çizilmez', async () => {
