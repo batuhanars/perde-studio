@@ -1,4 +1,4 @@
--- Telefon uygulamasina anlik bildirim (FCM), contract ANDROID_TELEFON §6g. Yalniz ekleme.
+-- Uygulamaya (telefon ve tablet) anlik bildirim (FCM), contract ANDROID_TELEFON §6g. Yalniz ekleme.
 -- Metinde musteri adi, telefon, adres, not YOKTUR: yapisal alanlardan uretilir.
 
 -- ---------------------------------------------------------------------------

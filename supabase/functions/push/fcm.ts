@@ -1,4 +1,4 @@
-// FCM HTTP v1 (telefon uygulaması). Deno'ya özel hiçbir şey yok: `fetch` dışarıdan verilir, testte sahtesi kullanılır.
+// FCM HTTP v1 (telefon ve tablet uygulaması). Deno'ya özel hiçbir şey yok: `fetch` dışarıdan verilir, testte sahtesi kullanılır.
 // Kayda cihaz kaydı, metin ya da anahtar yazılmaz.
 
 export interface AppMessage {
