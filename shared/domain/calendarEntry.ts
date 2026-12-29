@@ -5,6 +5,13 @@
 export type CalendarEntryKind = 'measure' | 'install' | 'arrival' | 'other';
 export const CALENDAR_ENTRY_KINDS: readonly CalendarEntryKind[] = ['measure', 'install', 'arrival', 'other'];
 
+export const CALENDAR_ENTRY_KIND_LABELS: Record<CalendarEntryKind, string> = {
+  measure: 'Ölçü',
+  install: 'Montaj',
+  arrival: 'Ürün gelecek',
+  other: 'Diğer',
+};
+
 export const ENTRY_TITLE_MAX = 120;
 export const ENTRY_NOTE_MAX = 1000;
 
@@ -77,4 +84,13 @@ export function entriesByDay(entries: readonly CalendarEntry[]): Record<string, 
       entries.filter((entry) => entry.day === day).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99')),
     ])
   );
+}
+
+/** Kaydın kime ya da neye ait olduğu: müşteri; yoksa marka ve başlık. */
+export function calendarEntrySubject(
+  entry: Pick<CalendarEntry, 'title'>,
+  customerName: string | undefined,
+  brandName: string | undefined
+): string {
+  return customerName ?? ([brandName, entry.title].filter(Boolean).join(', ') || '—');
 }

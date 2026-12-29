@@ -368,6 +368,14 @@ export function formatQuantity(quantity: number | null, unit: QuantityUnit): str
   return `${quantity.toFixed(2).replace('.', ',')} ${unit === 'mt' ? 'mt' : 'm²'}`;
 }
 
+/** Grafik sütununun üstündeki kısa tutar: `950`, `5,3 B` (B = bin TL). */
+export function compactAmount(amount: number): string {
+  if (amount < 1000) return formatMoneyAmount(Math.round(amount));
+  const tenths = Math.round(amount / 100);
+  const fraction = tenths % 10;
+  return `${formatMoneyAmount(Math.floor(tenths / 10))}${fraction === 0 ? '' : `,${fraction}`} B`;
+}
+
 /**
  * Para tutarının sayı kısmı (F11): binlik nokta; tam sayıysa ondalıksız
  * ("6.499"), değilse 2 ondalık virgüllü ("6.498,70"). Kuruşa yuvarlanır,

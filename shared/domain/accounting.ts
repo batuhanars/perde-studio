@@ -218,6 +218,14 @@ export function receivables(orders: readonly Order[], customers: readonly Custom
   };
 }
 
+/** En yüksek alacaklı işler (ana sayfanın kısa listesi); eşit tutarda küçük iş numarası önce. */
+export function topReceivables(data: Receivables, count: number): (ReceivableJob & { customerName: string | null })[] {
+  return data.customers
+    .flatMap((customer) => customer.jobs.map((job) => ({ ...job, customerName: customer.customerName })))
+    .sort((a, b) => b.remaining - a.remaining || a.number - b.number)
+    .slice(0, count);
+}
+
 export interface UpcomingDelivery {
   orderId: string;
   number: number;

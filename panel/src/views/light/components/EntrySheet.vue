@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { CalendarEntry } from '@shared/domain/calendarEntry'
-import { compareOrdersNewestFirst } from '@shared/domain/archiveSearch'
+import { customerOpenOrders } from '@shared/domain/archiveSearch'
 import type { Customer } from '@shared/domain/customer'
-import { activeOrders, isOrderOpen } from '@shared/domain/order'
 import BottomSheet from './BottomSheet.vue'
 import ContactActions from './ContactActions.vue'
 import JobRow from './JobRow.vue'
@@ -24,9 +23,7 @@ const description = computed(() =>
     : '',
 )
 const openJobs = computed(() =>
-  activeOrders(companyData.data.value?.orders ?? [])
-    .filter((order) => order.customerId === props.customer?.id && isOrderOpen(order))
-    .sort(compareOrdersNewestFirst),
+  customerOpenOrders(companyData.data.value?.orders ?? [], props.customer?.id),
 )
 </script>
 

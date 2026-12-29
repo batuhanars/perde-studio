@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { receivables, upcomingDeliveries } from '@shared/domain/accounting'
+import { receivables, topReceivables, upcomingDeliveries } from '@shared/domain/accounting'
 import { formatOrderNumber } from '@shared/domain/order'
 import { formatMoney } from '@shared/domain/pricing'
 import { notInShopCount, orderSupplyCounts } from '@shared/domain/supplyStatus'
@@ -32,12 +32,7 @@ const deliveries = computed(() => {
 const debts = computed(() =>
   state.value ? receivables(state.value.orders, state.value.customers, today.value) : null,
 )
-const topDebts = computed(() =>
-  (debts.value?.customers ?? [])
-    .flatMap((c) => c.jobs.map((job) => ({ ...job, customerName: c.customerName })))
-    .sort((a, b) => b.remaining - a.remaining || a.number - b.number)
-    .slice(0, TOP_RECEIVABLES),
-)
+const topDebts = computed(() => (debts.value ? topReceivables(debts.value, TOP_RECEIVABLES) : []))
 
 /** Gün kutusu: sayı + altındaki söz; bugün teslimde tek söz. */
 function dayBox(daysLeft: number): { value: string; unit: string } {

@@ -17,7 +17,7 @@ import {
 } from './customer';
 import { customerStatusSummaries, matchesCustomerStatus, type CustomerStatusFilter } from './customerStatus';
 import type { Order } from './order';
-import { orderSummary } from './order';
+import { activeOrders, isOrderOpen, orderSummary } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
 import { PRODUCT_TYPES, productTypeLabel } from './productTypes';
 import type { Room } from './types';
@@ -63,6 +63,13 @@ export function compareOrdersNewestFirst(a: Pick<Order, 'orderDate' | 'number'>,
   const dayB = orderDay(b.orderDate);
   if (dayA !== dayB) return dayA < dayB ? 1 : -1;
   return b.number - a.number;
+}
+
+/** Müşterinin açık işleri (tamamlanmamış, iptal ve arşivli değil), yeniden eskiye. */
+export function customerOpenOrders(orders: readonly Order[], customerId: string | null | undefined): Order[] {
+  return activeOrders(orders)
+    .filter((order) => order.customerId === customerId && isOrderOpen(order))
+    .sort(compareOrdersNewestFirst);
 }
 
 /**

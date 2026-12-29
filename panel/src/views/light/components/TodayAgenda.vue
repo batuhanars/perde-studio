@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Phone } from 'lucide-vue-next'
-import type { CalendarEntry } from '@shared/domain/calendarEntry'
+import { calendarEntrySubject, type CalendarEntry } from '@shared/domain/calendarEntry'
 import { useCalendarEntries } from '@/composables/useCalendar'
 import { entryItem } from '@/views/calendar/calendarItems'
 import EntrySheet from './EntrySheet.vue'
@@ -30,7 +30,7 @@ const rows = computed(() =>
       const customer = entry.customerId ? (customers.value.get(entry.customerId) ?? null) : null
       const brand = entry.brandId ? brands.value.get(entry.brandId) : undefined
       const item = entryItem(entry, { customer: customer?.name, brand }, t)
-      const subject = customer?.name ?? ([brand, entry.title].filter(Boolean).join(', ') || '—')
+      const subject = calendarEntrySubject(entry, customer?.name, brand)
       return { entry, customer, item, subject }
     }),
 )
