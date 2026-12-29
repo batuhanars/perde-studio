@@ -58,7 +58,7 @@ test('imzalı JWT ile erişim anahtarı alır, bir kez; iletiyi adsız metinle g
   assert.deepEqual(message.data, { id: 'n1', kind: 'appointment_soon', orderId: '', refId: 'e1', refDate: '2027-03-10' })
   assert.equal(message.android.ttl, '21600s')
   assert.equal(message.android.priority, 'HIGH')
-  assert.equal(message.android.notification.channel_id, 'reminders')
+  assert.equal(message.android.notification.channel_id, 'reminders-2')
   assert.equal(message.android.notification.color, '#16304E')
 })
 

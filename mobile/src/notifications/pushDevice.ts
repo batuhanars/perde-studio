@@ -2,8 +2,11 @@ import { installForegroundHandler, loadNotifications } from './reminderScheduler
 
 /** Cihazın bildirim izni, kanalı ve FCM cihaz kaydı (`expo-notifications`; Expo bildirim servisi kullanılmaz). */
 
-export const PUSH_CHANNEL_ID = 'reminders'; // sunucunun gönderdiği `channel_id` ile aynı
+// Sunucunun gönderdiği `channel_id` ile aynı. Android kurulmuş kanalın titreşimini değiştirmez: ayar değişirse ad da değişir.
+export const PUSH_CHANNEL_ID = 'reminders-2';
 export const PUSH_CHANNEL_NAME = 'Hatırlatmalar';
+/** Bekle, titre, dur, titre (ms): ses açıkken de cepte fark edilsin (sahibi, 2026-12-29). */
+const VIBRATION_PATTERN = [0, 700, 300, 700];
 const BRAND_COLOR = '#16304E';
 const DEVICE_TIMEOUT_MS = 8_000;
 
@@ -22,7 +25,8 @@ async function ensurePushChannel(): Promise<void> {
   await notifications.setNotificationChannelAsync(PUSH_CHANNEL_ID, {
     name: PUSH_CHANNEL_NAME,
     importance: notifications.AndroidImportance.HIGH,
-    enableVibrate: true, // verilmezse bazı cihazlarda titremez
+    enableVibrate: true,
+    vibrationPattern: VIBRATION_PATTERN,
     lightColor: BRAND_COLOR,
   });
 }

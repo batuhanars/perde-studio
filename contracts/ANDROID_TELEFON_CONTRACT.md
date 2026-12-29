@@ -244,7 +244,7 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - Açıkken her açılışta ve kayıt değişince sunucuya yazılır (günde bir kez yeter). Kapatınca ve **çıkışta** kayıt silinir; çıkışta internet yoksa cihazdaki FCM kaydı da geçersiz kılınır ki eski hesabın bildirimi gelmesin.
 - Sunucu kaydı başarılıysa yerel teslim hatırlatması iptal edilir ve kurulmaz; kapatılınca ya da kayıt yoksa yerel olan geri gelir.
 - Dokununca: iş türleri iş sayfası (tablette iş özeti), takvim türleri kaydın günü (`calendarNoticeHref` ile aynı karar), diğerleri Bildirimler ekranı (tablette zil paneli). Kapalı uygulamada da çalışır; iş o cihazda yoksa Bildirimler açılır. Dokunulan bildirim okundu olur.
-- Uygulama açıkken bildirim gelirse gösterilir, zil sayısı yenilenir. Kanal adı `Hatırlatmalar`, küçük ikon mevcut tek renkli simge, renk marka lacivertidir.
+- Uygulama açıkken bildirim gelirse gösterilir, zil sayısı yenilenir. Kanal adı `Hatırlatmalar`, küçük ikon mevcut tek renkli simge, renk marka lacivertidir. Ses açıkken de iki kez uzun titrer (sahibi, 2026-12-29).
 - Aynı telefonda panelin bildirimi de açıksa ikisi de gelir; sunucu aynı telefon olduğunu bilemez. Otomatik kapatma yapılmaz, sahibine söylenir.
 
 **Kabul:**

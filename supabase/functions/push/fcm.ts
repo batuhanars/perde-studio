@@ -30,7 +30,7 @@ const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging'
 const TTL = '21600s' // web ile aynı: 6 saat
 const TIMEOUT_MS = 10000
 const PARALLEL = 20
-const CHANNEL_ID = 'reminders' // uygulamadaki kanalla aynı
+const CHANNEL_ID = 'reminders-2' // uygulamadaki kanalla aynı
 const COLOR = '#16304E'
 
 export function parseServiceAccount(raw: string | undefined): ServiceAccount | null {
