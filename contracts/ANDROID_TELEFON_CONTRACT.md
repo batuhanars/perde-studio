@@ -193,6 +193,27 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **PM denetimi 2026-12-29:** jest 3579/3579. Emülatörde 360 dp: randevu ekleme, düzenleme, yapıldı/geri al, silme, çevrimdışı ret ve yeniden kaydetme; geri tuşu ekleme düğmesini kapatır. Tablet 1280x800 ikonları görüldü.
 411 dp ve hafta şeridini kaydırma da görüldü. **Denenmedi:** panelde aynı randevunun görünmesi, yeni müşteriyle randevu.
 
+## 6f. AT4c ayrıntısı: tablette Takvim, telefonda kayan hafta şeridi (sahibi onayı 2026-12-29)
+
+**Kim neyi girer:** panel ve tablet dört türü de ekler (Ölçü, Montaj, Ürün gelecek, Diğer). Telefon hepsini görür, yalnız randevu (Ölçü, Montaj) ekler.
+
+**Tablet (dev):**
+- Sol menüde Müşteriler'in hemen altında `Takvim` (`/calendar`). Telefon düzeni bugünkü gibi kendi ekranını açar.
+- Solda ay tablosu (panelin `CalendarMonthGrid` ve `calendarItems` davranışı: pazartesi başlar, teslimler + kayıtlar, sığmayan için "+N"), sağda seçili günün teslimleri ve kayıtları. Ay değiştirme okları, başka aya ya da güne gidince `Bugün`. Teslime dokununca iş özeti.
+- Kayıt ekle / düzenle / Yapıldı / Geri Al / Sil: panelin `CalendarEntrySheet` alanları (Ürün gelecek: marka ve/veya ne geleceği; Diğer: başlık). Sözler panelle aynı. Tabletin mevcut pencere kalıbı (`FormModal`), 1366x1024'e göre oran, dar tablette bozulmaz.
+- Veri aynı `calendarStore`; ay aralığı en çok 42 gün okunur (sunucu sınırı 62). Çevrimdışı görülen günler okunur, yazılmaz. Salt okunur hesapta yazma düğmesi yok. Girişsiz derlemede yalnız teslimler.
+- Randevu bildirimi tablette de kaydı takvimde açar. Bugün tablet bildirimden nereye gidiyorsa ve bozulmuyorsa önce onu raporla.
+- Şema, RPC, panel değişmez; yeni paket yok.
+
+**Telefon (PM):** hafta şeridi parmakla kayar ve haftaya oturur, oklar kalkar, `Bugün` yalnız başka gündeyken görünür; komşu haftalar önceden okunur. "+ Yeni İş" ve "+ Randevu" aşağı kaydırınca `+` olur, yukarı kaydırınca yazısı döner.
+
+**Yayından sonra (sahibi onayı):** ürün "Sipariş verildi" yapılırken isteğe bağlı "Ne zaman gelecek?"; tarih takvimde kendiliğinden görünür, "Mağazada" yapılınca kapanır. Elle "Ürün gelecek" kaydı bununla birlikte kalır.
+
+- [ ] tsc temiz, jest tamamı geçer; yeni testler: ay ızgarası sınırları, dört türün form kuralı, salt okunur, telefon formunda yalnız iki tür
+- [ ] Tablet 1280x800: ay, gün, dört tür ekleme, düzenleme, Yapıldı, silme, çevrimdışı
+- [ ] Telefon 360 dp: şerit parmağı izler, düğme küçülür
+- [ ] Sahibi tablet görünümünü ve telefonunu dener
+
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
 - Play uygulaması bugün telefona da kuruluyor (sahibi, 2026-12-29). Kapatılmayacak: konsolda bütün telefonları dışlama yok, çözüm telefon sürümü.
