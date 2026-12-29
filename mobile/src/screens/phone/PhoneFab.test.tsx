@@ -22,12 +22,6 @@ const both = [
 beforeEach(() => jest.clearAllMocks());
 afterEach(() => act(() => tree.unmount()));
 
-test('tek eylem doğrudan çalışır', () => {
-  act(() => void (tree = create(<PhoneFab actions={[both[0]]} />)));
-  press('Yeni İş');
-  expect(job).toHaveBeenCalledTimes(1);
-});
-
 test('iki eylem + ile belirir; seçince çalışır ve kapanır', () => {
   act(() => void (tree = create(<PhoneFab actions={both} />)));
   expect(find('Randevu Ekle')).toBeUndefined();
@@ -52,11 +46,4 @@ test('geri tuşu ve boşluğa dokunma yalnız düğmeleri kapatır', () => {
   press('Kapat');
   expect(find('Yeni İş')).toBeUndefined();
   expect(job).not.toHaveBeenCalled();
-});
-
-test('küçülünce yazı gider, ad ve işlev kalır', () => {
-  act(() => void (tree = create(<PhoneFab actions={[both[0]]} compact />)));
-  expect(JSON.stringify(tree.toJSON())).not.toContain('"children":["Yeni İş"]');
-  press('Yeni İş');
-  expect(job).toHaveBeenCalledTimes(1);
 });

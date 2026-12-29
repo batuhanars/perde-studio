@@ -106,7 +106,7 @@ it('kaydırınca hafta değişir, "Bugün" geri döner', async () => {
 it('salt okunurda yazan düğmeler çizilmez', async () => {
   mockReadOnly = true;
   show(<CalendarScreen />);
-  expect(button('Randevu')).toBeUndefined();
+  expect(button('+ Randevu Ekle')).toBeUndefined();
   await press(/Ölçü · Ayşe/);
   for (const label of ['Yapıldı', 'Düzenle', 'Sil']) expect(button(label)).toBeUndefined();
 });

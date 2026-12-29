@@ -205,13 +205,13 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - Randevu bildirimi tablette de kaydı takvimde açar. Bugün tablet bildirimden nereye gidiyorsa ve bozulmuyorsa önce onu raporla.
 - Şema, RPC, panel değişmez; yeni paket yok.
 
-**Telefon (PM):** hafta şeridi parmakla kayar ve haftaya oturur, oklar kalkar, `Bugün` yalnız başka gündeyken görünür; komşu haftalar önceden okunur. "+ Yeni İş" ve "+ Randevu" aşağı kaydırınca `+` olur, yukarı kaydırınca yazısı döner.
+**Telefon (PM):** hafta şeridi parmakla kayar ve haftaya oturur, oklar kalkar, `Bugün` yalnız başka gündeyken görünür; komşu haftalar önceden okunur. Sağ alttaki `+` yalnız Bugün'de; İşler ve Takvim'de ekleme düğmesi listenin başında, listeyle kayar (sahibi, 2026-12-29).
 
 **Yayından sonra (sahibi onayı):** ürün "Sipariş verildi" yapılırken isteğe bağlı "Ne zaman gelecek?"; tarih takvimde kendiliğinden görünür, "Mağazada" yapılınca kapanır. Elle "Ürün gelecek" kaydı bununla birlikte kalır.
 
 - [ ] tsc temiz, jest tamamı geçer; yeni testler: ay ızgarası sınırları, dört türün form kuralı, salt okunur, telefon formunda yalnız iki tür
 - [ ] Tablet 1280x800: ay, gün, dört tür ekleme, düzenleme, Yapıldı, silme, çevrimdışı
-- [ ] Telefon 360 dp: şerit parmağı izler, düğme küçülür
+- [ ] Telefon 360 dp: şerit parmağı izler, ekleme düğmesi liste başında
 - [ ] Sahibi tablet görünümünü ve telefonunu dener
 
 ## 7. Yayın

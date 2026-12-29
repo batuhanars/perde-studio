@@ -9,8 +9,7 @@ import { addDays, dayAgenda, useCalendarStore } from '../../../store/calendarSto
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { JobSection } from '../job/JobSection';
-import { FAB_CLEARANCE, PhoneFab } from '../PhoneFab';
-import { useScrollCompact } from '../useScrollCompact';
+import { PhoneButton } from '../PhoneButton';
 import { PhoneHeader } from '../PhoneHeader';
 import { dayTitle } from '../today/todayText';
 import { AgendaList } from './AgendaList';
@@ -37,7 +36,6 @@ export function CalendarScreen() {
   const [selected, setSelected] = useState(today);
   const [modal, setModal] = useState<EntryModal>(null);
   const [pulled, setPulled] = useState(false);
-  const { compact, onScroll } = useScrollCompact();
   const monday = mondayOf(selected);
 
   // Komşu haftalar da okunur: şerit kayarken noktalar hazır olsun.
@@ -70,11 +68,12 @@ export function CalendarScreen() {
       <WeekStrip selected={selected} today={today} isMarked={isMarked} onSelect={setSelected} />
       <CalendarNotice />
       <ScrollView
-        onScroll={onScroll}
-        scrollEventThrottle={32}
-        contentContainerStyle={{ gap: 20, padding: 16, paddingBottom: FAB_CLEARANCE }}
+        contentContainerStyle={{ gap: 20, padding: 16 }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
+        {writable && (
+          <PhoneButton label={`+ ${CALENDAR_TEXT.add}`} tone="dashed" onPress={() => setModal({ view: 'form', entry: null, day: selected })} />
+        )}
         {jobs.length > 0 && (
           <JobSection title="Teslimler">
             <DeliveryList jobs={jobs} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
@@ -93,12 +92,6 @@ export function CalendarScreen() {
           )}
         </JobSection>
       </ScrollView>
-      {writable && (
-        <PhoneFab
-          compact={compact}
-          actions={[{ icon: 'addAppointment', label: CALENDAR_TEXT.addShort, onPress: () => setModal({ view: 'form', entry: null, day: selected }) }]}
-        />
-      )}
       <EntryModals modal={modal} rows={rows} onChange={setModal} onSaved={setSelected} />
     </View>
   );
