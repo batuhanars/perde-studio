@@ -1,0 +1,39 @@
+import { Pressable } from 'react-native';
+
+import { AppText } from '../../components/ui/AppText';
+import { TOUCH } from '../../theme/layout';
+
+type Tone = 'primary' | 'outline' | 'dashed' | 'danger';
+
+const TONE_CLASS: Record<Tone, { box: string; text: string }> = {
+  primary: { box: 'bg-primary', text: 'text-white' },
+  outline: { box: 'border-[1.5px] border-line-strong bg-white', text: 'text-text' },
+  dashed: { box: 'border-[1.5px] border-dashed border-add-border bg-add-bg', text: 'text-primary' },
+  danger: { box: 'border border-danger-border bg-danger-bg', text: 'text-danger-fg' },
+};
+
+interface PhoneButtonProps {
+  label: string;
+  onPress: () => void;
+  tone?: Tone;
+  disabled?: boolean;
+  /** Yan yana düğmelerde genişliği eşit paylaşır. */
+  grow?: boolean;
+}
+
+export function PhoneButton({ label, onPress, tone = 'primary', disabled = false, grow = false }: PhoneButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      className={`items-center justify-center rounded-xl px-4 ${TONE_CLASS[tone].box} ${grow ? 'flex-1' : ''} ${disabled ? 'opacity-40' : ''}`}
+      style={{ minHeight: TOUCH.buttonMin }}
+    >
+      <AppText numberOfLines={1} className={`font-sans-bold text-[16px] ${TONE_CLASS[tone].text}`}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}

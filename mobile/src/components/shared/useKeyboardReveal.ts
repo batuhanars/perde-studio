@@ -22,11 +22,11 @@ export function useKeyboardReveal() {
   const scrollY = useRef(0);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const revealFocusedInput = useCallback(() => {
+  /** Verilen görünümü kaydırma kabının içine getirir (odaklı metin alanı ya da telefonun açık ölçü alanı). */
+  const revealNode = useCallback((node: Pick<View, 'measureInWindow'> | null | undefined) => {
     const scroll = scrollRef.current;
-    const input = TextInput.State.currentlyFocusedInput();
-    if (scroll === null || input === null || input === undefined) return;
-    input.measureInWindow((_x, inputY, _w, inputH) => {
+    if (scroll === null || node === null || node === undefined) return;
+    node.measureInWindow((_x, inputY, _w, inputH) => {
       // ScrollView örneği çalışma anında NativeMethods taşır; tipi bunu açmıyor.
       (scroll as unknown as View).measureInWindow((_sx, viewTop, _sw, viewH) => {
         const windowBottom = viewTop + viewH;
@@ -40,6 +40,8 @@ export function useKeyboardReveal() {
       });
     });
   }, []);
+
+  const revealFocusedInput = useCallback(() => revealNode(TextInput.State.currentlyFocusedInput()), [revealNode]);
 
   const revealSoon = useCallback(() => {
     if (settleTimer.current !== null) clearTimeout(settleTimer.current);
@@ -75,5 +77,5 @@ export function useKeyboardReveal() {
     onTouchEnd: revealSoon,
   } as const;
 
-  return { keyboardHeight, scrollProps };
+  return { keyboardHeight, scrollProps, revealNode };
 }
