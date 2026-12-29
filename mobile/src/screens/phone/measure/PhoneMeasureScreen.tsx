@@ -21,6 +21,8 @@ import { SubscriptionStrip } from '../../shell/SubscriptionStrip';
 import { PhoneButton } from '../PhoneButton';
 import { Keypad } from './Keypad';
 import { NoticeBar } from './NoticeBar';
+import { ProductScreen } from './product/ProductScreen';
+import { findProductPlace } from './product/useQuickProduct';
 import { RoomSheet } from './RoomSheet';
 import { RoomTabs } from './RoomTabs';
 import { useQuickMeasure } from './useQuickMeasure';
@@ -46,6 +48,21 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
   const [sheet, setSheet] = useState<'add' | 'edit' | null>(() => (order.rooms.length === 0 && !readOnly ? 'add' : null));
   const [noteFocus, setNoteFocus] = useState<string | null>(null);
   const clearNoteFocus = useCallback(() => setNoteFocus(null), []);
+
+  // Açık ürün sayfası; ürün yok olduysa (geri al, eşitleme) sayfa da kapanır.
+  const [productId, setProductId] = useState<string | null>(null);
+  const place = productId === null ? null : findProductPlace(rooms, productId);
+  const productGone = productId !== null && place === null;
+  useEffect(() => {
+    if (productGone) setProductId(null);
+  }, [productGone]);
+  const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
+  const foldProducts = (windowId: string) =>
+    setFolded((current) => new Set(current.has(windowId) ? [...current].filter((id) => id !== windowId) : [...current, windowId]));
+  function openProduct(layerId: string) {
+    close();
+    setProductId(layerId);
+  }
 
   const { keyboardHeight, scrollProps, revealNode } = useKeyboardReveal();
   const activeRef = useRef<View>(null);
@@ -99,18 +116,20 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
 
   return (
     <View className="flex-1 bg-surface">
-      <View className="flex-row items-center gap-2 border-b border-line bg-white px-3 py-2">
-        <BackButton onPress={leave} />
-        <View className="flex-1">
-          <AppText numberOfLines={1} className="font-sans-bold text-[19px]">
-            {customerName ?? 'Ölçü'}
-          </AppText>
-          <AppText numberOfLines={1} variant="subtitle">
-            {`İş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`}
-          </AppText>
+      {place === null && (
+        <View className="flex-row items-center gap-2 border-b border-line bg-white px-3 py-2">
+          <BackButton onPress={leave} />
+          <View className="flex-1">
+            <AppText numberOfLines={1} className="font-sans-bold text-[19px]">
+              {customerName ?? 'Ölçü'}
+            </AppText>
+            <AppText numberOfLines={1} variant="subtitle">
+              {`İş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`}
+            </AppText>
+          </View>
+          <PhoneButton label="Bitti" onPress={leave} />
         </View>
-        <PhoneButton label="Bitti" onPress={leave} />
-      </View>
+      )}
 
       <SubscriptionStrip />
       <EditHoldStrip orderId={order.id} />
@@ -120,61 +139,81 @@ export function PhoneMeasureScreen({ order }: { order: Order }) {
         <LockedStrip label={lockedLabel(order) ?? ''} />
       ) : null}
 
-      {rooms.length > 0 && <RoomTabs rooms={rooms} selectedRoomId={room?.id ?? null} readOnly={readOnly} onTap={tapRoom} onAdd={openAddRoom} />}
+      {/* Ürün sayfası ölçü ekranını örter; altı yerinde kalır (kaydırma korunur). */}
+      <View className="flex-1">
+        {rooms.length > 0 && <RoomTabs rooms={rooms} selectedRoomId={room?.id ?? null} readOnly={readOnly} onTap={tapRoom} onAdd={openAddRoom} />}
 
-      <View className="flex-1" style={{ paddingBottom: keyboardHeight }}>
-        <ScrollView
-          {...scrollProps}
-          onLayout={() => {
-            scrollProps.onLayout();
-            revealActive();
-          }}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 12, padding: 12, paddingBottom: keypadOpen ? 12 : withBottomInset(16, bottom) }}
-        >
-          {rooms.length === 0 ? (
-            <View className="gap-3 pt-6">
-              <AppText variant="subtitle" className="text-center">
-                Henüz oda eklenmedi.
-              </AppText>
-              {!readOnly && <PhoneButton label="Oda Ekle" onPress={openAddRoom} />}
-            </View>
-          ) : (
-            <>
-              {room?.windows.map((win, index) => (
-                <WindowCard
-                  key={win.id}
-                  win={win}
-                  number={index + 1}
-                  quick={quick}
-                  readOnly={readOnly}
-                  activeRef={activeRef}
-                  noteFocusRequested={noteFocus === win.id}
-                  onNoteFocusHandled={clearNoteFocus}
-                />
-              ))}
-              {room !== null && room.windows.length === 0 && (
+        <View className="flex-1" style={{ paddingBottom: keyboardHeight }}>
+          <ScrollView
+            {...scrollProps}
+            onLayout={() => {
+              scrollProps.onLayout();
+              revealActive();
+            }}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ gap: 12, padding: 12, paddingBottom: keypadOpen ? 12 : withBottomInset(16, bottom) }}
+          >
+            {rooms.length === 0 ? (
+              <View className="gap-3 pt-6">
                 <AppText variant="subtitle" className="text-center">
-                  Bu odada henüz pencere yok.
+                  Henüz oda eklenmedi.
                 </AppText>
-              )}
-              {!readOnly && <PhoneButton label="+ Pencere" tone="dashed" onPress={quick.addWindow} />}
-            </>
-          )}
-        </ScrollView>
-      </View>
+                {!readOnly && <PhoneButton label="Oda Ekle" onPress={openAddRoom} />}
+              </View>
+            ) : (
+              <>
+                {room?.windows.map((win, index) => (
+                  <WindowCard
+                    key={win.id}
+                    win={win}
+                    number={index + 1}
+                    quick={quick}
+                    readOnly={readOnly}
+                    activeRef={activeRef}
+                    noteFocusRequested={noteFocus === win.id}
+                    onNoteFocusHandled={clearNoteFocus}
+                    productsOpen={!folded.has(win.id)}
+                    onFoldProducts={foldProducts}
+                    onProduct={openProduct}
+                  />
+                ))}
+                {room !== null && room.windows.length === 0 && (
+                  <AppText variant="subtitle" className="text-center">
+                    Bu odada henüz pencere yok.
+                  </AppText>
+                )}
+                {!readOnly && <PhoneButton label="+ Pencere" tone="dashed" onPress={quick.addWindow} />}
+              </>
+            )}
+          </ScrollView>
+        </View>
 
-      {quick.notice !== null && (
-        <NoticeBar message={quick.notice.message} onUndo={quick.notice.undo} bottomInset={keypadOpen ? 0 : bottom} />
-      )}
-      <Keypad
-        quick={quick}
-        onCopy={copyWindow}
-        onNote={(windowId) => {
-          close();
-          setNoteFocus(windowId);
-        }}
-      />
+        {quick.notice !== null && (
+          <NoticeBar message={quick.notice.message} onUndo={quick.notice.undo} bottomInset={keypadOpen ? 0 : bottom} />
+        )}
+        <Keypad
+          quick={quick}
+          onCopy={copyWindow}
+          onProduct={openProduct}
+          onNote={(windowId) => {
+            close();
+            setNoteFocus(windowId);
+          }}
+        />
+        {place !== null && productId !== null && (
+          <View className="absolute inset-0">
+            <ProductScreen
+              key={productId}
+              quick={quick}
+              place={place}
+              layerId={productId}
+              readOnly={readOnly}
+              onClose={() => setProductId(null)}
+              onOpen={setProductId}
+            />
+          </View>
+        )}
+      </View>
 
       {sheet !== null && !readOnly && (
         <RoomSheet

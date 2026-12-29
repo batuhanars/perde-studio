@@ -23,7 +23,7 @@ export function fieldText(win: Window, field: QuickField): string {
 /** "Salon, Pencere 2: Cam". */
 export function fieldTitle(roomName: string, windowNumber: number, win: Window, field: QuickField): string {
   const place = `${roomName}, Pencere ${windowNumber}`;
-  if (field.kind === 'done') return place;
+  if (field.kind === 'done') return `${place}: Ürün`;
   if (field.kind === 'height') return `${place}: ${field.side === 'left' ? 'Sol yükseklik' : 'Sağ yükseklik'}`;
   const segment = win.widthSegments.find((candidate) => candidate.id === field.segmentId);
   return segment === undefined ? place : `${place}: ${segmentLabel(segment)}`;

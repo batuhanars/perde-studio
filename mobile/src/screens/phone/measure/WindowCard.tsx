@@ -11,6 +11,7 @@ import { PhoneButton } from '../PhoneButton';
 import { MeasureField } from './MeasureField';
 import type { useQuickMeasure } from './useQuickMeasure';
 import { WindowNote } from './WindowNote';
+import { WindowProducts } from './WindowProducts';
 
 interface WindowCardProps {
   win: Window;
@@ -20,6 +21,9 @@ interface WindowCardProps {
   activeRef: Ref<View>;
   noteFocusRequested: boolean;
   onNoteFocusHandled: () => void;
+  productsOpen: boolean;
+  onFoldProducts: (windowId: string) => void;
+  onProduct: (layerId: string) => void;
 }
 
 const HEIGHT_FIELDS: ReadonlyArray<{ side: CurtainSide; label: string }> = [
@@ -41,8 +45,19 @@ function IconButton({ label, icon, onPress }: { label: string; icon: 'delete' | 
   );
 }
 
-/** Pencere kartı: Duvar/Cam satırları, toplam, sol ve sağ yükseklik, not. */
-export function WindowCard({ win, number, quick, readOnly, activeRef, noteFocusRequested, onNoteFocusHandled }: WindowCardProps) {
+/** Pencere kartı: Duvar/Cam satırları, toplam, sol ve sağ yükseklik, not, perdeler. */
+export function WindowCard({
+  win,
+  number,
+  quick,
+  readOnly,
+  activeRef,
+  noteFocusRequested,
+  onNoteFocusHandled,
+  productsOpen,
+  onFoldProducts,
+  onProduct,
+}: WindowCardProps) {
   const active = quick.active?.windowId === win.id ? quick.active.field : null;
   const editing = (matches: (field: QuickField) => boolean) => (active !== null && matches(active) ? quick.text : null);
 
@@ -129,6 +144,15 @@ export function WindowCard({ win, number, quick, readOnly, activeRef, noteFocusR
           onFocus={quick.close}
         />
       )}
+
+      <WindowProducts
+        win={win}
+        open={productsOpen || active?.kind === 'done'}
+        readOnly={readOnly}
+        onFold={() => onFoldProducts(win.id)}
+        onProduct={onProduct}
+        onAdd={() => quick.open(win.id, { kind: 'done' })}
+      />
     </View>
   );
 }

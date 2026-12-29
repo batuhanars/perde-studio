@@ -18,6 +18,8 @@ interface LayerCalcCardProps {
   /** Kart zemini ve kenarı (`PricingModal` ile aynı). */
   cardClassName: string;
   titleClassName: string;
+  /** Telefonun salt okunur ürün sayfası: kalem eklenmez, düzenlenmez. */
+  readOnly?: boolean;
 }
 
 /**
@@ -27,7 +29,7 @@ interface LayerCalcCardProps {
  * kataloğunu açar. Değişiklikler anında store'a yazılır; motor/otomasyon seçimi kalemi kendisi kurar (`source: 'drive'`).
  * Toplama girmeyen satır soluk, tutar yerinde "toplama girmedi".
  */
-export function LayerCalcCard({ windowId, layer, cardClassName, titleClassName }: LayerCalcCardProps) {
+export function LayerCalcCard({ windowId, layer, cardClassName, titleClassName, readOnly = false }: LayerCalcCardProps) {
   const addLayerAddon = useMeasurementStore((state) => state.addLayerAddon);
   const updateLayerAddon = useMeasurementStore((state) => state.updateLayerAddon);
   const removeLayerAddon = useMeasurementStore((state) => state.removeLayerAddon);
@@ -45,7 +47,7 @@ export function LayerCalcCard({ windowId, layer, cardClassName, titleClassName }
       </AppText>
       <View className={`${cardClassName} p-3.5`}>
         {calc.lines.map((line) => (
-          <CalcRow key={line.addonId ?? 'base'} line={line} onOpenMenu={(anchor) => {
+          <CalcRow key={line.addonId ?? 'base'} line={line} readOnly={readOnly} onOpenMenu={(anchor) => {
             const addon = layer.addons.find((candidate) => candidate.id === line.addonId);
             if (addon !== undefined) setMenu({ addon, anchor });
           }} />
@@ -59,7 +61,7 @@ export function LayerCalcCard({ windowId, layer, cardClassName, titleClassName }
           </AppText>
         </View>
       </View>
-      <Pressable
+      {!readOnly && <Pressable
         onPress={() => setForm('new')}
         accessibilityLabel="Ek Kalem"
         className="items-center justify-center rounded-xl border-[1.5px] border-dashed border-add-border bg-add-bg"
@@ -68,7 +70,7 @@ export function LayerCalcCard({ windowId, layer, cardClassName, titleClassName }
         <AppText variant="body" className="font-sans-bold text-base text-primary">
           + Ek Kalem
         </AppText>
-      </Pressable>
+      </Pressable>}
 
       <LineItemFormBox
         visible={form === 'new' || editing !== null}
@@ -114,7 +116,7 @@ export function LayerCalcCard({ windowId, layer, cardClassName, titleClassName }
  * Hesap satırı: üstte ad (ek kalemde "+ " önekiyle; uzun ad sarar, kesilmez), altında `miktar × fiyat` solda, tutar sağa yaslı.
  * Taban satırının ⋮'su yok; toplama girmeyen satır soluk ve tutar yerinde "toplama girmedi".
  */
-function CalcRow({ line, onOpenMenu }: { line: LayerCalcLine; onOpenMenu: (anchor: Rect) => void }) {
+function CalcRow({ line, readOnly, onOpenMenu }: { line: LayerCalcLine; readOnly: boolean; onOpenMenu: (anchor: Rect) => void }) {
   const moreRef = useRef<View>(null);
   const isAddon = line.addonId !== null;
   return (
@@ -132,7 +134,7 @@ function CalcRow({ line, onOpenMenu }: { line: LayerCalcLine; onOpenMenu: (ancho
           </AppText>
         </View>
       </View>
-      {isAddon && (
+      {isAddon && !readOnly && (
         <Pressable
           ref={moreRef}
           onPress={() => moreRef.current?.measureInWindow((x, y, width, height) => onOpenMenu({ x, y, width, height }))}
