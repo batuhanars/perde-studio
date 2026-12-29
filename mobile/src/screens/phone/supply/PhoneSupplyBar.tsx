@@ -19,9 +19,11 @@ interface PhoneSupplyBarProps {
 /** Altta: seçim varken işaretleme düğmeleri, yazımdan sonra sonuç ve Geri Al. */
 export function PhoneSupplyBar({ outcome, selectedCount, busy, onMark, onClear, onUndo, onDismiss }: PhoneSupplyBarProps) {
   if (selectedCount === 0 && outcome === null) return null;
+  // Yeni seçim yapılırken eski sonuç yer kaplamasın; yazılamayan satırın nedeni ise kalır.
+  const showOutcome = outcome !== null && (selectedCount === 0 || outcome.warnings.length > 0);
   return (
     <View className="gap-2 border-t border-line bg-white p-3">
-      {outcome !== null && (
+      {showOutcome && (
         <View className="gap-1">
           {outcome.done !== null && <AppText className="font-sans-bold text-[15px]">{outcome.done}</AppText>}
           {outcome.warnings.map((warning) => (
@@ -41,9 +43,9 @@ export function PhoneSupplyBar({ outcome, selectedCount, busy, onMark, onClear, 
             <AppText className="font-sans-bold text-[15px]">{`${selectedCount} ürün seçildi`}</AppText>
             <PhoneButton label="Vazgeç" tone="outline" onPress={onClear} />
           </View>
-          <View className="flex-row flex-wrap gap-2">
+          <View className="flex-row gap-2">
             {MARK_STATUSES.map((status) => (
-              <PhoneButton key={status} label={supplyStatusLabel(status)} grow disabled={busy} onPress={() => onMark(status)} />
+              <PhoneButton key={status} label={supplyStatusLabel(status)} grow compact disabled={busy} onPress={() => onMark(status)} />
             ))}
           </View>
         </View>

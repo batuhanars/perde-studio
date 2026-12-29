@@ -19,19 +19,21 @@ interface PhoneButtonProps {
   disabled?: boolean;
   /** Yan yana düğmelerde genişliği eşit paylaşır. */
   grow?: boolean;
+  /** Üç düğme yan yana sığsın diye dar pay ve küçük yazı. */
+  compact?: boolean;
 }
 
-export function PhoneButton({ label, onPress, tone = 'primary', disabled = false, grow = false }: PhoneButtonProps) {
+export function PhoneButton({ label, onPress, tone = 'primary', disabled = false, grow = false, compact = false }: PhoneButtonProps) {
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      className={`items-center justify-center rounded-xl px-4 ${TONE_CLASS[tone].box} ${grow ? 'flex-1' : ''} ${disabled ? 'opacity-40' : ''}`}
+      className={`items-center justify-center rounded-xl ${compact ? 'px-1' : 'px-4'} ${TONE_CLASS[tone].box} ${grow ? 'flex-1' : ''} ${disabled ? 'opacity-40' : ''}`}
       style={{ minHeight: TOUCH.buttonMin }}
     >
-      <AppText numberOfLines={1} className={`font-sans-bold text-[16px] ${TONE_CLASS[tone].text}`}>
+      <AppText numberOfLines={1} className={`font-sans-bold ${compact ? 'text-[14px]' : 'text-[16px]'} ${TONE_CLASS[tone].text}`}>
         {label}
       </AppText>
     </Pressable>
