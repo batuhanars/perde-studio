@@ -209,10 +209,12 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 
 **Yayından sonra (sahibi onayı):** ürün "Sipariş verildi" yapılırken isteğe bağlı "Ne zaman gelecek?"; tarih takvimde kendiliğinden görünür, "Mağazada" yapılınca kapanır. Elle "Ürün gelecek" kaydı bununla birlikte kalır.
 
-- [ ] tsc temiz, jest tamamı geçer; yeni testler: ay ızgarası sınırları, dört türün form kuralı, salt okunur, telefon formunda yalnız iki tür
-- [ ] Tablet 1280x800: ay, gün, dört tür ekleme, düzenleme, Yapıldı, silme, çevrimdışı
-- [ ] Telefon 360 dp: şerit parmağı izler, ekleme düğmesi liste başında
+- [x] tsc temiz, jest tamamı geçer; yeni testler: ay ızgarası sınırları, dört türün form kuralı, salt okunur, telefon formunda yalnız iki tür
+- [x] Tablet 1280x800: ay, gün, dört tür ekleme, düzenleme, Yapıldı, silme, çevrimdışı
+- [x] Telefon 360 dp: şerit parmağı izler, ekleme düğmesi liste başında
 - [ ] Sahibi tablet görünümünü ve telefonunu dener
+
+**PM denetimi 2026-12-29:** jest 3589/3589. Tablette ay tablosu, ürün gelişi ekleme, Yapıldı, silme, internetsiz ret görüldü; tabletten girilen kayıt telefonda göründü; şerit parmağı izliyor. Düzeltilen: kesilen "Ürün gelecek" düğmesi, formun altında kalan hata. **Denenmedi:** tablette yeni müşteriyle randevu, zilden randevuyu açma, salt okunur hesap (yalnız test).
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
