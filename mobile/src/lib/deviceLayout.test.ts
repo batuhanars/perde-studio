@@ -1,4 +1,4 @@
-import { isPhoneSize, usesPhoneLayout } from './deviceLayout';
+import { isPhoneSize } from './deviceLayout';
 
 describe('isPhoneSize', () => {
   it('kısa kenar 600 dp altındaysa telefon', () => {
@@ -15,13 +15,5 @@ describe('isPhoneSize', () => {
   it('ekran dönünce karar değişmez', () => {
     expect(isPhoneSize(915, 412)).toBe(isPhoneSize(412, 915));
     expect(isPhoneSize(800, 1280)).toBe(isPhoneSize(1280, 800));
-  });
-});
-
-describe('usesPhoneLayout', () => {
-  it('yalnız anahtar açık VE cihaz telefonken; anahtar kapalıyken telefon da tablet düzenini görür', () => {
-    expect(usesPhoneLayout(true, true)).toBe(true);
-    expect(usesPhoneLayout(true, false)).toBe(false);
-    expect(usesPhoneLayout(false, true)).toBe(false);
   });
 });

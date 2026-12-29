@@ -3089,10 +3089,15 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] AT3: İş sayfası ve belgeler (kod + PM denetimi)
 - [x] AT3: sahibi kendi telefonunda dener (2026-12-29, onaylı)
 - [x] AT4: Bugün, Ürünler, Bildirimler, Rapor, hesap menüsü (kod + PM denetimi)
-- [ ] AT4: sahibi kendi telefonunda dener
+- [x] AT4: sahibi kendi telefonunda dener
 - [x] AT4b: Takvim sekmesi, zil, telefon ve tablet ikonları, ekleme düğmesi (kod + PM denetimi)
 - [x] AT4b: sahibi kendi telefonunda denedi (beğendi, 2026-12-29)
 - [x] AT4c: tablette Takvim, telefonda kayan hafta şeridi, ekleme düğmesi liste başında (sözleşme §6f) (kod + PM denetimi)
 - [x] AT4c: sahibi tablet görünümünü ve telefonunu dener (2026-12-29, onay; hafta başlığından ay takvimi dahil)
-- [ ] AT5: anlık bildirim ve yayın
+- [x] AT5: anlık bildirim (telefonda ve emülatörde denendi, 2026-12-29)
+- [x] Yayın: gizlilik + KVKK metni canlıda
+- [x] Yayın: derleme anahtarı kalktı, telefon düzeni her derlemede açık; 1.0.39 / kod 40
+- [ ] Yayın: mağaza metni ve görseller (sahibi onayı)
+- [ ] Yayın: Play'e yükleme + Veri güvenliği formu (sahibi)
+- [ ] Yayından sonra: Android'de panelin telefon sürümü kapanır (contract §7)
 - [ ] Yayından sonra: telefonda koyu tema, ardından tablette tuval dışı ekranlar (contract §7)

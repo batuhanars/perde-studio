@@ -12,7 +12,7 @@
 1. **Tek uygulama, tek veri.** Aynı paket, hesap, SQLite ve senkron. Ayrı veri modeli ya da telefon tablosu yok. İşe tabletten, panelden ya da telefondan devam edilir.
 2. **Düzeni cihaz belirler:** `IS_PHONE` (`src/lib/deviceLayout.ts`, kısa kenar < 600 dp). Mod düğmesi yok. Telefon dik, tablet yatay.
 3. **Tablet değişmez.** Ortak dosyaya dokunan her turda tablet emülatöründe açılış, ölçü ve özet yeniden denenir.
-4. **Derleme anahtarı `EXPO_PUBLIC_PHONE_LAYOUT`.** Kapalıyken telefon bugünkü gibi davranır. Bütün turlar bitene kadar Play derlemelerinde **kapalıdır**; böylece arada tablet güncellemesi çıkabilir. T0'ın `EXPO_PUBLIC_PHONE_PROTOTYPE` anahtarı silinir.
+4. **Derleme anahtarı `EXPO_PUBLIC_PHONE_LAYOUT`.** Kapalıyken telefon bugünkü gibi davranır. Bütün turlar bitene kadar Play derlemelerinde **kapalıdır**; böylece arada tablet güncellemesi çıkabilir. T0'ın `EXPO_PUBLIC_PHONE_PROTOTYPE` anahtarı silinir. **2026-12-29: turlar bitti, anahtar kaldırıldı;** telefon düzeni yalnız cihaz ölçüsüne bakar.
 5. **Yazma tek yoldan:** mevcut store eylemleri. Hesap ve kural `shared/`dan (`quickMeasure`, `quickProducts`, `quickProductRows`, `orderMissing`, `accounting`, `supplyTracking`, `report`). Paneldeki Vue kodunda kalmış bir kural gerekiyorsa kopyalanmaz; dev durur, PM'e yazar.
 6. **İnternetsiz taslak mantığı taşınmaz.** Panelin `measureDrafts` / `usePendingMeasureSender` yapısına burada gerek yok: SQLite ve senkron bu işi zaten yapıyor.
 7. **Uygulamada ödeme yok** (CLAUDE.md kural 6). Paneldeki Paketler ve Ödemeler sayfaları, "Tam Panel" düğmesi, web sitesi bağlantısı ve kayıt yönlendirmesi telefona **girmez**. Salt okunur şeridin metni tabletle aynı.
@@ -248,11 +248,11 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - Aynı telefonda panelin bildirimi de açıksa ikisi de gelir; sunucu aynı telefon olduğunu bilemez. Otomatik kapatma yapılmaz, sahibine söylenir.
 
 **Kabul:**
-- [ ] pgTAP: her tür için adsız metin (müşteri adı, telefon, adres, not hiçbirinde yok; virgüllü müşteri adı dahil), abonelik türü gitmez, başka firmanın kaydı alınamaz, web gönderimi değişmez
-- [ ] İşlev denetimi: gizli değer yokken web çalışır, `UNREGISTERED` siler, 5xx silmez
-- [ ] tsc temiz, jest tamamı geçer; `google-services.json` yokken derleme geçer
-- [ ] PM: canlıya kurulum sonrası uygulama kapalıyken bildirim gelir, dokununca doğru yer açılır, çıkıştan sonra gelmez
-- [ ] Sahibi kendi telefonunda dener
+- [x] pgTAP: her tür için adsız metin (müşteri adı, telefon, adres, not hiçbirinde yok; virgüllü müşteri adı dahil), abonelik türü gitmez, başka firmanın kaydı alınamaz, web gönderimi değişmez
+- [x] İşlev denetimi: gizli değer yokken web çalışır, `UNREGISTERED` siler, 5xx silmez
+- [x] tsc temiz, jest tamamı geçer; `google-services.json` yokken derleme geçer
+- [ ] PM: canlıya kurulum sonrası uygulama kapalıyken bildirim gelir, dokununca doğru yer açılır (görüldü); çıkıştan sonra gelmez (denenmedi)
+- [x] Sahibi kendi telefonunda dener
 
 **Sonra (PM):** gizlilik ve KVKK metni, Play Veri güvenliği formu, telefon görselleri, AAB (telefon düzeni açık).
 
