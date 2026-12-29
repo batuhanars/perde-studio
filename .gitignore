@@ -43,3 +43,7 @@ yarn-error.*
 *.age
 backup-out/
 mobile/modules/in-app-update/android/build/
+
+# Firebase (depo herkese acik)
+google-services.json
+*firebase-adminsdk*.json

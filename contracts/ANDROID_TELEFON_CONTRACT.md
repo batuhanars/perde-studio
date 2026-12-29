@@ -212,9 +212,49 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 - [x] tsc temiz, jest tamamı geçer; yeni testler: ay ızgarası sınırları, dört türün form kuralı, salt okunur, telefon formunda yalnız iki tür
 - [x] Tablet 1280x800: ay, gün, dört tür ekleme, düzenleme, Yapıldı, silme, çevrimdışı
 - [x] Telefon 360 dp: şerit parmağı izler, ekleme düğmesi liste başında
-- [ ] Sahibi tablet görünümünü ve telefonunu dener
+- [x] Sahibi tablet görünümünü ve telefonunu dener (2026-12-29)
 
 **PM denetimi 2026-12-29:** jest 3589/3589. Tablette ay tablosu, ürün gelişi ekleme, Yapıldı, silme, internetsiz ret görüldü; tabletten girilen kayıt telefonda göründü; şerit parmağı izliyor. Düzeltilen: kesilen "Ürün gelecek" düğmesi, formun altında kalan hata. **Denenmedi:** tablette yeni müşteriyle randevu, zilden randevuyu açma, salt okunur hesap (yalnız test).
+
+## 6g. AT5 ayrıntısı: uygulama kapalıyken bildirim (sahibi onayı 2026-12-29)
+
+**Sahibi kararları:** servis Firebase (FCM), aracı şirket yok. Bildirimde **müşteri adı, telefon, adres, not yazmaz**; amacı yalnız hatırlatmak. Düğme, avatar, cevap yok. Ad, dokununca açılan ekranda görünür.
+
+**Sunucu (dev; canlıya PM + sahibi koyar):**
+- Yeni migration, yalnız ekleme: `app_push_devices` (üye, FCM kaydı `token` tekil, `created_at`, `seen_at`; RLS açık, politika ve grant yok; üye başına en çok 10), `push_app_subscribe(p_token)`, `push_app_unsubscribe(p_token)`. Aynı cihazda başka hesap açılırsa kayıt yeni hesaba geçer. Yetki kuralı `push_subscribe` ile aynı.
+- `app.push_pending` uygulama cihazı olan üyeyi de sayar. `push_claim` her bildirime `app_devices` ve sunucuda üretilen adsız `app_title`, `app_body` ekler; mevcut alanlar değişmez (canlıdaki eski işlev bozulmaz). `push_forget` ölü FCM kayıtlarını da silebilir (ayrı işlev de olur).
+- Adsız metin **yapısal alanlardan** üretilir (tür, `ref_date`, `ref_id` ile takvim kaydı); başlıktan ad ayıklanmaz:
+
+| Tür | Başlık | Metin |
+|---|---|---|
+| `delivery_due` | Teslim bugün / Teslim yarın / Teslime N gün kaldı | bugünkü `body` (ürün sayıları) |
+| `items_missing` | Teslim yarın | bugünkü `body` |
+| `delivery_overdue` | Teslim günü geçti | bugünkü `body` |
+| `agenda_today` | bugünkü başlık (Bugün N randevunuz var) | Takvimi açmak için dokunun. |
+| `appointment_soon` | 14:00 Ölçü randevusu / Montaj randevusu / Ürün gelecek / Takvim kaydı | Ayrıntı için dokunun. |
+| `support_reply` | Destek talebiniz cevaplandı | boş |
+| `announcement` | duyuru başlığı | duyuru metni (kısaltılır) |
+
+- Abonelik türleri (`subscription_*`) uygulamaya **gitmez** (kural 6). Tanınmayan tür de gitmez.
+- `functions/push`: FCM HTTP v1. Hizmet hesabı `FCM_SERVICE_ACCOUNT` gizli değerinden okunur (JSON), JWT WebCrypto ile imzalanır, yeni paket yok, erişim anahtarı işlev ömründe önbellekte. Gizli değer yoksa ya da bozuksa web bildirimi aynen çalışır. Yalnız "kayıt artık yok" cevabı (`UNREGISTERED`) kaydı siler; başka hata silmez. TTL web ile aynı. `data`: `id`, `kind`, `orderId`, `refId`, `refDate`. Kayda token, metin ya da anahtar yazılmaz.
+
+**Uygulama (dev), yalnız telefon düzeni:**
+- `mobile/google-services.json` depoya girmez (`.gitignore`). Dosya yoksa derleme bozulmaz, bildirim kapalı kalır. `c2dm.permission.RECEIVE` engeli kalkar. FCM kendiliğinden kayıt açmaz (`auto_init` kapalı); tablette kayıt hiç alınmaz, tablet bugünkü yerel hatırlatmayla devam eder. Kayıt `expo-notifications` `getDevicePushTokenAsync` ile; Expo bildirim servisi kullanılmaz, yeni paket yok.
+- İzin açılışta istenmez. `Bugün` listesinin üstünde bir kez görünen kart: `Teslim ve randevuları hatırlatalım` / `Uygulama kapalıyken de haber veririz.` / `Bildirimleri Aç`, `Şimdi Değil`. Aynı ayar dişlideki menüde `Bildirimler` anahtarı. İzin telefonda kapatılmışsa `Ayarları Aç`.
+- Açıkken her açılışta ve kayıt değişince sunucuya yazılır (günde bir kez yeter). Kapatınca ve **çıkışta** kayıt silinir; çıkışta internet yoksa cihazdaki FCM kaydı da geçersiz kılınır ki eski hesabın bildirimi gelmesin.
+- Sunucu kaydı başarılıysa yerel teslim hatırlatması iptal edilir ve kurulmaz; kapatılınca ya da kayıt yoksa yerel olan geri gelir.
+- Dokununca: iş türleri iş sayfası, takvim türleri kaydın günü (`calendarNoticeHref` ile aynı karar), diğerleri Bildirimler ekranı. Kapalı uygulamada da çalışır; iş o cihazda yoksa Bildirimler açılır. Dokunulan bildirim okundu olur.
+- Uygulama açıkken bildirim gelirse gösterilir, zil sayısı yenilenir. Kanal adı `Hatırlatmalar`, küçük ikon mevcut tek renkli simge, renk marka lacivertidir.
+- Aynı telefonda panelin bildirimi de açıksa ikisi de gelir; sunucu aynı telefon olduğunu bilemez. Otomatik kapatma yapılmaz, sahibine söylenir.
+
+**Kabul:**
+- [ ] pgTAP: her tür için adsız metin (müşteri adı, telefon, adres, not hiçbirinde yok; virgüllü müşteri adı dahil), abonelik türü gitmez, başka firmanın kaydı alınamaz, web gönderimi değişmez
+- [ ] İşlev denetimi: gizli değer yokken web çalışır, `UNREGISTERED` siler, 5xx silmez
+- [ ] tsc temiz, jest tamamı geçer; `google-services.json` yokken derleme geçer
+- [ ] PM: canlıya kurulum sonrası uygulama kapalıyken bildirim gelir, dokununca doğru yer açılır, çıkıştan sonra gelmez
+- [ ] Sahibi kendi telefonunda dener
+
+**Sonra (PM):** gizlilik ve KVKK metni, Play Veri güvenliği formu, telefon görselleri, AAB (telefon düzeni açık).
 
 ## 7. Yayın
 - Telefonlara AT1–AT5 bitince ve sahibi onaylayınca açılır.
