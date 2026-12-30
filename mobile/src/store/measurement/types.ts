@@ -466,7 +466,11 @@ export interface MeasurementStore {
    */
   setOrderDiscountDivisor: (orderId: string, divisor: number | null) => void;
   /** Kaporayı ve ödeme türünü yazar (Teslim Revize AU); `amount` `null` ise tür de `null` olur. Kilitli siparişte de çalışır. */
-  setOrderDeposit: (orderId: string, amount: number | null, method?: PaymentMethod | null) => void;
+  setOrderDeposit: (orderId: string, amount: number | null, method?: PaymentMethod | null, on?: string) => void;
+  /** Beklemeye al / notu değiştir / devam et (BO §1); onaylı, tamamlanmış ve iptal işte no-op. */
+  holdOrder: (orderId: string, at: string, note: string | null) => void;
+  setHoldNote: (orderId: string, note: string | null) => void;
+  resumeOrder: (orderId: string) => void;
   /**
    * Kaporadan sonraki ödeme ekler (Teslim Revize AR); yeni ödemenin kimliğini döner. `amount` sonlu ve > 0,
    * `paidOn` geçerli `YYYY-MM-DD` olmalı, yoksa `null` (kayıt açılmaz). Kilitli siparişte de çalışır.

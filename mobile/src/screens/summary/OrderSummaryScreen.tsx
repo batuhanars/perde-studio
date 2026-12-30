@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { CancelledStrip } from '../../components/shared/CancelledStrip';
 import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
+import { HoldPanel } from '../../components/shared/HoldPanel';
 import { LockedStrip } from '../../components/shared/LockedStrip';
 import { InstallationPanel } from '../../components/shared/InstallationPanel';
 import { ActionMenu } from '../../components/shared/ActionMenu';
@@ -168,6 +169,8 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       ) : (
         warning !== null && <WarningStrip text={warning} onSeeMissing={openMeasurement} />
       )}
+
+      <HoldPanel order={order} part="strip" />
 
       {reopenNotice !== null && <ReopenedNotice text={reopenNotice} strip />}
 

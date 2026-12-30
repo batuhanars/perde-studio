@@ -3,7 +3,8 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { monthlySeries } from '@shared/domain/accounting';
 import type { DateRange } from '@shared/domain/archiveSearch';
-import { buildReport, formatReportRange, reportPresetRange, type ReportPreset } from '@shared/domain/report';
+import { buildReport, formatReportRange, reportPresetRange, type ReportPreset, RECEIVED_ADVANCE_LABEL, RECEIVED_COMPLETED_LABEL } from '@shared/domain/report';
+import { ON_HOLD_LABEL } from '@shared/domain/order';
 import { deliveryDateFromPicker } from '@shared/domain/orderSummary';
 import { formatCount, formatMoney } from '@shared/domain/pricing';
 import { AppText } from '../../components/ui/AppText';
@@ -127,6 +128,8 @@ export function ReportScreen() {
 
           <Card title="Alınan Para">
             <Big>{formatMoney(received.total)}</Big>
+            <Line label={RECEIVED_COMPLETED_LABEL} value={formatMoney(received.completed)} />
+            <Line label={RECEIVED_ADVANCE_LABEL} value={formatMoney(received.advance)} />
             {received.byMethod.map((entry) => (
               <View key={entry.key} className="gap-1.5">
                 <Line label={entry.label} value={formatMoney(entry.amount)} />
@@ -160,6 +163,7 @@ export function ReportScreen() {
             <Line label="Taslak" value={String(open.draft)} />
             <Line label="Ölçü alınıyor" value={String(open.measuring)} />
             <Line label="Eksik ölçü var" value={String(open.missing)} />
+            <Line label={ON_HOLD_LABEL} value={String(open.onHold)} />
             <Line label="Bu aralıkta iptal" value={String(open.cancelledInRange)} />
           </Card>
         </View>

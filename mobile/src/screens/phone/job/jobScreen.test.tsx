@@ -357,3 +357,49 @@ it('arşivdeki müşterinin işi montaj bölümünden tamamlanamaz', () => {
   expect(buttons('Montajsız Teslim Edildi')).toEqual([]);
 });
 
+
+it('beklemeye alınır, not değişir, devam edilir; ölçü yazımı bekletmeyi kaldırmaz', () => {
+  const { windowId } = seed();
+  render();
+
+  press('Beklemeye Al');
+  enter('Not (isteğe bağlı)', '  Müşteri gelecek  ');
+  act(() => (buttons('Beklemeye Al').at(-1)!.props.onPress as () => void)());
+  expect(job()).toMatchObject({ onHoldNote: 'Müşteri gelecek' });
+  expect(screenText()).toContain('Beklemede: Müşteri gelecek');
+
+  act(() => ms().setWindowHeight(windowId, 'left', 250));
+  expect(job().onHoldAt).not.toBeNull();
+
+  press('Notu Değiştir');
+  enter('Not (isteğe bağlı)', '');
+  press('Kaydet');
+  expect(job()).toMatchObject({ onHoldNote: null });
+  expect(job().onHoldAt).not.toBeNull();
+
+  press('Devam Et');
+  expect(job().onHoldAt).toBeNull();
+  expect(screenText()).not.toContain('Beklemede');
+});
+
+it('salt okunurda bekleyen işin notu görünür, düğmeleri yoktur', () => {
+  seed();
+  ms().holdOrder(job().id, '2026-12-02T09:00:00.000Z', 'Arayacak');
+  setReadOnlyMode(true);
+  useAuthStore.setState({ access: { kind: 'readOnly' } as never });
+  render();
+
+  expect(screenText()).toContain('Beklemede: Arayacak');
+  expect(buttons('Devam Et')).toEqual([]);
+  expect(buttons('Beklemeye Al')).toEqual([]);
+});
+
+it('fiyatı olmayan işte kaporada "alındı" yazar, eksi Kalan yazmaz', () => {
+  ms().setOrderDeposit(job().id, 2500);
+  render();
+
+  expect(screenText()).toContain('2.500 TL alındı');
+  expect(screenText()).toContain('Fiyat henüz girilmedi');
+  expect(screenText()).not.toContain('-2.500');
+  expect(job().depositOn).not.toBeNull();
+});

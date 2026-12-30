@@ -1,6 +1,6 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
 import { isEditBlocked } from '../editHoldGate';
-import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, lockedOrder, unlockedOrder, completedOrder, reopenedCompletion, installationSet, type Order } from '@shared/domain/order';
+import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, lockedOrder, unlockedOrder, heldOrder, holdNoteSet, resumedOrder, completedOrder, reopenedCompletion, installationSet, type Order } from '@shared/domain/order';
 import {
   isValidPayment,
   normalizeItemInput,
@@ -104,6 +104,9 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'completeOrder'
   | 'reopenCompletion'
   | 'setInstallationDay'
+  | 'holdOrder'
+  | 'setHoldNote'
+  | 'resumeOrder'
   | 'cancelOrder'
   | 'uncancelOrder'
   | 'unlockOrder'
@@ -246,7 +249,8 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     setOrderDiscountDivisor: (orderId, divisor) => patchOrder(orderId, (order) => withDiscountDivisor(order, divisor), true),
 
     // Kapora + türü tek eylemde (Teslim Revize AU): ikisi aynı pencereden kaydedilir. Tutar `null` -> tür de `null`.
-    setOrderDeposit: (orderId, amount, method = null) => patchOrder(orderId, (order) => withDeposit(order, amount, method), true),
+    setOrderDeposit: (orderId, amount, method = null, on) =>
+      patchOrder(orderId, (order) => withDeposit(order, amount, method, on), true),
 
     // Kaporadan sonraki ödemeler (Teslim Revize AR): kilitliyken de yazılır. Tutar > 0 ve sonlu, tarih `YYYY-MM-DD`.
     addOrderPayment: (orderId, amount, paidOn, method = null) => {
@@ -290,6 +294,11 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     lockOrder: (orderId, now) =>
       // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
       patchOrder(orderId, (order) => lockedOrder(order, now), true),
+
+    // Beklemede (BO §1): onaylı işte zaten no-op, `allowLocked` gerekmez.
+    holdOrder: (orderId, at, note) => patchOrder(orderId, (order) => heldOrder(order, at, note)),
+    setHoldNote: (orderId, note) => patchOrder(orderId, (order) => holdNoteSet(order, note)),
+    resumeOrder: (orderId) => patchOrder(orderId, resumedOrder),
 
     completeOrder: (orderId, at, kind) => patchInstallation(orderId, (order) => completedOrder(order, at, kind)),
     reopenCompletion: (orderId) => patchInstallation(orderId, reopenedCompletion),

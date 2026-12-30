@@ -44,6 +44,7 @@ describe('salt okunur kapısı (store)', () => {
     ms().setOrderDeposit(orderId, 100);
     expect(ms().addOrderPayment(orderId, 10, '2026-12-01')).toBeNull();
     ms().lockOrder(orderId, '2026-12-01T10:00:00.000Z');
+    ms().holdOrder(orderId, '2026-12-01T10:00:00.000Z', 'not');
     ms().archiveOrders([orderId], '2026-12-01T10:00:00.000Z');
     expect(ms().deleteOrder(orderId)).toBe(false);
     ms().undo();

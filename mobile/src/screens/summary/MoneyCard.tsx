@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
 import { confirmCancelOrder, confirmLockOrder, confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
+import { HoldPanel } from '../../components/shared/HoldPanel';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { ActionIcon } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
@@ -227,13 +228,22 @@ export function MoneyCard({ order }: { order: Order }) {
                 </View>
               )}
               <SignedRow sign={row.sign}>
-                <View className="flex-row items-center justify-between gap-2 rounded-xl bg-primary px-4 py-3.5" accessibilityLabel="Kalan">
-                  <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
-                    Kalan
-                  </AppText>
-                  <AppText variant="measurement" className="shrink font-num-bold text-[30px] text-white" numberOfLines={1}>
-                    {row.value}
-                  </AppText>
+                <View className="rounded-xl bg-primary px-4 py-3.5" accessibilityLabel={row.label || row.value}>
+                  <View className="flex-row items-center justify-between gap-2">
+                    {row.label !== '' && (
+                      <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
+                        {row.label}
+                      </AppText>
+                    )}
+                    <AppText variant="measurement" className="ml-auto shrink font-num-bold text-[30px] text-white" numberOfLines={1} adjustsFontSizeToFit>
+                      {row.value}
+                    </AppText>
+                  </View>
+                  {row.note !== undefined && row.note !== null && (
+                    <AppText variant="body" className="text-right text-[14px] text-white">
+                      {row.note}
+                    </AppText>
+                  )}
                 </View>
               </SignedRow>
             </Fragment>
@@ -276,6 +286,7 @@ export function MoneyCard({ order }: { order: Order }) {
           </AppText>
         </Pressable>
       )}
+      <HoldPanel order={order} part="button" />
       {!accountOnlyReadOnly && !editBlocked && (
         <Pressable
           onPress={() => (cancelled ? confirmUncancelOrder(order) : confirmCancelOrder(order))}

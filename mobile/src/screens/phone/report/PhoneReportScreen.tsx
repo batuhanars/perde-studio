@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { monthlySeries } from '@shared/domain/accounting';
 import { deliveryDateFromPicker } from '@shared/domain/orderSummary';
 import { compactAmount, formatMoney } from '@shared/domain/pricing';
-import { buildReport, formatReportRange, reportPresetRange, type ReportPreset } from '@shared/domain/report';
+import { buildReport, formatReportRange, RECEIVED_ADVANCE_LABEL, RECEIVED_COMPLETED_LABEL, reportPresetRange, type ReportPreset } from '@shared/domain/report';
 import { AppText } from '../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
@@ -73,6 +73,17 @@ export function PhoneReportScreen() {
           <Stat label="Açık İşler (bugün)" value={String(report.open.total)} />
           <Stat label={`Devam eden işler (${report.ongoing.orderCount}), kalan`} value={formatMoney(report.ongoing.total)} />
         </View>
+        <Card>
+          {[
+            { label: RECEIVED_COMPLETED_LABEL, amount: report.received.completed },
+            { label: RECEIVED_ADVANCE_LABEL, amount: report.received.advance },
+          ].map((entry) => (
+            <View key={entry.label} className="flex-row justify-between gap-3 py-1.5">
+              <AppText className="shrink text-[15px] text-text-secondary">{entry.label}</AppText>
+              <AppText className="font-sans-bold text-[15px]">{formatMoney(entry.amount)}</AppText>
+            </View>
+          ))}
+        </Card>
         {missing > 0 && <AppText className="font-sans-semibold text-[14px] text-eksik-dark">{`${missing} işte fiyat eksik`}</AppText>}
 
         <JobSection title="Aylık Satış">

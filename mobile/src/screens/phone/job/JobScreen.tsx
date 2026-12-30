@@ -16,6 +16,7 @@ import type { OrderMissingRow } from '@shared/domain/orderMissing';
 import { BackButton } from '../../../components/shared/BackButton';
 import { confirmUnlockOrder } from '../../../components/shared/confirmOrderLock';
 import { EditHoldStrip } from '../../../components/shared/EditHoldStrip';
+import { HoldPanel } from '../../../components/shared/HoldPanel';
 import { InstallationPanel } from '../../../components/shared/InstallationPanel';
 import { AppText } from '../../../components/ui/AppText';
 import { useAccountReadOnly } from '../../../store/authStore';
@@ -84,6 +85,7 @@ export function JobScreen({ order }: { order: Order }) {
 
       <SubscriptionStrip />
       <EditHoldStrip orderId={order.id} />
+      <HoldPanel order={order} part="strip" />
 
       {/* Bu alanın içinden açılan pencereler (ödeme, sözleşme maddesi) de buna bağlı: yoksa klavye açıkken Kaydet'e ilk dokunuş yalnız klavyeyi kapatır. */}
       <ScrollView
@@ -109,6 +111,7 @@ export function JobScreen({ order }: { order: Order }) {
           {canComplete && (
             <JobComplete order={order} held={held} onOpenMissing={openMissing} onCompleted={() => void documents.open('quote')} />
           )}
+          <HoldPanel order={order} part="button" />
         </View>
 
         <InstallationPanel order={order} />

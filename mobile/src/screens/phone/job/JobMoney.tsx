@@ -49,9 +49,10 @@ export function JobMoney({ order, writable }: { order: Order; writable: boolean 
       )}
       <View className="gap-3 rounded-xl border border-line bg-white p-3.5">
         <View className="flex-row flex-wrap items-center justify-between gap-3">
-          <View>
-            <AppText variant="subtitle">{remaining?.label}</AppText>
+          <View className="shrink">
+            {remaining !== undefined && remaining.label !== '' && <AppText variant="subtitle">{remaining.label}</AppText>}
             <AppText className="font-num-bold text-[32px]">{remaining?.value}</AppText>
+            {remaining?.note ? <AppText variant="subtitle">{remaining.note}</AppText> : null}
           </View>
           {writable && <PhoneButton icon="addPayment" label="+ Ödeme Ekle" onPress={() => setSheet({ payment: null })} />}
         </View>

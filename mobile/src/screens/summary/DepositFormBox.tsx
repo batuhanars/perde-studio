@@ -6,9 +6,11 @@ import type { Rect } from '../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { AppText } from '../../components/ui/AppText';
 import type { Order, PaymentMethod } from '@shared/domain/order';
+import { deliveryDateFromPicker } from '@shared/domain/orderSummary';
 import { formatMoney } from '@shared/domain/pricing';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
+import { DeliveryDateBox } from './DeliveryDateBox';
 import { PaymentMethodPicker } from './PaymentMethodPicker';
 
 interface DepositFormBoxProps {
@@ -18,7 +20,7 @@ interface DepositFormBoxProps {
 }
 
 /**
- * Kapora penceresi (Teslim Revize AU): Tutar (birimsiz tuş takımı, `Alınan Kapora (TL)`) + Ödeme Türü, tarih yok.
+ * Kapora penceresi (Teslim Revize AU): Tutar (birimsiz tuş takımı, `Alınan Kapora (TL)`) + Tarih + Ödeme Türü. Yeni kaporada gün bugün; eski kayıtta boş (iş tarihi sayılır).
  * Tuş takımında "Sil" tutarı boşaltır (`null`), Kaydet ile kapora ve tür birlikte silinir (`setOrderDeposit`:
  * tutar `null` -> tür `null`). Kilitli siparişte de açık (kapora gibi).
  */
@@ -26,6 +28,7 @@ export function DepositFormBox({ order, visible, onClose }: DepositFormBoxProps)
   const setOrderDeposit = useMeasurementStore((state) => state.setOrderDeposit);
   const [amount, setAmount] = useState<number | null>(null);
   const [method, setMethod] = useState<PaymentMethod | null>(null);
+  const [day, setDay] = useState<string | null>(null);
   const [keypadRect, setKeypadRect] = useState<Rect | null>(null);
   const amountRef = useRef<View>(null);
 
@@ -34,6 +37,7 @@ export function DepositFormBox({ order, visible, onClose }: DepositFormBoxProps)
     if (!visible) return;
     setAmount(order.deposit);
     setMethod(order.depositMethod);
+    setDay(order.depositOn ?? (order.deposit === null ? deliveryDateFromPicker(new Date()) : null));
     setKeypadRect(null);
   }, [visible]);
 
@@ -42,7 +46,7 @@ export function DepositFormBox({ order, visible, onClose }: DepositFormBoxProps)
   }
 
   function handleSave() {
-    setOrderDeposit(order.id, amount, method);
+    setOrderDeposit(order.id, amount, method, day ?? undefined);
     onClose();
   }
 
@@ -63,6 +67,8 @@ export function DepositFormBox({ order, visible, onClose }: DepositFormBoxProps)
             </AppText>
           </Pressable>
         </View>
+
+        <DeliveryDateBox label="Tarih" value={day} onChange={setDay} clearable={false} accessibilityLabel="Kapora tarihi" />
 
         <PaymentMethodPicker value={method} onChange={setMethod} />
       </FormModal>
