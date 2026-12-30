@@ -86,7 +86,7 @@ export function DocumentButtons({ order }: { order: Order }) {
     setMenu(null);
     setActiveKind(kind);
     await runExport(async () => {
-      const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes, variants, sequence }, kind);
+      const doc = buildOrderDocument({ order, customer, shop, fabrics, pleatTypes, variants, sequence, at: new Date().toISOString() }, kind);
       if (action === 'preview') setPreview({ kind, uri: await previewOrderDocument(doc) });
       else if (action === 'share') await shareOrderDocument(doc);
       else await printOrderDocument(doc);

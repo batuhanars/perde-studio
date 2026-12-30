@@ -256,6 +256,8 @@ export interface OrderDocumentInput {
   variants?: readonly ProductVariant[];
   /** Müşterinin kaçıncı siparişi (`customerOrderSequence`), dosya adı soneki için; yoksa 1. */
   sequence?: number;
+  /** Belgenin alındığı an (ISO): onaylanmamış işte belge tarihi budur. */
+  at?: string;
 }
 
 /**
@@ -450,6 +452,10 @@ function withoutPrice<T extends LinePrice>(line: T): Omit<T, keyof LinePrice> {
  * sayısı teklifle aynı olmak zorunda (isterler F1-9), fiyat modelde kalmaz. İstisna: tür farkı kalemi (`source: 'variant'`)
  * teklifte ayrı satır, föyde basılmaz (Revize AN/17).
  */
+function documentDate(at: string | undefined): string {
+  return at === undefined ? NONE : formatOrderDate(at);
+}
+
 export function buildOrderDocument(input: OrderDocumentInput, kind: 'quote'): QuoteDocument;
 export function buildOrderDocument(input: OrderDocumentInput, kind: 'production'): ProductionDocument;
 export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind): OrderDocument;
@@ -499,7 +505,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       shopAddress: shop.shopAddress,
       shopPhone: shop.shopPhone,
       title: kind === 'quote' ? 'MÜŞTERİ TEKLİFİ' : 'İMALAT FÖYÜ',
-      date: order.lockedAt === null ? NONE : formatOrderDate(order.lockedAt),
+      date: documentDate(order.lockedAt ?? input.at),
     },
     delivery: formatDeliveryDate(order.deliveryDate),
     counts: `${order.rooms.length} oda · ${windowCount} pencere`,

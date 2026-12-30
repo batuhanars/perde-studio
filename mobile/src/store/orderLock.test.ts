@@ -79,12 +79,16 @@ describe('lockOrder / unlockOrder', () => {
     expect(ms().orders.find((o) => o.id === other)!.lockedAt).toBeNull();
   });
 
-  it('lockedLabel: kilitliyse "İş tamamlandı · GG.AA.YYYY", açıksa null', () => {
-    expect(lockedLabel({ lockedAt: null })).toBeNull();
+  it('lockedLabel: onaylandı, tamamlandı ve montajsız teslim; açıksa null', () => {
+    const open = { lockedAt: null, completedAt: null, completionKind: null };
+    expect(lockedLabel(open)).toBeNull();
     const d = new Date(T0);
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
-    expect(lockedLabel({ lockedAt: T0 })).toBe(`İş tamamlandı · ${dd}.${mm}.${d.getFullYear()}`);
+    const day = `${dd}.${mm}.${d.getFullYear()}`;
+    expect(lockedLabel({ ...open, lockedAt: T0 })).toBe(`Sipariş onaylandı · ${day}`);
+    expect(lockedLabel({ lockedAt: T0, completedAt: T0, completionKind: 'installed' })).toBe(`İş tamamlandı · ${day}`);
+    expect(lockedLabel({ lockedAt: T0, completedAt: T0, completionKind: 'delivered' })).toBe(`Montajsız teslim edildi · ${day}`);
   });
 });
 

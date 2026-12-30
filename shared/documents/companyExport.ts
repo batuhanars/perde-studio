@@ -73,7 +73,7 @@ function jobSheet(orders: readonly Order[], nameOf: NameOf): AccountingSheet {
       date(orderDay(order.orderDate)),
       date(order.deliveryDate),
       text(orderBadge(order).label),
-      timeDay(order.lockedAt),
+      timeDay(order.completedAt),
       money(totals.grandTotal),
       money(roundMoney(totals.deposit + totals.paymentsTotal)),
       money(totals.remaining),

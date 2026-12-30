@@ -8,6 +8,7 @@ import {
   formatDayKey,
   PAYMENT_KIND_LABELS,
 } from '@shared/documents/accountingExport'
+import { ongoingJobs } from '@shared/domain/report'
 import { accountingShop, downloadAccountingExcel } from '@/lib/accounting'
 import { formatMoney } from '@/lib/format'
 import AccountingTable, {
@@ -47,6 +48,7 @@ const tabItems = computed(() => [
 ])
 
 const orders = computed(() => state.value?.orders ?? [])
+const ongoing = computed(() => ongoingJobs(orders.value))
 const { label: deltaLabel, revenueDelta, receivedDelta } = useReportDelta(orders, range, today)
 
 const totals = computed(() =>
@@ -108,7 +110,7 @@ const columns = (keys: string[], end: string[]): AccountingColumn[] =>
   keys.map((key) => ({ label: t(`accounting.col.${key}`), end: end.includes(key) }))
 
 const orderTo = (id: string) => ({ name: 'order', params: { id } })
-const lockedDay = (iso: string) => formatDayKey(istanbulDayKey(Date.parse(iso)))
+const completedDay = (iso: string) => formatDayKey(istanbulDayKey(Date.parse(iso)))
 const name = (value: string | null) => value ?? '—'
 
 const completedColumns = computed(() =>
@@ -128,7 +130,7 @@ const completedRows = computed<AccountingRow[]>(() =>
         ? `${name(job.customerName)} (${t('accounting.missingPrice')})`
         : name(job.customerName),
       formatDayKey(job.orderDay),
-      lockedDay(job.lockedAt),
+      completedDay(job.completedAt),
       job.deliveryDate ? formatDayKey(job.deliveryDate) : '—',
       formatMoney(job.grandTotal),
       formatMoney(job.paid),
@@ -200,7 +202,7 @@ const receivableRows = computed<AccountingRow[]>(() =>
       cells: [
         formatOrderNumber(job.number),
         formatDayKey(job.orderDay),
-        lockedDay(job.lockedAt),
+        completedDay(job.completedAt),
         t('accounting.days', { count: job.waitingDays }),
         formatMoney(job.remaining),
       ],
@@ -285,6 +287,13 @@ async function downloadExcel(): Promise<void> {
             :delta-label="deltaLabel"
           />
         </div>
+
+        <p class="text-muted-foreground text-sm">
+          {{ $t('report.ongoing') }}: {{ $t('report.jobCount', { count: ongoing.orderCount }) }} ·
+          <span class="text-foreground font-semibold tabular-nums">
+            {{ formatMoney(ongoing.total) }}
+          </span>
+        </p>
 
         <div class="grid gap-6 xl:grid-cols-3">
           <ChartCard

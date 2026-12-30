@@ -51,7 +51,9 @@ function order(number: number, orderDate: string, extra: Partial<Order> = {}, la
   } as Order;
 }
 
-const locked = { lockedAt: '2026-12-10T10:00:00', status: 'measuring' } as const;
+const locked = { lockedAt: '2026-12-10T10:00:00', completedAt: '2026-12-10T10:00:00', status: 'measuring' } as const;
+/** Onaylanmış, henüz tamamlanmamış. */
+const approved = { lockedAt: '2026-12-10T10:00:00', status: 'measuring' } as const;
 const build = (orders: Order[], range = RANGE) => buildReport({ orders, range, today: TODAY });
 
 describe('buildReport', () => {
@@ -225,4 +227,15 @@ describe('reportComparison / percentChange', () => {
     expect(percentChange(0, 100)).toBe(-100);
     expect(percentChange(100, 0)).toBeNull();
   });
+});
+
+it('onaylanmış iş ciroya ve alacağa girmez; devam eden işlerde kalan tutarıyla sayılır', () => {
+  const report = build([
+    order(1, '2026-12-05', approved, [layer('a', 'tul', 2, 100)]),
+    order(2, '2026-12-05', locked, [layer('b', 'tul', 1, 100)]),
+    order(3, '2026-12-05', { ...approved, cancelledAt: '2026-12-06T10:00:00' }, [layer('c', 'tul', 1, 100)]),
+  ]);
+  expect(report.ongoing).toEqual({ total: 200, orderCount: 1 });
+  expect(report.revenue.total).toBe(100);
+  expect(report.pending).toEqual({ total: 100, orderCount: 1 });
 });

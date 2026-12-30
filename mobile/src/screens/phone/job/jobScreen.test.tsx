@@ -186,11 +186,11 @@ it('firma adı yoksa iş tamamlanır ama teklif açılmaz, uyarı görünür', a
   expect(alertSpy()).toHaveBeenLastCalledWith('Firma adı eksik', 'Firma adını tabletten ya da bilgisayardan girin.');
 });
 
-it('tamamlanmamış işte belge yerine açıklama vardır', () => {
+it('onaylanmamış işte teklif ve föyler açılır, sözleşme satırı çizilmez', () => {
   seed();
   render();
-  expect(screenText()).toContain('Teklif ve föyler, iş tamamlanınca açılır.');
-  expect(buttons('İmalat Föyü')).toEqual([]);
+  expect(buttons('İmalat Föyü')).not.toEqual([]);
+  expect(buttons('Sözleşme')).toEqual([]);
 });
 
 it('ödeme eklenir, düzeltilir ve onayla silinir', () => {

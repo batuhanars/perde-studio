@@ -36,7 +36,7 @@ async function exportJobDocument(orderId: string, kind: JobDocumentKind, action:
 
   const { settings, fabrics, pleatTypes, productVariants } = useCatalogStore.getState();
   const doc = buildOrderDocument(
-    { order, customer, shop: settings, fabrics, pleatTypes, variants: productVariants, sequence },
+    { order, customer, shop: settings, fabrics, pleatTypes, variants: productVariants, sequence, at: new Date().toISOString() },
     kind
   );
   if (action === 'preview') return exporter.previewOrderDocument(doc);

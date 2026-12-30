@@ -11,7 +11,8 @@ export type NotificationKind =
   | 'announcement'
   | 'agenda_today'
   | 'appointment_soon'
-  | 'delivery_overdue';
+  | 'delivery_overdue'
+  | 'installation_due';
 
 export interface AppNotification {
   id: string;

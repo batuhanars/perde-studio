@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { contractStatus, hasAnySignature, isContractComplete } from '@shared/domain/contract';
 import { liveClauses } from '@shared/domain/contractClause';
 import { documentsAvailable } from '@shared/domain/jobPage';
-import { isOrderCancelled, type Order } from '@shared/domain/order';
+import { isOrderCancelled, isOrderLocked, type Order } from '@shared/domain/order';
 import { AppText } from '../../../components/ui/AppText';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -57,7 +57,7 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
     if (!documentsAvailable(order)) {
       return (
         <AppText variant="subtitle">
-          {isOrderCancelled(order) ? 'İptal edilen işin belgesi açılmaz.' : 'Teklif ve föyler, iş tamamlanınca açılır.'}
+          {isOrderCancelled(order) ? 'İptal edilen işin belgesi açılmaz.' : 'Teklif ve föyler için önce ölçü ya da aksesuar ekleyin.'}
         </AppText>
       );
     }
@@ -66,7 +66,7 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
       <>
         <JobLinkRow icon="quote" label="Müşteri Teklifi" onPress={() => onOpen('quote')} />
         <JobLinkRow icon="production" label="İmalat Föyü" onPress={() => onOpen('production')} />
-        {contractRow()}
+        {isOrderLocked(order) && contractRow()}
         <JobLinkRow icon="supplierOrder" label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => setSupplierOpen(true)} />
         {clausesOpen && <ClausesSheet onClose={() => setClausesOpen(false)} onContinue={goToContract} />}
         <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />

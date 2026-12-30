@@ -424,9 +424,13 @@ export function uncancelledOrder(order: Order): Order {
   return { ...order, cancelledAt: null, status: order.lockedAt === null ? 'measuring' : order.status };
 }
 
-/** Kilitli sipariş şeridi metni (contract §4): "Sipariş tamamlandı · GG.AA.YYYY". Açıksa `null`. */
-export function lockedLabel(order: Pick<Order, 'lockedAt'>): string | null {
-  return order.lockedAt === null ? null : `İş tamamlandı · ${formatOrderDate(order.lockedAt)}`;
+/** İş şeridi metni: onaylandı ya da tamamlandı, tarihiyle. Onaylanmamış işte `null`. */
+export function lockedLabel(order: Pick<Order, 'lockedAt' | 'completedAt' | 'completionKind'>): string | null {
+  if (order.completedAt !== null) {
+    const label = order.completionKind === 'delivered' ? 'Montajsız teslim edildi' : 'İş tamamlandı';
+    return `${label} · ${formatOrderDate(order.completedAt)}`;
+  }
+  return order.lockedAt === null ? null : `Sipariş onaylandı · ${formatOrderDate(order.lockedAt)}`;
 }
 
 /**

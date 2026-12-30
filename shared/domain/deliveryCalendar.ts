@@ -19,6 +19,8 @@ export interface DeliveryCalendar {
   byDay: Record<string, DeliveryJob[]>;
   /** Teslim tarihi girilmemiş (ya da bozuk) açık işler, yeniden eskiye. */
   undated: DeliveryJob[];
+  /** Montaj günü → o günün işleri; montajsız teslim edilen iş girmez. Sıra `byDay` ile aynı. */
+  installationsByDay: Record<string, DeliveryJob[]>;
 }
 
 const DAY_MS = 86_400_000;
@@ -51,25 +53,31 @@ export function deliveryCalendar(
   today: string
 ): DeliveryCalendar {
   const names = new Map(customers.map((customer) => [customer.id, customer.name]));
-  const rows = orders
-    .filter((order) => !isArchived(order) && !isOrderCancelled(order))
-    .map((order) => {
-      const day = deliveryDateToPickerValue(order.deliveryDate) === null ? null : order.deliveryDate;
-      const state: DeliveryState = isOrderCompleted(order) ? 'completed' : day !== null && day < today ? 'overdue' : 'open';
-      return { day, job: { orderId: order.id, number: order.number, customerName: names.get(order.customerId) ?? null, state } };
-    });
-  const rank = (job: DeliveryJob) => (job.state === 'completed' ? 1 : 0);
-  const days = new Set(rows.flatMap(({ day }) => (day === null ? [] : [day])));
+  const visible = orders.filter((order) => !isArchived(order) && !isOrderCancelled(order));
+  const row = (order: Order, value: string | null) => {
+    const day = deliveryDateToPickerValue(value) === null ? null : value;
+    const state: DeliveryState = isOrderCompleted(order) ? 'completed' : day !== null && day < today ? 'overdue' : 'open';
+    return { day, job: { orderId: order.id, number: order.number, customerName: names.get(order.customerId) ?? null, state } };
+  };
+  const rows = visible.map((order) => row(order, order.deliveryDate));
+  const installations = visible.filter((order) => order.completionKind !== 'delivered').map((order) => row(order, order.installationOn));
   return {
-    byDay: Object.fromEntries(
-      [...days].map((day) => [
-        day,
-        rows.filter((row) => row.day === day).map((row) => row.job).sort((a, b) => rank(a) - rank(b) || a.number - b.number),
-      ])
-    ),
+    byDay: groupByDay(rows),
     undated: rows
       .filter(({ day, job }) => day === null && job.state === 'open')
-      .map((row) => row.job)
+      .map((item) => item.job)
       .sort((a, b) => b.number - a.number),
+    installationsByDay: groupByDay(installations),
   };
+}
+
+function groupByDay(rows: readonly { day: string | null; job: DeliveryJob }[]): Record<string, DeliveryJob[]> {
+  const rank = (job: DeliveryJob) => (job.state === 'completed' ? 1 : 0);
+  const days = new Set(rows.flatMap(({ day }) => (day === null ? [] : [day])));
+  return Object.fromEntries(
+    [...days].map((day) => [
+      day,
+      rows.filter((row) => row.day === day).map((row) => row.job).sort((a, b) => rank(a) - rank(b) || a.number - b.number),
+    ])
+  );
 }

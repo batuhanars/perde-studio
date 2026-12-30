@@ -52,6 +52,9 @@ beforeEach(() => {
   orderId = ms().createOrder('c1');
   ms().addOrderItem(orderId, { name: 'Korniş', quantity: 2, unit: 'mt', unitPrice: 50 });
   ms().lockOrder(orderId, '2026-12-20T09:00:00.000Z');
+  useMeasurementStore.setState((state) => ({
+    orders: state.orders.map((order) => ({ ...order, completedAt: order.lockedAt, completionKind: 'installed' as const })),
+  }));
 });
 
 afterEach(() => {

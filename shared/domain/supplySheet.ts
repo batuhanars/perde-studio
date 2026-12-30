@@ -16,25 +16,25 @@ import type { SupplyTrackingGroup } from './supplyTracking';
 export interface SupplySheetSelection {
   /** Föye girecek katmanlar. */
   layers: { orderId: string; layerId: string }[];
-  /** Seçildiği halde işi tamamlanmadığı için dışarıda kalan satır sayısı. */
+  /** Seçildiği halde siparişi onaylanmadığı için dışarıda kalan satır sayısı. */
   excludedOpen: number;
 }
 
 /**
  * Marka kartından föye girecekler. `group`: kartın GÖRÜNEN (süzgeçten geçen) hâli. Seçili satır varsa onlar, yoksa
- * görünen `not_ordered` satırlar; her durumda yalnız tamamlanmış işlerin satırları. Ürünsüz ve ek parça gruplarında
+ * görünen `not_ordered` satırlar; her durumda yalnız onaylanmış işlerin satırları. Ürünsüz ve ek parça gruplarında
  * föy yoktur.
  */
 export function supplySheetSelection(group: SupplyTrackingGroup, selected: ReadonlySet<string>, orders: readonly Order[]): SupplySheetSelection {
   if (group.kind !== 'brand') return { layers: [], excludedOpen: 0 };
-  const completed = new Set(orders.filter((order) => isOrderLocked(order) && !isOrderCancelled(order)).map((order) => order.id));
+  const approved = new Set(orders.filter((order) => isOrderLocked(order) && !isOrderCancelled(order)).map((order) => order.id));
   const chosen = group.rows.filter((row) => selected.has(row.key));
   const wanted = chosen.length > 0 ? chosen : group.rows.filter((row) => row.status === DEFAULT_SUPPLY_STATUS);
   const layers: SupplySheetSelection['layers'] = [];
   let excludedOpen = 0;
   for (const row of wanted) {
     if (row.target.kind !== 'layer') continue;
-    if (completed.has(row.orderId)) layers.push({ orderId: row.orderId, layerId: row.target.layerId });
+    if (approved.has(row.orderId)) layers.push({ orderId: row.orderId, layerId: row.target.layerId });
     else if (chosen.length > 0) excludedOpen += 1;
   }
   return { layers, excludedOpen };
@@ -45,14 +45,14 @@ export function supplySheetBlockedReason(group: SupplyTrackingGroup, selected: R
   if (group.kind !== 'brand') return null;
   const { layers, excludedOpen } = supplySheetSelection(group, selected, orders);
   if (layers.length > 0) return null;
-  if (excludedOpen > 0) return 'Seçilen ürünlerin işi tamamlanmamış';
-  if (group.rows.some((row) => row.status === DEFAULT_SUPPLY_STATUS)) return 'Bekleyen ürünlerin işi tamamlanmamış';
+  if (excludedOpen > 0) return 'Seçilen ürünlerin siparişi onaylanmamış';
+  if (group.rows.some((row) => row.status === DEFAULT_SUPPLY_STATUS)) return 'Bekleyen ürünlerin siparişi onaylanmamış';
   return 'Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin.';
 }
 
-/** "2 ürün föye girmedi: işi tamamlanmamış"; yoksa `null`. */
+/** "2 ürün föye girmedi: siparişi onaylanmamış"; yoksa `null`. */
 export function supplySheetExcludedMessage(count: number): string | null {
-  return count === 0 ? null : `${count} ürün föye girmedi: işi tamamlanmamış`;
+  return count === 0 ? null : `${count} ürün föye girmedi: siparişi onaylanmamış`;
 }
 
 export interface SupplySheetInput {

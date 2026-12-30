@@ -158,7 +158,7 @@ export function accountingSheets(report: AccountingReport): AccountingSheet[] {
         integer(job.number),
         text(job.customerName),
         date(job.orderDay),
-        date(istanbulDayKey(Date.parse(job.lockedAt))),
+        date(istanbulDayKey(Date.parse(job.completedAt))),
         date(job.deliveryDate),
         money(job.grandTotal),
         money(job.paid),
@@ -181,7 +181,7 @@ export function accountingSheets(report: AccountingReport): AccountingSheet[] {
           text(customer.customerName),
           integer(job.number),
           date(job.orderDay),
-          date(istanbulDayKey(Date.parse(job.lockedAt))),
+          date(istanbulDayKey(Date.parse(job.completedAt))),
           integer(job.waitingDays),
           money(job.remaining),
         ])

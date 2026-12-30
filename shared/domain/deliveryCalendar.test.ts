@@ -56,7 +56,7 @@ describe('deliveryCalendar', () => {
 
   it('leaves out archived and cancelled jobs', () => {
     const jobs = [order(1, TODAY, { archivedAt: 'x' }), order(2, null, { cancelledAt: 'x' })];
-    expect(deliveryCalendar(jobs, CUSTOMERS, TODAY)).toEqual({ byDay: {}, undated: [] });
+    expect(deliveryCalendar(jobs, CUSTOMERS, TODAY)).toEqual({ byDay: {}, undated: [], installationsByDay: {} });
   });
 
   it('collects open jobs without a usable date, newest first', () => {
@@ -65,5 +65,14 @@ describe('deliveryCalendar', () => {
       { orderId: 'o2', number: 2, customerName: null, state: 'open' },
       { orderId: 'o1', number: 1, customerName: null, state: 'open' },
     ]);
+  });
+
+  it('puts jobs on their montage day, except ones delivered without montage', () => {
+    const jobs = [
+      order(1, null, { installationOn: TODAY }),
+      order(2, null, { installationOn: TODAY, completedAt: 'x', completionKind: 'delivered' }),
+      order(3, null, { installationOn: TODAY, cancelledAt: 'x' }),
+    ];
+    expect(deliveryCalendar(jobs, CUSTOMERS, TODAY).installationsByDay[TODAY].map((job) => job.number)).toEqual([1]);
   });
 });

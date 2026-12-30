@@ -1,24 +1,24 @@
 import { daysBetween } from './accounting';
 import { docLine } from './document';
-import { isOrderCancelled, isOrderLocked, isOrderLockedOrCancelled, isOrderOpen, type Order } from './order';
+import { isOrderCancelled, isOrderLockedOrCancelled, isOrderOpen, type Order } from './order';
 import type { OrderMoney, SummaryRow } from './orderSummary';
 import { supplySizeText } from './supplierSheet';
 
 /** Telefonun iş sayfasının saf kuralları (panelin sade görünümü ve telefon uygulaması). */
 
-/** İş tamamlanabilir mi: açık, arşivsiz ve müşterisi arşivde değil. */
+/** Sipariş onaylanabilir mi: açık, arşivsiz ve müşterisi arşivde değil. */
 export function canCompleteJob(order: Order, customerArchived: boolean): boolean {
   return !isOrderLockedOrCancelled(order) && order.archivedAt === null && !customerArchived;
 }
 
-/** İşte ölçü ya da aksesuar var mı; boş işte telefonda tamamlama düğmesi çizilmez. */
+/** İşte ölçü ya da aksesuar var mı; boş işte telefonda onay düğmesi çizilmez. */
 export function hasJobContent(order: Pick<Order, 'rooms' | 'items'>): boolean {
   return order.rooms.length > 0 || order.items.length > 0;
 }
 
-/** Belgeler yalnız tamamlanmış işte açılır; iptal işin belgesi açılmaz. */
-export function documentsAvailable(order: Pick<Order, 'lockedAt' | 'cancelledAt'>): boolean {
-  return isOrderLocked(order) && !isOrderCancelled(order);
+/** Teklif ve föyler içeriği olan her işte açılır (iptal hariç); sözleşme ayrıca onay ister. */
+export function documentsAvailable(order: Pick<Order, 'rooms' | 'items' | 'cancelledAt'>): boolean {
+  return !isOrderCancelled(order) && hasJobContent(order);
 }
 
 /** Ödenen pay çubuğu (0–100); tutar yoksa `null` (çubuk çizilmez). */

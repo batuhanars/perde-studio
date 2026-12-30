@@ -137,7 +137,7 @@ describe('completedJobs', () => {
       customerId: 'ayse',
       customerName: 'Ayşe',
       orderDay: '2026-12-01',
-      lockedAt: '2026-12-02T09:00:00.000Z',
+      completedAt: '2026-12-02T09:00:00.000Z',
       deliveryDate: null,
       grandTotal: 1000.1,
       missingPrice: false,
@@ -196,8 +196,8 @@ describe('receivables', () => {
 
   it('bekleme günü İstanbul takvimiyle: UTC 21:00 ertesi gündür; ileri tarihli kilit 0 gün', () => {
     const orders = [
-      order(1, '2026-12-01', 10, { lockedAt: '2026-12-20T21:00:00.000Z' }),
-      order(2, '2026-12-01', 5, { lockedAt: '2026-12-23T09:00:00.000Z' }),
+      order(1, '2026-12-01', 10, { lockedAt: '2026-12-20T21:00:00.000Z', completedAt: '2026-12-20T21:00:00.000Z' }),
+      order(2, '2026-12-01', 5, { lockedAt: '2026-12-23T09:00:00.000Z', completedAt: '2026-12-23T09:00:00.000Z' }),
     ];
     expect(receivables(orders, CUSTOMERS, TODAY).customers[0].jobs.map((job) => job.waitingDays)).toEqual([1, 0]);
   });

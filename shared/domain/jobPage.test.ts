@@ -30,10 +30,11 @@ describe('işi tamamlama', () => {
   });
 });
 
-it('belge yalnız tamamlanmış ve iptal olmayan işte açılır', () => {
+it('teklif ve föyler içeriği olan her işte açılır, iptal işte açılmaz', () => {
+  const items = [{ id: 'i1' }] as Order['items'];
   expect(documentsAvailable(order())).toBe(false);
-  expect(documentsAvailable(order({ lockedAt: AT }))).toBe(true);
-  expect(documentsAvailable(order({ lockedAt: AT, cancelledAt: AT }))).toBe(false);
+  expect(documentsAvailable(order({ items }))).toBe(true);
+  expect(documentsAvailable(order({ items, cancelledAt: AT }))).toBe(false);
 });
 
 it('ödenen pay 0 ile 100 arasındadır; tutar yoksa çubuk yok', () => {

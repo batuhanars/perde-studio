@@ -67,7 +67,7 @@ describe('supplySheetSelection', () => {
     const selection = supplySheetSelection(group('b1', true), new Set(['b', 'x', 'y']), orders);
     expect(ids(selection)).toEqual(['b']);
     expect(selection.excludedOpen).toBe(2);
-    expect(supplySheetExcludedMessage(2)).toBe('2 ürün föye girmedi: işi tamamlanmamış');
+    expect(supplySheetExcludedMessage(2)).toBe('2 ürün föye girmedi: siparişi onaylanmamış');
     expect(supplySheetExcludedMessage(0)).toBeNull();
   });
 
@@ -94,7 +94,7 @@ describe('supplySheetBlockedReason', () => {
   });
 
   it('seçim var ama hepsi açık işten', () => {
-    expect(reason(['y'])).toBe('Seçilen ürünlerin işi tamamlanmamış');
+    expect(reason(['y'])).toBe('Seçilen ürünlerin siparişi onaylanmamış');
   });
 
   it('seçim yok, bekleyen de yok', () => {
@@ -104,7 +104,7 @@ describe('supplySheetBlockedReason', () => {
   it('seçim yok, bekleyenlerin hepsi açık işte', () => {
     const card = group('b1', true);
     expect(supplySheetBlockedReason({ ...card, rows: card.rows.filter((row) => row.key === 'x') }, new Set(), orders)).toBe(
-      'Bekleyen ürünlerin işi tamamlanmamış'
+      'Bekleyen ürünlerin siparişi onaylanmamış'
     );
   });
 

@@ -6,7 +6,7 @@ import {
 } from '@shared/domain/document'
 import { contractFileName, isContractComplete } from '@shared/domain/contract'
 import { documentsAvailable } from '@shared/domain/jobPage'
-import { customerOrderSequence, type Order } from '@shared/domain/order'
+import { customerOrderSequence, isOrderLocked, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { renderContractHtml } from '@shared/documents/renderContractHtml'
 import { renderDocumentHtml } from '@shared/documents/renderDocumentHtml'
@@ -45,13 +45,12 @@ export { documentsAvailable }
 /** Düğmesi çizilecek belgeler. Panelde imza yok: sözleşme yalnız iki imza da varsa listelenir. */
 export function documentKinds(order: Order): PanelDocumentKind[] {
   return PANEL_DOCUMENT_KINDS.filter(
-    (kind) =>
-      kind !== 'contract' || (documentsAvailable(order) && isContractComplete(order.contract)),
+    (kind) => kind !== 'contract' || (isOrderLocked(order) && isContractComplete(order.contract)),
   )
 }
 
 /**
- * Belge HTML'ini `shared/` fonksiyonlarıyla kurar (tablet `DocumentButtons` girdisiyle aynı). Kilitsiz sipariş,
+ * Belge HTML'ini `shared/` fonksiyonlarıyla kurar (tablet `DocumentButtons` girdisiyle aynı). İptal ya da boş iş,
  * firma adı boşluğu ya da tamamlanmamış sözleşmede `null`.
  */
 export function buildPanelDocument(
@@ -64,7 +63,7 @@ export function buildPanelDocument(
   const sequence = customerOrderSequence(state.orders, order)
   const logo = state.settings.shopLogo
   if (kind === 'contract') {
-    if (!isContractComplete(order.contract)) return null
+    if (!isOrderLocked(order) || !isContractComplete(order.contract)) return null
     return {
       html: renderContractHtml(order.contract, DOCUMENT_FONT_CSS, logo),
       fileName: contractFileName(customer?.name ?? null, sequence),
@@ -80,6 +79,7 @@ export function buildPanelDocument(
       pleatTypes: state.pleatTypes,
       variants: state.productVariants,
       sequence,
+      at: new Date().toISOString(),
     },
     kind satisfies DocumentKind,
   )

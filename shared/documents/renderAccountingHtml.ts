@@ -68,7 +68,7 @@ export function renderAccountingHtml(report: AccountingReport, fontCss: string, 
       `#${job.number}`,
       `${name(job.customerName)}${job.missingPrice ? ' (fiyatı eksik)' : ''}`,
       formatDayKey(job.orderDay),
-      day(job.lockedAt),
+      day(job.completedAt),
       job.deliveryDate === null ? '—' : formatDayKey(job.deliveryDate),
       formatMoney(job.grandTotal),
       formatMoney(job.paid),
@@ -88,7 +88,7 @@ export function renderAccountingHtml(report: AccountingReport, fontCss: string, 
     `AÇIK ALACAKLAR (${formatDayKey(report.issueDay)})`,
     [{ header: 'Müşteri' }, { header: 'İş No' }, { header: 'İş Tarihi', end: true }, { header: 'Tamamlanma', end: true }, { header: 'Bekleme', end: true }, { header: 'Kalan', end: true }],
     receivables.customers.flatMap((customer) =>
-      customer.jobs.map((job) => [name(customer.customerName), `#${job.number}`, formatDayKey(job.orderDay), day(job.lockedAt), `${job.waitingDays} gün`, formatMoney(job.remaining)])
+      customer.jobs.map((job) => [name(customer.customerName), `#${job.number}`, formatDayKey(job.orderDay), day(job.completedAt), `${job.waitingDays} gün`, formatMoney(job.remaining)])
     ),
     ['Toplam', '', '', '', '', formatMoney(receivables.total)]
   );

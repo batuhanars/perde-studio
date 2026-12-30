@@ -1,5 +1,5 @@
 import { isOrderInRange, orderDay, type DateRange } from './archiveSearch';
-import { isOrderCancelled, isOrderLocked, orderBadge, paymentMethodLabel, PAYMENT_METHODS, type Order, type PaymentMethod } from './order';
+import { isOrderCancelled, isOrderCompleted, isOrderLocked, orderBadge, paymentMethodLabel, PAYMENT_METHODS, type Order, type PaymentMethod } from './order';
 import { orderMoney, type OrderMoney } from './orderSummary';
 import { layerTotal, roundMoney } from './pricing';
 import { isIncluded } from './product';
@@ -33,12 +33,14 @@ export interface ReportTypeRow {
 export interface Report {
   range: DateRange;
   today: string;
-  /** Aralıktaki kilitli, iptal olmayan işlerin Genel Toplamı. */
+  /** Aralıktaki tamamlanmış, iptal olmayan işlerin Genel Toplamı. */
   revenue: { total: number; orderCount: number; missingPriceOrderCount: number };
   /** İptal olmayan işlerde aralıkta alınan kapora + ödemeler; türe göre (yalnız tutarı olanlar). */
   received: { total: number; byMethod: ReportMethodAmount[] };
-  /** Aralıktan bağımsız: kilitli, iptal olmayan, Kalan > 0. */
+  /** Aralıktan bağımsız: tamamlanmış, iptal olmayan, Kalan > 0. */
   pending: { total: number; orderCount: number };
+  /** Devam eden işler: onaylanmış, henüz tamamlanmamış. `total` kalan tutar; ciroya ve alacağa karışmaz. */
+  ongoing: { total: number; orderCount: number };
   /** Aralıktan bağımsız açık işler + aralıkta iptal edilenler. */
   open: { total: number; draft: number; measuring: number; missing: number; cancelledInRange: number };
   topTypes: ReportTypeRow[];
@@ -71,24 +73,31 @@ export function collectionsInRange(order: Order, money: OrderMoney, range: DateR
   return all.map((entry) => ({ ...entry, amount: roundMoney(entry.amount) })).filter((entry) => entry.amount > 0 && inRange(entry.day, range));
 }
 
-/** Ciroya giren iş: tamamlanmış (kilitli), iptal değil, iş tarihi aralıkta. */
+/** Ciroya giren iş: tamamlanmış, iptal değil, iş tarihi aralıkta. */
 export function isRevenueOrder(order: Order, range: DateRange): boolean {
-  return !isOrderCancelled(order) && isOrderLocked(order) && isOrderInRange(order.orderDate, range);
+  return !isOrderCancelled(order) && isOrderCompleted(order) && isOrderInRange(order.orderDate, range);
 }
 
 /** Açık alacak: tamamlanmış, iptal değil, Kalan > 0 (aralıktan bağımsız). */
 export function isReceivableOrder(order: Order, money: OrderMoney): boolean {
-  return !isOrderCancelled(order) && isOrderLocked(order) && money.remaining > 0;
+  return !isOrderCancelled(order) && isOrderCompleted(order) && money.remaining > 0;
 }
 
 export function hasMissingPrice(money: OrderMoney): boolean {
   return money.missingPriceCount > 0 || money.missingItemPriceCount > 0;
 }
 
+/** Devam eden işler (onaylanmış, tamamlanmamış, iptal olmayan): sayı ve kalan tutar toplamı. */
+export function ongoingJobs(orders: readonly Order[]): { total: number; orderCount: number } {
+  const ongoing = orders.filter((order) => !isOrderCancelled(order) && isOrderLocked(order) && !isOrderCompleted(order));
+  const total = ongoing.reduce((sum, order) => sum + orderMoney(order).remaining, 0);
+  return { total: roundMoney(total), orderCount: ongoing.length };
+}
+
 export type JobBalance = { kind: 'remaining'; amount: number } | { kind: 'paid' };
 
 /**
- * İş satırındaki para: yalnız tamamlanmış (iptal olmayan) işte kalan tutar ya da "Ödendi". Fiyatı eksik işte
+ * İş satırındaki para: yalnız onaylanmış ya da tamamlanmış (iptal olmayan) işte kalan tutar ya da "Ödendi". Fiyatı eksik işte
  * "Ödendi" denmez (toplam henüz belli değil).
  */
 export function jobBalance(order: Order): JobBalance | null {
@@ -174,6 +183,7 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
       byMethod: METHOD_ORDER.filter((key) => methodTotals.has(key)).map((key) => ({ key, label: methodLabel(key), amount: roundMoney(methodTotals.get(key) ?? 0) })),
     },
     pending: { total: roundMoney(pendingTotal), orderCount: pendingCount },
+    ongoing: ongoingJobs(orders),
     open: { total: draft + measuring + missing, draft, measuring, missing, cancelledInRange },
     topTypes,
   };

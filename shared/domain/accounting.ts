@@ -81,7 +81,7 @@ export interface CompletedJob {
   /** İş tarihi (`YYYY-MM-DD`). */
   orderDay: string;
   /** Tamamlanma anı (ISO). */
-  lockedAt: string;
+  completedAt: string;
   deliveryDate: string | null;
   grandTotal: number;
   /** Kapora + ödemeler (aralıktan bağımsız). */
@@ -103,7 +103,7 @@ export function completedJobs(orders: readonly Order[], customers: readonly Cust
         customerId: order.customerId,
         customerName: nameOf(order.customerId),
         orderDay: orderDay(order.orderDate),
-        lockedAt: order.lockedAt as string,
+        completedAt: order.completedAt as string,
         deliveryDate: order.deliveryDate,
         grandTotal: money.grandTotal,
         paid: roundMoney(money.deposit + money.paymentsTotal),
@@ -159,7 +159,7 @@ export interface ReceivableJob {
   orderId: string;
   number: number;
   orderDay: string;
-  lockedAt: string;
+  completedAt: string;
   remaining: number;
   /** Tamamlanma gününden bugüne tam gün (İstanbul takvimi). */
   waitingDays: number;
@@ -191,9 +191,9 @@ export function receivables(orders: readonly Order[], customers: readonly Custom
   for (const order of orders) {
     const money = orderMoney(order);
     if (!isReceivableOrder(order, money)) continue;
-    const lockedAt = order.lockedAt as string;
-    const waitingDays = Math.max(0, daysBetween(istanbulDayKey(Date.parse(lockedAt)), today));
-    const job = { orderId: order.id, number: order.number, orderDay: orderDay(order.orderDate), lockedAt, remaining: money.remaining, waitingDays };
+    const completedAt = order.completedAt as string;
+    const waitingDays = Math.max(0, daysBetween(istanbulDayKey(Date.parse(completedAt)), today));
+    const job = { orderId: order.id, number: order.number, orderDay: orderDay(order.orderDate), completedAt, remaining: money.remaining, waitingDays };
     byCustomer.set(order.customerId, [...(byCustomer.get(order.customerId) ?? []), job]);
     const bucket = buckets[AGE_BUCKETS.findIndex((entry) => waitingDays <= entry.maxDays)];
     bucket.total += money.remaining;

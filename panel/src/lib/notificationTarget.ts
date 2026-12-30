@@ -21,6 +21,7 @@ export function notificationTarget(
     case 'delivery_due':
     case 'items_missing':
     case 'delivery_overdue':
+    case 'installation_due':
       return item.orderId === null ? null : { name: 'order', params: { id: item.orderId } }
     case 'subscription_expiring':
     case 'subscription_expired':

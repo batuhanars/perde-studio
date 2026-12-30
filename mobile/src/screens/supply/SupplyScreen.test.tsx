@@ -178,7 +178,7 @@ describe('Sipariş Geç (SG3)', () => {
   it('açık işin seçili satırı föye girmez ve söylenir; kapatınca seçim durur', async () => {
     press(/tümünü seç$/);
     await pressAsync(/^D8: Sipariş Geç$/);
-    expect(text()).toContain('1 ürün föye girmedi: işi tamamlanmamış');
+    expect(text()).toContain('1 ürün föye girmedi: siparişi onaylanmamış');
     press(/^Kapat \(önizleme\)$/);
     expect(text()).toContain('2 ürün seçildi');
   });
@@ -189,7 +189,7 @@ describe('Sipariş Geç (SG3)', () => {
     expect(alert).toHaveBeenLastCalledWith('Sipariş Geç', 'Hepsinin siparişi verilmiş. Yeniden göndermek için ürün seçin.');
     press(/tümünü seç$/);
     await pressAsync(/^D8: Sipariş Geç$/);
-    expect(alert).toHaveBeenLastCalledWith('Sipariş Geç', 'Seçilen ürünlerin işi tamamlanmamış');
+    expect(alert).toHaveBeenLastCalledWith('Sipariş Geç', 'Seçilen ürünlerin siparişi onaylanmamış');
     expect(text()).not.toContain('Sipariş Föyü · D8');
   });
 

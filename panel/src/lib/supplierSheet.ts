@@ -34,7 +34,7 @@ export interface PanelSupplierSheet {
   layerIds: string[]
 }
 
-/** Kilitsiz/iptal sipariş, firma adı boşluğu ya da bilinmeyen marka anahtarında `null`. */
+/** Boş/iptal sipariş, firma adı boşluğu ya da bilinmeyen marka anahtarında `null`. */
 export function buildPanelSupplierSheet(
   order: Order,
   state: PersistedState,

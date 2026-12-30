@@ -97,6 +97,7 @@ beforeEach(() => {
   useCatalogStore.setState((state) => ({ contractClauses: [], settings: { ...state.settings, shopName: 'Deneme Perde' } }));
   const customerId = useCustomerStore.getState().addCustomer({ name: 'Ayşe Yılmaz', phone: '05321234567', address: '' })!;
   ms().createOrder(customerId);
+  ms().addOrderItem(job().id, { name: 'Korniş', quantity: 2, unit: 'mt', unitPrice: 50 });
   ms().lockOrder(job().id, '2026-12-02T09:00:00.000Z');
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   mockRouter.push.mockClear();
