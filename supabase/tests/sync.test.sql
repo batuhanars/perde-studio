@@ -120,7 +120,7 @@ grant usage on schema t to authenticated, anon;
 
 create function t.all_tables() returns text[] language sql as $$
   select array[
-    'company_settings', 'brands',
+    'company_settings', 'suppliers', 'brands',
     'fabrics', 'pleat_types', 'product_variants', 'contract_clauses',
     'customers', 'orders', 'rooms', 'windows', 'width_segments', 'product_layers',
     'layer_addons', 'rustik_attachments', 'order_items', 'order_payments', 'order_contracts',
@@ -268,7 +268,7 @@ select is((select v -> 'company_settings' from t.res where k = 'a_owner_again'),
   '13b: firma ayarı değişmediyse farkta gelmez');
 select is(
   (select count(*)::int from t.res, jsonb_object_keys(v -> 'tables') where k = 'a_owner_again'),
-  22, '13d: farkta 22 tablonun hepsi anahtar olarak var');
+  23, '13d: farkta 23 tablonun hepsi anahtar olarak var');
 select cmp_ok(
   (select (v ->> 'cursor')::numeric from t.res where k = 'a_owner_again'), '>=',
   (select (v ->> 'cursor')::numeric from t.res where k = 'a_owner_full'),
