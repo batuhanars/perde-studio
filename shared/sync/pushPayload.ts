@@ -7,7 +7,8 @@ import { toCloud, type CloudEntry, type CloudRow, type CloudTable, type LocalRow
  */
 export interface PushPayload {
   company_settings?: CloudRow;
-  tables: Partial<Record<CloudTable, CloudRow[]>>;
+  /** `suppliers` yalnız web panelinden yazılır (TD). */
+  tables: Partial<Record<CloudTable | 'suppliers', CloudRow[]>>;
 }
 
 /** Sunucunun beklediği tam yük: `client_schema` (K5 kapısı) ve `client_id` (D2 kapısı, tutuş denetimi) zorunlu. */

@@ -153,3 +153,17 @@ describe('companyExportFileName', () => {
     expect(companyExportFileName(null, TODAY)).toBe('Veriler-2026-12-24.xlsx');
   });
 });
+
+describe('tedarikçiler sayfası (TD)', () => {
+  it('verilirse altıncı sayfa olarak eklenir', () => {
+    const supplier = {
+      id: 's1', name: 'Örnek Tedarik', contactName: null, phone: null, email: null, address: null,
+      taxOffice: 'Örnek VD', taxNumber: '1234567890', note: null, createdAt: '2026-12-30T00:00:00.000Z', archivedAt: null,
+    };
+    const result = companyExportSheets(state({ customers: [], orders: [], fabrics: [] }), { suppliers: [supplier], brandSupplierIds: new Map() });
+    const last = result[result.length - 1];
+    expect(last.sheet).toBe('Tedarikçiler');
+    expect(last.data).toHaveLength(2);
+    for (const row of last.data) expect(row).toHaveLength(last.columns.length);
+  });
+});

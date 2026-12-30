@@ -54,7 +54,8 @@ export interface PulledPayload {
   cursor: string;
   server_now?: string;
   company_settings: CloudRow | null;
-  tables: Partial<Record<CloudTable, CloudRow[]>>;
+  /** `suppliers` yalnız web panelinin okuduğu tablodur (TD); tablet eşlemesi (`fromCloud`) yok sayar. */
+  tables: Partial<Record<CloudTable | 'suppliers', CloudRow[]>>;
 }
 
 /**

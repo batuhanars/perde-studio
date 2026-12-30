@@ -15,10 +15,12 @@ import { itemTotal, orderMoney, summaryLayerGroup, type SummaryRow } from '../do
 import { roundMoney } from '../domain/pricing';
 import { chainSuffix, isIncluded, productLayerLabels } from '../domain/product';
 import { collectionsInRange } from '../domain/report';
+import { supplierRows } from '../domain/supplier';
 import { supplyStatusLabel } from '../domain/supplyStatus';
 import type { FabricUnit, QuantityUnit } from '../domain/types';
 import { fileNamePart } from '../lib/fileName';
 import type { PersistedState } from '../persistence/buildState';
+import type { SupplierData } from '../sync/supplierWrite';
 import { bold, date, integer, money, PAYMENT_KIND_LABELS, text, type AccountingCell, type AccountingSheet } from './accountingExport';
 
 const UNIT_LABELS: Readonly<Record<QuantityUnit | FabricUnit, string>> = { mt: 'mt', m2: 'm²', adet: 'adet' };
@@ -228,11 +230,29 @@ function catalogSheet(state: PersistedState): AccountingSheet {
   return sheet('Katalog', [['Bölüm', 14], ['Marka', 18], ['Model', 24], ['Renk', 16], ['Birim', 7], ['Birim Fiyat', 13], ['Güncelleme', 13], ['Arşivde mi', 11]], rows);
 }
 
-export function companyExportSheets(state: PersistedState): AccountingSheet[] {
+/** Tedarikçiler (TD): yalnız panelde durur, `PersistedState` dışından gelir. */
+function supplierSheet(state: PersistedState, data: SupplierData): AccountingSheet {
+  const rows = supplierRows(data.suppliers, state.brands, data.brandSupplierIds).map(({ supplier, brandCount }) => [
+    text(supplier.name),
+    text(supplier.contactName),
+    text(supplier.phone),
+    text(supplier.email),
+    text(supplier.address),
+    text(supplier.taxOffice),
+    text(supplier.taxNumber),
+    text(supplier.note),
+    integer(brandCount),
+    yesNo(supplier.archivedAt !== null),
+  ]);
+  return sheet('Tedarikçiler', [['Ad', 28], ['Yetkili', 20], ['Telefon', 16], ['E-posta', 24], ['Adres', 40], ['Vergi Dairesi', 18], ['Vergi No', 14], ['Not', 30], ['Marka Sayısı', 12], ['Arşivde mi', 11]], rows);
+}
+
+export function companyExportSheets(state: PersistedState, suppliers?: SupplierData): AccountingSheet[] {
   const names = new Map(state.customers.map((customer) => [customer.id, customer.name]));
   const nameOf: NameOf = (id) => names.get(id) ?? null;
   const orders = [...state.orders].sort((a, b) => a.number - b.number);
-  return [customerSheet(state), jobSheet(orders, nameOf), productSheet(orders, state, nameOf), paymentSheet(orders, nameOf), catalogSheet(state)];
+  const sheets = [customerSheet(state), jobSheet(orders, nameOf), productSheet(orders, state, nameOf), paymentSheet(orders, nameOf), catalogSheet(state)];
+  return suppliers === undefined ? sheets : [...sheets, supplierSheet(state, suppliers)];
 }
 
 /** `<firma>-Veriler-<gün>.xlsx`; firma adı boşsa o parça düşer. */
