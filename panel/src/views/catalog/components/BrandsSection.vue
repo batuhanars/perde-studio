@@ -54,14 +54,10 @@ async function remove(brand: Brand): Promise<void> {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <BrandFormSheet v-model:open="formOpen" :brand="editing" :brands="brands" :fabrics="fabrics" />
-    <EmptyState v-if="all.length === 0" :text="$t('catalog.brandList.empty')" />
-    <Card
-      v-else
-      class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]"
-      data-paged-list
-    >
+  <BrandFormSheet v-model:open="formOpen" :brand="editing" :brands="brands" :fabrics="fabrics" />
+  <Card class="scroll-mt-4 gap-0 overflow-hidden p-0 [overflow-anchor:none]" data-paged-list>
+    <EmptyState v-if="all.length === 0" bare :text="$t('catalog.brandList.empty')" />
+    <template v-else>
       <div class="flex flex-wrap items-center gap-3 border-b px-4 py-3">
         <div class="relative w-full sm:w-72 xl:w-80">
           <Search
@@ -153,6 +149,6 @@ async function remove(brand: Brand): Promise<void> {
         </TableBody>
       </Table>
       <ListPager v-model:page="page" :page-count="pageCount" class="border-t px-4 py-3" />
-    </Card>
-  </div>
+    </template>
+  </Card>
 </template>

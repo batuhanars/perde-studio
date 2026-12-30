@@ -1,5 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { buildPushPayloadFromRows, type LocalRowEntry } from '@shared/sync/pushPayload'
+import {
+  buildPushPayloadFromRows,
+  type LocalRowEntry,
+  type PushPayload,
+} from '@shared/sync/pushPayload'
 import { api } from '@/lib/api'
 import { ApiError } from '@/lib/errors'
 import { notifyError } from '@/lib/notify'
@@ -18,10 +22,12 @@ export function useCompanyWrite() {
   return useMutation({
     // Varsayılan, internet yokken yazmayı bekletir ve bağlantı gelince (vazgeçilmiş olsa bile) gönderirdi; hemen söylenir.
     networkMode: 'always',
-    mutationFn: async (rows: readonly LocalRowEntry[]): Promise<void> => {
+    mutationFn: async (input: readonly LocalRowEntry[] | PushPayload): Promise<void> => {
       if (!navigator.onLine) throw new ApiError('network')
-      assertNotCancelled(rows)
-      const built = buildPushPayloadFromRows(rows)
+      // Hazır yük (TD): yerel şemada olmayan tablo ve sütunlar satır girdisine çevrilemez.
+      if ('tables' in input) return api.companyData.push(input)
+      assertNotCancelled(input)
+      const built = buildPushPayloadFromRows(input)
       if (!built.ok) throw new ApiError('write_rejected', built.detail)
       await api.companyData.push(built.payload)
     },

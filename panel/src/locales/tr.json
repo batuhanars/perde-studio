@@ -1068,6 +1068,56 @@
       "cancel": "Vazgeç",
       "blocked": "Önce kayıtları başka markaya taşıyın (Markaları Birleştir)."
     },
+    "tabs": {
+      "brands": "Markalar",
+      "suppliers": "Tedarikçiler"
+    },
+    "supplierList": {
+      "empty": "Henüz tedarikçi yok.",
+      "noMatch": "Bu aramayla eşleşen tedarikçi yok.",
+      "noArchived": "Arşivde tedarikçi yok.",
+      "search": "Tedarikçi, telefon veya vergi no ara",
+      "filter": {
+        "label": "Arşiv durumu",
+        "active": "Aktif",
+        "archived": "Arşiv"
+      },
+      "name": "Tedarikçi",
+      "phone": "Telefon",
+      "taxNumber": "Vergi No",
+      "brands": "Marka",
+      "rowMenu": "{name} işlemleri",
+      "archive": "Arşivle",
+      "restore": "Arşivden Çıkar"
+    },
+    "supplierDelete": {
+      "action": "Sil",
+      "title": "{name} tedarikçisi silinsin mi?",
+      "description": "Tedarikçi listeden kalkar. Bağlı markası yok.",
+      "confirm": "Sil",
+      "cancel": "Vazgeç",
+      "blocked": "Markası olan tedarikçi silinmez, arşivleyebilirsiniz."
+    },
+    "supplierForm": {
+      "title": "Tedarikçi Bilgileri",
+      "newTitle": "Yeni Tedarikçi",
+      "newButton": "Yeni Tedarikçi",
+      "description": "Ad zorunludur. Vergi bilgisi belgelere basılmaz.",
+      "name": "Firma adı *",
+      "contactName": "Yetkili",
+      "phone": "Telefon",
+      "email": "E-posta",
+      "address": "Adres",
+      "taxOffice": "Vergi dairesi",
+      "taxNumber": "Vergi / T.C. kimlik no",
+      "note": "Not",
+      "sameName": "Bu adla tedarikçi var: {name}.",
+      "errors": {
+        "empty": "Firma adı boş olamaz.",
+        "email": "E-posta adresi @ işareti içermeli.",
+        "taxNumber": "Vergi numarası 10, T.C. kimlik numarası 11 hane olmalı."
+      }
+    },
     "brandForm": {
       "title": "Marka Bilgileri",
       "newTitle": "Yeni Marka",
@@ -1075,10 +1125,9 @@
       "description": "Marka adı zorunludur. Ad değişirse markanın bütün kayıtları yeni adla görünür.",
       "newDescription": "Marka adı zorunludur.",
       "name": "Marka *",
-      "supplierName": "Tedarikçi firma adı",
-      "phone": "Telefon",
-      "email": "E-posta",
-      "address": "Adres",
+      "supplier": "Tedarikçi",
+      "noSupplier": "Tedarikçi yok",
+      "legacy": "Kayıtlı bilgi: {info}",
       "note": "Not",
       "errors": {
         "empty": "Marka adı boş olamaz.",
@@ -2023,6 +2072,11 @@
     "brandAdded": "Marka eklendi.",
     "brandSaved": "Marka kaydedildi.",
     "brandDeleted": "Marka silindi.",
+    "supplierAdded": "Tedarikçi eklendi.",
+    "supplierSaved": "Tedarikçi kaydedildi.",
+    "supplierArchived": "Tedarikçi arşivlendi.",
+    "supplierRestored": "Tedarikçi arşivden çıkarıldı.",
+    "supplierDeleted": "Tedarikçi silindi.",
     "brandsMerged": "Markalar birleştirildi.",
     "pleatAdded": "Pile türü eklendi.",
     "pleatSaved": "Pile türü kaydedildi.",

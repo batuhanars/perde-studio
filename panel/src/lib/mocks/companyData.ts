@@ -9,7 +9,12 @@ import { delay } from './delay'
 import { mockSessionRole } from './handlers'
 
 /** Sunucudaki gibi yalnız yöneticinin yazabildiği katalog tabloları (`sync_push` §3.4). */
-const OWNER_ONLY_TABLES: readonly CloudTable[] = ['brands', 'fabrics', 'fabric_prices']
+const OWNER_ONLY_TABLES: readonly (CloudTable | 'suppliers')[] = [
+  'suppliers',
+  'brands',
+  'fabrics',
+  'fabric_prices',
+]
 
 /**
  * Mock modu için örnek firma verisi (`sync_pull` biçiminde). Satırlar yerel tipte yazılır, bulut biçimine
@@ -947,9 +952,56 @@ function withSupplyDates(payload: PulledPayload): PulledPayload {
   return payload
 }
 
+/** Uydurma tedarikçiler (TD): vergi numaraları yalnız biçimce geçerli. Örnek marka ilkine bağlıdır. */
+function withSuppliers(payload: PulledPayload): PulledPayload {
+  const base = { email: null, address: null, note: null, deleted: false, archived_at: null }
+  payload.tables.suppliers = [
+    {
+      ...base,
+      id: id(60),
+      name: 'Örnek Tedarik Ltd.',
+      contact_name: 'Örnek Yetkili',
+      phone: '0555 000 00 09',
+      tax_office: 'Örnek',
+      tax_number: '1234567890',
+      created_at: isoDaysAgo(90),
+    },
+    {
+      ...base,
+      id: id(61),
+      name: 'Örnek Şahıs Firması',
+      contact_name: null,
+      phone: null,
+      tax_office: null,
+      tax_number: '12345678901',
+      created_at: isoDaysAgo(30),
+    },
+  ]
+  const brand = payload.tables.brands?.[0]
+  if (brand) brand.supplier_id = id(60)
+  return payload
+}
+
+/** Sunucu tetiklerinin karşılığı: bağlı markanın alanları tedarikçiden gelir; bağ kalkınca boşalır. */
+function mirrorSuppliers(payload: PulledPayload, unlinked: ReadonlySet<string>): void {
+  for (const brand of payload.tables.brands ?? []) {
+    if (unlinked.has(String(brand.id))) {
+      Object.assign(brand, { supplier_name: null, phone: null, email: null, address: null })
+    }
+    const supplier = (payload.tables.suppliers ?? []).find((s) => s.id === brand.supplier_id)
+    if (!supplier || brand.deleted === true) continue
+    Object.assign(brand, {
+      supplier_name: supplier.name,
+      phone: supplier.phone,
+      email: supplier.email,
+      address: supplier.address,
+    })
+  }
+}
+
 function currentCloud(): PulledPayload {
-  cloud ??= withSupplyDates(
-    toPayload(withSignedContract(withMontageSeed(withReportSeed(buildSeed())))),
+  cloud ??= withSuppliers(
+    withSupplyDates(toPayload(withSignedContract(withMontageSeed(withReportSeed(buildSeed()))))),
   )
   return cloud
 }
@@ -995,7 +1047,11 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
     current.company_settings = { ...(current.company_settings ?? {}), ...incoming }
     accepted.push({ table: 'company_settings', id: '' })
   }
-  for (const [table, rows] of Object.entries(payload.tables) as [CloudTable, CloudRow[]][]) {
+  const unlinked = new Set<string>()
+  const entries = Object.entries(payload.tables) as [CloudTable | 'suppliers', CloudRow[]][]
+  // Sunucudaki yazma sırası: tedarikçi markadan önce.
+  entries.sort(([a], [b]) => Number(b === 'suppliers') - Number(a === 'suppliers'))
+  for (const [table, rows] of entries) {
     for (const row of rows) {
       if (OWNER_ONLY_TABLES.includes(table) && mockSessionRole() !== 'owner') {
         rejected.push({
@@ -1021,6 +1077,22 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
         })
         continue
       }
+      if (
+        table === 'suppliers' &&
+        row.deleted === true &&
+        (current.tables.brands ?? []).some((b) => b.supplier_id === row.id && b.deleted !== true)
+      ) {
+        rejected.push({
+          table,
+          id: String(row.id),
+          reason: 'invalid',
+          detail: 'Markası olan tedarikçi silinemez',
+        })
+        continue
+      }
+      if (table === 'brands' && row.supplier_id === null && existing?.supplier_id) {
+        unlinked.add(String(row.id))
+      }
       const list = (current.tables[table] ??= [])
       const index = list.findIndex((existing) => existing.id === row.id)
       const previous = index === -1 ? undefined : { ...list[index] }
@@ -1032,7 +1104,7 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
           ...structuredClone(row),
           ...(table === 'orders' ? { number: list[index].number } : {}),
         }
-      if (SUPPLY_TABLES.includes(table)) {
+      if (SUPPLY_TABLES.includes(table as CloudTable)) {
         const stored = list[index === -1 ? list.length - 1 : index]
         stored.supply_ordered_at = supplyDate(previous, stored)
       }
@@ -1040,6 +1112,7 @@ export async function mockCompanyDataPush(payload: PushEnvelope): Promise<PushRe
       accepted.push({ table, id: String(row.id) })
     }
   }
+  mirrorSuppliers(current, unlinked)
   return { accepted, rejected }
 }
 

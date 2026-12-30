@@ -24,6 +24,7 @@ declare global {
   const asyncComputed: typeof import('@vueuse/core').asyncComputed
   const autoResetRef: typeof import('@vueuse/core').autoResetRef
   const companyPullStartedAt: typeof import('./composables/useCompanyData').companyPullStartedAt
+  const companyQueryOptions: typeof import('./composables/useCompanyData').companyQueryOptions
   const computed: typeof import('vue').computed
   const computedAsync: typeof import('@vueuse/core').computedAsync
   const computedEager: typeof import('@vueuse/core').computedEager
@@ -351,6 +352,7 @@ declare global {
   const useStorage: typeof import('@vueuse/core').useStorage
   const useStorageAsync: typeof import('@vueuse/core').useStorageAsync
   const useStyleTag: typeof import('@vueuse/core').useStyleTag
+  const useSupplierData: typeof import('./composables/useSupplierData').useSupplierData
   const useSupplyMarking: typeof import('./composables/useSupplyMarking').useSupplyMarking
   const useSupplySelection: typeof import('./composables/useSupplySelection').useSupplySelection
   const useSupplySheet: typeof import('./composables/useSupplySheet').useSupplySheet
@@ -486,6 +488,7 @@ declare module 'vue' {
     readonly asyncComputed: UnwrapRef<typeof import('@vueuse/core')['asyncComputed']>
     readonly autoResetRef: UnwrapRef<typeof import('@vueuse/core')['autoResetRef']>
     readonly companyPullStartedAt: UnwrapRef<typeof import('./composables/useCompanyData')['companyPullStartedAt']>
+    readonly companyQueryOptions: UnwrapRef<typeof import('./composables/useCompanyData')['companyQueryOptions']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
     readonly computedAsync: UnwrapRef<typeof import('@vueuse/core')['computedAsync']>
     readonly computedEager: UnwrapRef<typeof import('@vueuse/core')['computedEager']>
@@ -812,6 +815,7 @@ declare module 'vue' {
     readonly useStorage: UnwrapRef<typeof import('@vueuse/core')['useStorage']>
     readonly useStorageAsync: UnwrapRef<typeof import('@vueuse/core')['useStorageAsync']>
     readonly useStyleTag: UnwrapRef<typeof import('@vueuse/core')['useStyleTag']>
+    readonly useSupplierData: UnwrapRef<typeof import('./composables/useSupplierData')['useSupplierData']>
     readonly useSupplyMarking: UnwrapRef<typeof import('./composables/useSupplyMarking')['useSupplyMarking']>
     readonly useSupplySelection: UnwrapRef<typeof import('./composables/useSupplySelection')['useSupplySelection']>
     readonly useSupplySheet: UnwrapRef<typeof import('./composables/useSupplySheet')['useSupplySheet']>

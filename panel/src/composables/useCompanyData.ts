@@ -12,17 +12,18 @@ export function companyPullStartedAt(): number {
   return lastPullStartedAt
 }
 
+export const companyQueryOptions = {
+  queryKey: COMPANY_DATA_KEY,
+  queryFn: async () => {
+    const startedAt = Date.now()
+    const pulled = await api.companyData.pull()
+    lastPullStartedAt = startedAt
+    return pulled
+  },
+  staleTime: 60_000,
+  refetchOnWindowFocus: true,
+} as const
+
 export function useCompanyData() {
-  return useQuery({
-    queryKey: COMPANY_DATA_KEY,
-    queryFn: async () => {
-      const startedAt = Date.now()
-      const pulled = await api.companyData.pull()
-      lastPullStartedAt = startedAt
-      return pulled
-    },
-    select: stateFromPull,
-    staleTime: 60_000,
-    refetchOnWindowFocus: true,
-  })
+  return useQuery({ ...companyQueryOptions, select: stateFromPull })
 }

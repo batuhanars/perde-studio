@@ -1,14 +1,20 @@
 <script setup lang="ts">
 import { notifySuccess } from '@/lib/notify'
+import { Plus } from 'lucide-vue-next'
 import type { Brand } from '@shared/domain/brand'
 import { createBrand, editBrand, type BrandInput } from '@shared/domain/brandWrite'
 import { newId } from '@shared/lib/id'
 import type { Fabric } from '@shared/domain/catalog'
 import { brandWriteEntries } from '@shared/sync/brandWrite'
+import { buildPushPayloadFromRows } from '@shared/sync/pushPayload'
+import { withSupplierLink } from '@shared/sync/supplierWrite'
+import type { SupplierInput } from '@shared/domain/supplier'
+import SupplierFormSheet from './SupplierFormSheet.vue'
 
 /**
- * Marka bilgileri formu (Teslim Revize BC §5, yalnız yönetici): ad zorunlu, tedarikçi firma adı / telefon / e-posta /
- * adres / not isteğe bağlı. Ad değişince markanın bütün kayıtlarının `brand` metni AYNI yazımda yeni ada çekilir
+ * Marka bilgileri formu (Teslim Revize BC §5, yalnız yönetici): ad zorunlu, tedarikçi seçimi (TD) ve not isteğe
+ * bağlı. Markanın tedarikçi firma adı / telefon / e-posta / adres alanları elle girilmez: bağlı tedarikçiden sunucu
+ * aynalar. Ad değişince markanın bütün kayıtlarının `brand` metni AYNI yazımda yeni ada çekilir
  * (sunucu tetiği "metin kazanır" kuralıyla çalışır). Başka bir markayla "zaten var" ad reddedilir, benzer ad uyarır.
  */
 const props = defineProps<{
@@ -23,6 +29,51 @@ const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.o
 const write = useCompanyWrite()
 const { writeErrorText } = useWriteError()
 const { t } = useI18n()
+
+const supplierData = useSupplierData()
+const suppliers = computed(() => supplierData.data.value?.suppliers ?? [])
+const previousSupplierId = computed(() =>
+  props.brand === null
+    ? null
+    : (supplierData.data.value?.brandSupplierIds.get(props.brand.id) ?? null),
+)
+const NO_SUPPLIER = 'none'
+const supplierChoice = ref(NO_SUPPLIER)
+const supplierId = computed(() =>
+  supplierChoice.value === NO_SUPPLIER ? null : supplierChoice.value,
+)
+const newSupplierOpen = ref(false)
+/** Arşivdekiler seçilemez; markanın bağlı olduğu arşivde olsa da listede durur. */
+const choices = computed(() =>
+  suppliers.value
+    .filter((s) => s.archivedAt === null || s.id === previousSupplierId.value)
+    .sort((a, b) => a.name.localeCompare(b.name, 'tr')),
+)
+const selected = computed(() => suppliers.value.find((s) => s.id === supplierId.value) ?? null)
+const selectedDetails = computed(() =>
+  [selected.value?.contactName, selected.value?.phone, selected.value?.email]
+    .filter(Boolean)
+    .join(' · '),
+)
+
+/** Tedarikçiye bağlanmamış markada elle girilmiş eski bilgi (tedarikçi açarken alanlara aktarılır). */
+const legacy = computed(() => {
+  const source = props.brand
+  if (source === null || previousSupplierId.value !== null) return ''
+  return [source.supplierName, source.phone, source.email, source.address]
+    .filter(Boolean)
+    .join(' · ')
+})
+const supplierPrefill = computed((): Partial<SupplierInput> => {
+  const source = props.brand
+  if (legacy.value === '' || source === null) return {}
+  return {
+    name: source.supplierName ?? source.name,
+    phone: source.phone ?? '',
+    email: source.email ?? '',
+    address: source.address ?? '',
+  }
+})
 
 const empty = (): BrandInput => ({
   name: '',
@@ -41,16 +92,8 @@ watch(
   (isOpen) => {
     if (!isOpen) return
     const source = props.brand
-    form.value = source
-      ? {
-          name: source.name,
-          supplierName: source.supplierName ?? '',
-          phone: source.phone ?? '',
-          email: source.email ?? '',
-          address: source.address ?? '',
-          note: source.note ?? '',
-        }
-      : empty()
+    form.value = source ? { ...empty(), name: source.name, note: source.note ?? '' } : empty()
+    supplierChoice.value = previousSupplierId.value ?? NO_SUPPLIER
     ruleError.value = null
     similarWarning.value = null
     write.reset()
@@ -87,14 +130,30 @@ async function save(): Promise<void> {
     outcome.similar.length > 0
       ? t('catalog.brand.similar', { names: outcome.similar.map((b) => b.name).join(', ') })
       : null
+  const brand = created?.ok === true ? created.brand : edited?.ok === true ? edited.brand : null
+  if (brand === null) return
   const rows =
-    created?.ok === true
-      ? brandWriteEntries(created.brand)
-      : edited?.ok === true && previous !== null
-        ? brandWriteEntries(edited.brand, previous, edited.fabrics, props.fabrics)
-        : []
+    previous === null
+      ? brandWriteEntries(brand)
+      : brandWriteEntries(
+          // Tedarikçi alanları formda yok: markadaki değerler olduğu gibi kalır (aynalama sunucuda).
+          {
+            ...brand,
+            supplierName: previous.supplierName,
+            phone: previous.phone,
+            email: previous.email,
+            address: previous.address,
+          },
+          previous,
+          edited?.ok === true ? edited.fabrics : [],
+          props.fabrics,
+        )
+  const built = buildPushPayloadFromRows(rows)
+  const linkChanged = supplierId.value !== previousSupplierId.value
   try {
-    await write.mutateAsync(rows)
+    await write.mutateAsync(
+      linkChanged && built.ok ? withSupplierLink(built.payload, brand.id, supplierId.value) : rows,
+    )
   } catch {
     return // hata formda gösterilir, girilenler durur
   }
@@ -104,6 +163,13 @@ async function save(): Promise<void> {
 </script>
 
 <template>
+  <SupplierFormSheet
+    v-model:open="newSupplierOpen"
+    :supplier="null"
+    :suppliers="suppliers"
+    :prefill="supplierPrefill"
+    @saved="(id) => (supplierChoice = id)"
+  />
   <Sheet :open="open" @update:open="(value) => emit('update:open', value)">
     <SheetContent
       side="right"
@@ -135,43 +201,27 @@ async function save(): Promise<void> {
             />
           </div>
           <div class="space-y-1.5">
-            <Label for="brand-supplier">{{ $t('catalog.brandForm.supplierName') }}</Label>
-            <Input
-              id="brand-supplier"
-              :placeholder="$t('examples.supplier')"
-              v-model="form.supplierName"
-              autocomplete="off"
-            />
-          </div>
-          <div class="space-y-1.5">
-            <Label for="brand-phone">{{ $t('catalog.brandForm.phone') }}</Label>
-            <Input
-              id="brand-phone"
-              :placeholder="$t('examples.phone')"
-              v-model="form.phone"
-              type="tel"
-              autocomplete="off"
-            />
-          </div>
-          <div class="space-y-1.5">
-            <Label for="brand-email">{{ $t('catalog.brandForm.email') }}</Label>
-            <Input
-              id="brand-email"
-              :placeholder="$t('examples.email')"
-              v-model="form.email"
-              type="email"
-              autocomplete="off"
-              @input="ruleError = null"
-            />
-          </div>
-          <div class="space-y-1.5">
-            <Label for="brand-address">{{ $t('catalog.brandForm.address') }}</Label>
-            <Input
-              id="brand-address"
-              :placeholder="$t('examples.address')"
-              v-model="form.address"
-              autocomplete="off"
-            />
+            <Label for="brand-supplier">{{ $t('catalog.brandForm.supplier') }}</Label>
+            <Select v-model="supplierChoice">
+              <SelectTrigger id="brand-supplier" class="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="NO_SUPPLIER">{{
+                  $t('catalog.brandForm.noSupplier')
+                }}</SelectItem>
+                <SelectItem v-for="s in choices" :key="s.id" :value="s.id">
+                  {{ s.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            <p v-if="selectedDetails" class="text-muted-foreground text-sm">
+              {{ selectedDetails }}
+            </p>
+            <p v-else-if="legacy && supplierId === null" class="text-muted-foreground text-sm">
+              {{ $t('catalog.brandForm.legacy', { info: legacy }) }}
+            </p>
+            <Button type="button" variant="outline" size="sm" @click="newSupplierOpen = true">
+              <Plus aria-hidden="true" />{{ $t('catalog.supplierForm.newButton') }}
+            </Button>
           </div>
           <div class="space-y-1.5">
             <Label for="brand-note">{{ $t('catalog.brandForm.note') }}</Label>

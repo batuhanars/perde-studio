@@ -4,6 +4,9 @@ import { brandFabricCount, suspectBrandGroups, type Brand } from '@shared/domain
 import { mergeBrandsPlan } from '@shared/domain/brandWrite'
 import type { Fabric } from '@shared/domain/catalog'
 import { brandMergeEntries } from '@shared/sync/brandWrite'
+import { buildPushPayloadFromRows } from '@shared/sync/pushPayload'
+import { mergedSupplierId } from '@shared/domain/supplier'
+import { withSupplierLink } from '@shared/sync/supplierWrite'
 
 /**
  * Markaları Birleştir (Teslim Revize BC §4, yalnız yönetici). Şüpheli gruplar listelenir (kayıt sayılarıyla), bütün
@@ -15,6 +18,8 @@ const props = defineProps<{
   open: boolean
   brands: readonly Brand[]
   fabrics: readonly Fabric[]
+  /** Marka kimliği → tedarikçi kimliği (TD). */
+  supplierLinks: ReadonlyMap<string, string>
 }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
@@ -73,8 +78,16 @@ async function merge(): Promise<void> {
   const keep = effectiveKeep.value
   if (current === null || keep === undefined || write.isPending.value) return
   const removed = props.brands.filter((b) => current.removedBrandIds.includes(b.id))
+  const entries = brandMergeEntries(current, keep, removed, props.fabrics)
+  // Tedarikçi çakışırsa kalan marka kazanır; kalanın hiç bilgisi yoksa katılanınki devralınır (TD).
+  const inherited = mergedSupplierId(keep, removed, props.supplierLinks)
+  const built = inherited === null ? null : buildPushPayloadFromRows(entries)
   try {
-    await write.mutateAsync(brandMergeEntries(current, keep, removed, props.fabrics))
+    await write.mutateAsync(
+      built?.ok === true && inherited !== null
+        ? withSupplierLink(built.payload, keep.id, inherited)
+        : entries,
+    )
   } catch {
     return
   }
