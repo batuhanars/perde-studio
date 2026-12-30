@@ -14,6 +14,7 @@ import {
   CALENDAR_ITEM_TYPES,
   deliveryItem,
   entryItem,
+  installationItem,
   ITEM_STYLE,
   supplyItem,
   type CalendarItem,
@@ -88,6 +89,9 @@ const byDay = computed<Record<string, CalendarItem[]>>(() =>
       [
         ...(visible('delivery') ? (deliveries.value?.byDay[day] ?? []) : []).map((job) =>
           deliveryItem(job, t),
+        ),
+        ...(visible('install') ? (deliveries.value?.installationsByDay[day] ?? []) : []).map(
+          (job) => installationItem(job, t),
         ),
         ...(entryDays.value[day] ?? [])
           .filter((entry) => visible(entry.kind))

@@ -93,6 +93,16 @@ const methods = computed(() =>
             {{ t('report.missingPrice', { count: report.revenue.missingPriceOrderCount }) }}
           </p>
 
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+            <p class="text-foreground font-bold">{{ t('report.ongoing') }}</p>
+            <p class="text-muted-foreground text-sm">
+              {{ t('report.jobCount', { count: report.ongoing.orderCount }) }} ·
+              <span class="text-foreground font-semibold tabular-nums">
+                {{ formatMoney(report.ongoing.total) }}
+              </span>
+            </p>
+          </div>
+
           <LightSection :title="t('light.report.monthly')">
             <LightColumns :rows="months" />
           </LightSection>

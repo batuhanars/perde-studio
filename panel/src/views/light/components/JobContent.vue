@@ -9,6 +9,7 @@ import ContactActions from './ContactActions.vue'
 import JobComplete from './JobComplete.vue'
 import JobDelivery from './JobDelivery.vue'
 import JobDocuments from './JobDocuments.vue'
+import OrderInstallation from '@/views/records/components/OrderInstallation.vue'
 import JobMeasure from './JobMeasure.vue'
 import JobMoney from './JobMoney.vue'
 import JobRooms from './JobRooms.vue'
@@ -60,6 +61,7 @@ const canUnlock = computed(
       <JobMeasure :order="order" />
       <JobComplete :order="order" :state="state" :edit="edit" />
     </div>
+    <OrderInstallation :order="order" :edit="edit" />
     <JobMoney :order="order" :edit="edit" :writable="writable" />
     <JobDocuments :order="order" :state="state" />
     <JobDelivery :order="order" :writable="writable" />

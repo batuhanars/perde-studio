@@ -70,6 +70,19 @@ export function deliveryItem(job: DeliveryJob, t: Translate): CalendarItem {
   }
 }
 
+/** İşten türeyen montaj günü ("Montaj · Müşteri"); elle girilen montaj randevularıyla aynı süzgeçte. */
+export function installationItem(job: DeliveryJob, t: Translate): CalendarItem {
+  const item = deliveryItem(job, t)
+  const text = `${t('calendar.type.install')} · ${job.customerName ?? '—'}`
+  return {
+    ...item,
+    ...(job.state === 'open' ? ITEM_STYLE.install : {}),
+    key: `install-${job.orderId}`,
+    text,
+    label: job.state === 'completed' ? `${text}, ${t(`calendar.state.${job.state}`)}` : text,
+  }
+}
+
 export function entryItem(
   entry: CalendarEntry,
   names: { customer?: string; brand?: string },

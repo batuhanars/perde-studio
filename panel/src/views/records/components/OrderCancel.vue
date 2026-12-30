@@ -29,7 +29,10 @@ const heldByOther = computed(() => holder.value !== null && !isMine.value)
 const errorText = computed(() => (write.error.value ? writeErrorText(write.error.value) : null))
 const number = computed(() => formatOrderNumber(props.order.number))
 // İptali geri alınca: kilitliyse Tamamlandı, değilse Ölçü alınıyor (`uncancelledOrder` ile aynı kural).
-const undoTarget = computed(() => (props.order.lockedAt === null ? 'Ölçü alınıyor' : 'Tamamlandı'))
+const undoTarget = computed(() => {
+  if (props.order.completedAt !== null) return 'Tamamlandı'
+  return props.order.lockedAt === null ? 'Ölçü alınıyor' : 'Onaylandı'
+})
 
 function openDialog(): void {
   write.reset()
@@ -84,7 +87,7 @@ async function confirm(): Promise<void> {
             cancelled
               ? order.lockedAt === null
                 ? $t('records.order.cancel.undoBody', { target: undoTarget })
-                : $t('records.order.cancel.undoBodyLocked')
+                : $t('records.order.cancel.undoBodyLocked', { target: undoTarget })
               : $t('records.order.cancel.body')
           }}
         </AlertDialogDescription>

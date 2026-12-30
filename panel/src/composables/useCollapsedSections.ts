@@ -1,6 +1,6 @@
 /** Sade Bugün'de kapatılan bölümler; yalnız bu cihazda durur. Ekran + bölüm: Takvim ayrı seçim tutar. */
 export type SectionId =
-  `${'today' | 'calendar'}.${'appointments' | 'arrivals' | 'other' | 'deliveries' | 'receivables'}`
+  `${'today' | 'calendar'}.${'appointments' | 'arrivals' | 'other' | 'deliveries' | 'installations' | 'receivables'}`
 
 const STORAGE_KEY = 'panel-collapsed-sections'
 

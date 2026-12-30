@@ -359,7 +359,7 @@
     "ipad": "iPad kullanıyorsanız {instagram}'dan bize yazın.",
     "phoneNewJob": "{newJob}'e dokunun, müşterinizi ekleyin.",
     "phoneMeasure": "Ölçüyü ve perdeleri girin.",
-    "phoneSend": "İşi tamamlayıp teklifi gönderin.",
+    "phoneSend": "Siparişi onaylayıp teklifi gönderin.",
     "phoneTablet": "Android tabletiniz varsa uygulamayı {play}'den kurup aynı hesapla devam edebilirsiniz."
   },
   "home": {
@@ -1208,7 +1208,7 @@
         "saving": "Kaydediliyor…",
         "cancel": "Vazgeç",
         "noteCancelled": "İptal edilen iş düzenlenemez; önce iptali geri alın.",
-        "noteLocked": "Tamamlanmış işin notu değiştirilemez; önce düzenlemeye açın."
+        "noteLocked": "Onaylanmış işin notu değiştirilemez; önce düzenlemeye açın."
       },
       "cancel": {
         "button": "İşi İptal Et",
@@ -1220,21 +1220,49 @@
         "undoButton": "İptali Geri Al",
         "undoTitle": "İş {number} iptali geri alınsın mı?",
         "undoBody": "İş yeniden \"{target}\" durumuna döner ve düzenlenebilir.",
-        "undoBodyLocked": "İş yeniden \"Tamamlandı\" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.",
+        "undoBodyLocked": "İş yeniden \"{target}\" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.",
         "undoConfirm": "İptali Geri Al",
         "undoWorking": "Geri alınıyor…"
       },
       "complete": {
-        "button": "İşi Tamamla",
-        "working": "Tamamlanıyor…",
-        "title": "İş eksiklerle tamamlansın mı?",
+        "button": "Siparişi Onayla",
+        "working": "Onaylanıyor…",
+        "title": "Sipariş eksiklerle onaylansın mı?",
         "cancel": "Vazgeç",
-        "confirm": "Yine de Tamamla"
+        "confirm": "Yine de Onayla"
+      },
+      "installation": {
+        "title": "Montaj",
+        "ready": "Bütün ürünler mağazada. Montaj tarihi belirleyin.",
+        "set": "Montaj Tarihi Belirle",
+        "on": "Montaj: {date}",
+        "change": "Değiştir",
+        "question": "Montaj yapıldı mı?",
+        "yes": "Evet, Yapıldı",
+        "no": "Hayır, Yapılmadı",
+        "done": "Montaj Yapıldı",
+        "delivered": "Montajsız Teslim Edildi",
+        "reopen": "Tamamlandıyı Geri Al",
+        "pickerTitle": "Montaj Tarihi",
+        "pickerBody": "Montaj gününü seçin.",
+        "day": "Tarih",
+        "unknown": "Tarih Henüz Belli Değil",
+        "save": "Kaydet",
+        "cancel": "Vazgeç",
+        "installedTitle": "Montaj yapıldı mı?",
+        "installedBody": "İş tamamlandı olarak işaretlenir.",
+        "deliveredTitle": "İş montajsız teslim edildi mi?",
+        "deliveredBody": "İş montaj yapılmadan tamamlandı olarak işaretlenir.",
+        "complete": "Tamamla",
+        "completeAnyway": "Yine de Tamamla",
+        "reopenTitle": "Tamamlandı geri alınsın mı?",
+        "reopenBody": "İş yeniden onaylandı durumuna döner.",
+        "reopenConfirm": "Geri Al"
       },
       "unlock": {
         "button": "Düzenlemek için aç",
         "title": "İş düzenlemeye açılsın mı?",
-        "body": "Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.",
+        "body": "Ölçüler ve fiyatlar yeniden değiştirilebilir.",
         "signedBody": "Bu işin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.",
         "cancel": "Vazgeç",
         "confirm": "Düzenlemeye Aç",
@@ -1244,7 +1272,7 @@
       },
       "money": {
         "edit": "Düzenle",
-        "lockedHint": "Tamamlanmış işte değiştirilemez; önce düzenlemeye açın.",
+        "lockedHint": "Onaylanmış işte değiştirilemez; önce düzenlemeye açın.",
         "heldHint": "İş başka yerde düzenleniyor.",
         "invalidAmount": "Geçerli bir tutar girin (örn. 1.250,50).",
         "discount": {
@@ -1306,7 +1334,13 @@
       "unavailable": "Bu belge şu an hazırlanamıyor.",
       "label": "Belgeler",
       "signedContract": "İmzalı Sözleşme",
-      "notLocked": "Belgeler iş tamamlanınca hazırlanır.",
+      "cancelled": "İptal edilen işin belgesi açılmaz.",
+      "empty": "Teklif ve föyler için önce ölçü ya da aksesuar ekleyin.",
+      "warning": {
+        "title": "Eksikler var",
+        "open": "Yine de Aç",
+        "cancel": "Vazgeç"
+      },
       "shopNameMissing": "Belge başlığı için Hesabım'dan firma adını girin.",
       "shopNameLink": "Hesabım'a git",
       "send": {
@@ -1569,6 +1603,8 @@
     "jobCount": "{count} iş",
     "pieceCount": "{count} adet",
     "completedCount": "{count} tamamlanmış iş",
+    "ongoing": "Devam eden işler",
+    "installation": "Montaj yapıldı mı?",
     "missingPrice": "{count} işte fiyat eksik",
     "toAccounting": "Muhasebeye git",
     "openJobs": "Açık İşler (bugün)",
@@ -1961,7 +1997,12 @@
     "orderArchived": "İş {number} arşivlendi.",
     "orderRestored": "İş {number} arşivden çıkarıldı.",
     "orderDeleted": "İş {number} silindi.",
-    "orderCompleted": "İş {number} tamamlandı.",
+    "orderCompleted": "İş {number} onaylandı.",
+    "installationSet": "Montaj tarihi kaydedildi.",
+    "installationCleared": "Montaj tarihi kaldırıldı.",
+    "jobCompleted": "İş {number} tamamlandı.",
+    "jobDelivered": "İş {number} montajsız teslim edildi.",
+    "completionUndone": "İş {number} yeniden onaylandı durumunda.",
     "orderUnlocked": "İş {number} düzenlemeye açıldı.",
     "orderCancelled": "İş {number} iptal edildi.",
     "orderUncancelled": "İş {number} iptali geri alındı.",
@@ -2055,8 +2096,6 @@
     "job": {
       "money": "Ödeme",
       "supplierHint": "Markaya sipariş geçmek için",
-      "documentsLocked": "Teklif ve föyler, iş tamamlanınca açılır.",
-      "documentsCancelled": "İptal edilen işin belgesi açılmaz.",
       "unlock": "İşi Düzenlemeye Aç",
       "clearDelivery": "Teslim tarihini temizle",
       "daysLeft": "{count} gün kaldı",
@@ -2133,7 +2172,7 @@
       "pending": {
         "waiting": "Bu işin bazı ölçüleri telefonda bekliyor. İnternet gelince kendiliğinden kaydedilir.",
         "conflict": "Telefonda bekleyen ölçü var ama bu iş başka yerden de değişmiş. Ölçü ekranını açıp hangisinin kalacağını seçin.",
-        "locked": "Telefonda bekleyen ölçü var ama iş tamamlandığı ya da iptal edildiği için kaydedilemiyor.",
+        "locked": "Telefonda bekleyen ölçü var ama iş onaylandığı ya da iptal edildiği için kaydedilemiyor.",
         "failed": "Telefonda bekleyen ölçü kaydedilemedi.",
         "sent": "Telefonda bekleyen ölçüler kaydedildi",
         "drop": "Bekleyen Ölçüyü Sil",
@@ -2214,8 +2253,8 @@
       }
     },
     "complete": {
-      "button": "İşi Tamamla ve Teklifi Gönder",
-      "waiting": "Telefonda bekleyen ölçü gönderilince tamamlayabilirsiniz.",
+      "button": "Siparişi Onayla ve Teklifi Gönder",
+      "waiting": "Telefonda bekleyen ölçü gönderilince onaylayabilirsiniz.",
       "title": "Eksikler Var",
       "description": "Dokunup tamamlayabilir ya da böyle bırakabilirsiniz. Fiyatı eksik satırlar toplama girmez.",
       "window": "Pencere {n}",
@@ -2236,6 +2275,8 @@
     "calendar": {
       "noAgenda": "Randevu yok.",
       "deliveries": "Teslimler",
+      "installations": "Montajlar",
+      "planned": "montaj yapılacak",
       "today": "Bugün",
       "pickDate": "{week}, tarih seç",
       "marked": "{day}, kayıt var"

@@ -13,6 +13,17 @@ const props = defineProps<{ order: Order; shopName: string | null; state: Persis
 
 const pickerOpen = ref(false)
 const { t } = useI18n()
+const router = useRouter()
+const passWarning = useDocumentWarning()
+
+/** Sözleşme imzalıdır; eksik uyarısı yalnız teklif ve föylerde. */
+async function openDocument(kind: PanelDocumentKind): Promise<void> {
+  if (kind !== 'contract' && !(await passWarning(props.order))) return
+  await router.push({ name: 'order-document', params: { id: props.order.id, kind } })
+}
+async function openPicker(): Promise<void> {
+  if (await passWarning(props.order)) pickerOpen.value = true
+}
 
 function label(kind: PanelDocumentKind): string {
   return kind === 'contract' ? t('records.document.signedContract') : panelDocumentTitle(kind)
@@ -22,24 +33,24 @@ const available = computed(() => documentsAvailable(props.order))
 const cancelled = computed(() => isOrderCancelled(props.order))
 const hasShopName = computed(() => props.shopName !== null)
 const kinds = computed(() => documentKinds(props.order))
-const enabled = computed(() => available.value && hasShopName.value)
 </script>
 
 <template>
-  <p v-if="cancelled" class="text-muted-foreground text-sm">
-    {{ $t('records.document.notLocked') }}
+  <p v-if="!available" class="text-muted-foreground text-sm">
+    {{ $t(cancelled ? 'records.document.cancelled' : 'records.document.empty') }}
   </p>
   <section v-else :aria-label="$t('records.document.label')" class="space-y-2">
     <div class="grid gap-2">
-      <template v-for="kind in kinds" :key="kind">
-        <Button v-if="!enabled" variant="outline" disabled>{{ label(kind) }}</Button>
-        <Button v-else variant="outline" as-child>
-          <RouterLink :to="{ name: 'order-document', params: { id: order.id, kind } }">
-            {{ label(kind) }}
-          </RouterLink>
-        </Button>
-      </template>
-      <Button variant="outline" :disabled="!enabled" @click="pickerOpen = true">
+      <Button
+        v-for="kind in kinds"
+        :key="kind"
+        variant="outline"
+        :disabled="!hasShopName"
+        @click="openDocument(kind)"
+      >
+        {{ label(kind) }}
+      </Button>
+      <Button variant="outline" :disabled="!hasShopName" @click="openPicker">
         {{ $t('records.document.supplier.button') }}
       </Button>
     </div>
@@ -49,9 +60,6 @@ const enabled = computed(() => available.value && hasShopName.value)
       :state="state"
       @close="pickerOpen = false"
     />
-    <p v-if="!available" class="text-muted-foreground text-sm">
-      {{ $t('records.document.notLocked') }}
-    </p>
-    <ShopNameMissingNotice v-else-if="!hasShopName" />
+    <ShopNameMissingNotice v-if="!hasShopName" />
   </section>
 </template>

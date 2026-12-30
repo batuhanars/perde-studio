@@ -1,0 +1,99 @@
+import { installationSection } from '@shared/domain/installation'
+import {
+  completedOrder,
+  formatOrderNumber,
+  installationSet,
+  reopenedCompletion,
+  type CompletionKind,
+  type Order,
+} from '@shared/domain/order'
+import { orderWarningText } from '@shared/domain/orderSummary'
+import type { useOrderEdit } from '@/composables/useOrderEdit'
+
+/**
+ * Montaj bölümünün eylemleri (§5). Kural `shared/`da; yazım `useOrderEdit` üzerinden gider: açık işte tutuş alınır,
+ * onaylanmış işte alınmaz, yalnız değişen sütunlar yollanır.
+ */
+export function useInstallation(
+  source: () => { order: Order; edit: ReturnType<typeof useOrderEdit> },
+) {
+  const today = useToday()
+  const { canWrite } = useOwnerWrite()
+  const { confirm } = useConfirm()
+  const { t } = useI18n()
+
+  const section = computed(() => installationSection(source().order, today.value, canWrite.value))
+  const disabled = computed(() => source().edit.lockedByOther.value || source().edit.busy.value)
+  const number = () => formatOrderNumber(source().order.number)
+
+  const pickerOpen = ref(false)
+  const day = ref('')
+
+  /** Tarih penceresi: açık işte tutuş pencereyle birlikte alınır. */
+  async function openPicker(initial: string): Promise<void> {
+    if (!(await source().edit.begin())) return
+    day.value = initial
+    pickerOpen.value = true
+  }
+
+  /** Seçmeden kapatma: hiçbir şey değişmez. */
+  async function closePicker(): Promise<void> {
+    pickerOpen.value = false
+    await source().edit.cancel()
+  }
+
+  async function saveDay(next: string | null): Promise<void> {
+    const { order, edit } = source()
+    const message = t(next === null ? 'feedback.installationCleared' : 'feedback.installationSet')
+    if (await edit.save(installationSet(order, next), message)) pickerOpen.value = false
+  }
+
+  async function write(after: (order: Order) => Order, message: string): Promise<void> {
+    // Onay beklerken veri tazelenmiş olabilir: en güncel işten yazılır.
+    await source().edit.quick(after(source().order), message)
+  }
+
+  async function ask(title: string, description: string, confirmLabel: string): Promise<boolean> {
+    return confirm({
+      title,
+      description,
+      confirmLabel,
+      cancelLabel: t('records.order.installation.cancel'),
+    })
+  }
+
+  /** `asked`: düğmenin kendisi cevap ("Evet, Yapıldı") ise yalnız eksik varken onay istenir. */
+  async function complete(kind: CompletionKind, asked: boolean): Promise<void> {
+    const warning = orderWarningText(source().order)
+    if (warning !== null || !asked) {
+      const ok = await ask(
+        t(`records.order.installation.${kind}Title`),
+        warning ?? t(`records.order.installation.${kind}Body`),
+        t(
+          warning === null
+            ? 'records.order.installation.complete'
+            : 'records.order.installation.completeAnyway',
+        ),
+      )
+      if (!ok) return
+    }
+    await write(
+      (order) => completedOrder(order, new Date().toISOString(), kind),
+      t(kind === 'installed' ? 'feedback.jobCompleted' : 'feedback.jobDelivered', {
+        number: number(),
+      }),
+    )
+  }
+
+  async function reopen(): Promise<void> {
+    const ok = await ask(
+      t('records.order.installation.reopenTitle'),
+      t('records.order.installation.reopenBody'),
+      t('records.order.installation.reopenConfirm'),
+    )
+    if (!ok) return
+    await write(reopenedCompletion, t('feedback.completionUndone', { number: number() }))
+  }
+
+  return { section, disabled, pickerOpen, day, openPicker, closePicker, saveDay, complete, reopen }
+}

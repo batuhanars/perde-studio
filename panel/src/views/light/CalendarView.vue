@@ -61,12 +61,16 @@ const from = computed(() => addDays(mondayOf(selected.value), -7))
 const to = computed(() => addDays(mondayOf(selected.value), 13))
 const entries = useCalendarEntries(from, to)
 const entryDays = computed(() => new Set((entries.data.value ?? []).map((entry) => entry.day)))
-const deliveries = computed(() => {
+const calendar = computed(() => {
   const data = companyData.data.value
-  return data ? deliveryCalendar(data.orders, data.customers, today.value).byDay : {}
+  return data ? deliveryCalendar(data.orders, data.customers, today.value) : null
 })
-const isMarked = (day: string) => entryDays.value.has(day) || day in deliveries.value
-const jobs = computed(() => deliveries.value[selected.value] ?? [])
+const isMarked = (day: string) =>
+  entryDays.value.has(day) ||
+  day in (calendar.value?.byDay ?? {}) ||
+  day in (calendar.value?.installationsByDay ?? {})
+const jobs = computed(() => calendar.value?.byDay[selected.value] ?? [])
+const installations = computed(() => calendar.value?.installationsByDay[selected.value] ?? [])
 
 const adding = ref(false)
 </script>
@@ -104,7 +108,8 @@ const adding = ref(false)
         :empty-text="t('light.calendar.noAgenda')"
         @saved="select"
       />
-      <DayDeliveries v-if="jobs.length > 0" :jobs="jobs" />
+      <DayDeliveries v-if="installations.length > 0" :jobs="installations" kind="installation" />
+      <DayDeliveries v-if="jobs.length > 0" :jobs="jobs" kind="delivery" />
     </div>
   </div>
 </template>

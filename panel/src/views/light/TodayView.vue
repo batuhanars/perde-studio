@@ -5,6 +5,7 @@ import LightFab from './components/LightFab.vue'
 import LightHeader from './components/LightHeader.vue'
 import TodayNotices from './components/TodayNotices.vue'
 import DayAgenda from './components/DayAgenda.vue'
+import TodayInstallations from './components/TodayInstallations.vue'
 import TodayJobs from './components/TodayJobs.vue'
 
 /** Sade ana sayfa: uyarılar, bugünün takvim kayıtları, yaklaşan teslimler, alacaklar; sağ altta ekleme düğmesi. */
@@ -31,6 +32,7 @@ const adding = ref(false)
 
     <!-- Alt boşluk: ekleme düğmesi son satırı örtmesin. -->
     <div class="space-y-4 p-4 [&_button]:min-h-11" :class="canWrite && 'pb-24'">
+      <TodayInstallations />
       <TodayNotices />
       <PhoneSetupCard v-if="status" />
       <template v-if="status">

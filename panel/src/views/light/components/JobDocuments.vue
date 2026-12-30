@@ -15,6 +15,17 @@ const available = computed(() => documentsAvailable(props.order))
 const shopName = computed(() => props.state.settings.shopName)
 const pickerOpen = ref(false)
 const kinds = computed(() => documentKinds(props.order))
+const router = useRouter()
+const passWarning = useDocumentWarning()
+
+/** Sözleşme imzalıdır; eksik uyarısı yalnız teklif ve föylerde. */
+async function openDocument(kind: PanelDocumentKind): Promise<void> {
+  if (kind !== 'contract' && !(await passWarning(props.order))) return
+  await router.push({ name: 'order-document', params: { id: props.order.id, kind } })
+}
+async function openPicker(): Promise<void> {
+  if (await passWarning(props.order)) pickerOpen.value = true
+}
 
 /** Uygulamadaki eylem ikonları (`actionIcons`). */
 const ICONS = { quote: FileText, production: Hammer, contract: PenLine }
@@ -27,23 +38,22 @@ function label(kind: PanelDocumentKind): string {
 <template>
   <LightSection :title="t('records.document.label')">
     <p v-if="!available" class="text-muted-foreground text-sm">
-      {{
-        isOrderCancelled(order) ? t('light.job.documentsCancelled') : t('light.job.documentsLocked')
-      }}
+      {{ isOrderCancelled(order) ? t('records.document.cancelled') : t('records.document.empty') }}
     </p>
     <ShopNameMissingNotice v-else-if="shopName === null" />
     <template v-else>
-      <RouterLink
+      <button
         v-for="kind in kinds"
         :key="kind"
-        :to="{ name: 'order-document', params: { id: order.id, kind } }"
+        type="button"
         class="light-row"
+        @click="openDocument(kind)"
       >
         <component :is="ICONS[kind]" class="text-primary size-5 shrink-0" aria-hidden="true" />
         <span class="text-foreground min-w-0 flex-1 font-semibold">{{ label(kind) }}</span>
         <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
-      </RouterLink>
-      <button type="button" class="light-row" @click="pickerOpen = true">
+      </button>
+      <button type="button" class="light-row" @click="openPicker">
         <Send class="text-primary size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 flex-1">
           <span class="text-foreground block font-semibold">

@@ -155,6 +155,70 @@ function withReportSeed(seed: Seed): Seed {
   return merged as Seed
 }
 
+/** Montaj bölümünün her hâlinden bir iş (MT2). Her iş tek aksesuar satırı: fiyat 1.000 TL üzerinden. */
+function montageSeed(): Seed {
+  // [müşteri adı, ürün mağazada mı, montaj günü (bugüne göre), tamamlanma]
+  const jobs: [string, boolean, number | null, 'installed' | 'delivered' | null][] = [
+    ['Örnek Elif Aydın', true, null, null],
+    ['Örnek Burak Şahin', false, null, null],
+    ['Örnek Selin Arslan', false, 3, null],
+    ['Örnek Kerem Öztürk', true, -1, null],
+    ['Örnek Derya Koç', true, 0, null],
+    ['Örnek Nazlı Güneş', true, -2, 'installed'],
+    ['Örnek Onur Aksoy', true, null, 'delivered'],
+  ]
+  const at = isoDaysAgo(12)
+  return {
+    customers: jobs.map(([name], i) => ({
+      id: id(1100 + i),
+      name,
+      phone: `0555 000 01 0${i}`,
+      address: null,
+      created_at: at,
+      archived_at: null,
+    })),
+    orders: jobs.map(([, , day, kind], i) => ({
+      id: id(1200 + i),
+      customer_id: id(1100 + i),
+      number: 31 + i,
+      status: 'measuring',
+      order_date: at,
+      delivery_date: null,
+      model_no: null,
+      note: null,
+      archived_at: null,
+      locked_at: isoDaysAgo(10),
+      cancelled_at: null,
+      installation_on: day === null ? null : dayOf(isoDaysAgo(-day)),
+      completed_at: kind === null ? null : isoDaysAgo(1),
+      completion_kind: kind,
+      payment_terms: null,
+    })),
+    order_items: jobs.map(([, inShop], i) => ({
+      id: id(1300 + i),
+      order_id: id(1200 + i),
+      sort_index: 0,
+      name: 'Korniş',
+      quantity: 2,
+      unit: 'mt',
+      supply_status: inShop ? 'in_shop' : 'ordered',
+      supply_ordered_at: null,
+    })),
+    order_item_prices: jobs.map((_, i) => ({
+      id: id(1300 + i),
+      order_id: id(1200 + i),
+      unit_price: 500,
+    })),
+  }
+}
+
+function withMontageSeed(seed: Seed): Seed {
+  const merged: Record<string, unknown[]> = { ...seed }
+  for (const [table, rows] of Object.entries(montageSeed()))
+    merged[table] = [...(merged[table] ?? []), ...rows]
+  return merged as Seed
+}
+
 function buildSeed(): Seed {
   const thisMonth = new Date().toISOString()
   const older = isoDaysAgo(70)
@@ -884,7 +948,9 @@ function withSupplyDates(payload: PulledPayload): PulledPayload {
 }
 
 function currentCloud(): PulledPayload {
-  cloud ??= withSupplyDates(toPayload(withSignedContract(withReportSeed(buildSeed()))))
+  cloud ??= withSupplyDates(
+    toPayload(withSignedContract(withMontageSeed(withReportSeed(buildSeed())))),
+  )
   return cloud
 }
 

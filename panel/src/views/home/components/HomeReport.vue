@@ -6,7 +6,9 @@ import {
   receivedPayments,
   upcomingDeliveries,
 } from '@shared/domain/accounting'
+import { pendingInstallations } from '@shared/domain/installation'
 import { formatOrderNumber } from '@shared/domain/order'
+import { formatDeliveryDate } from '@shared/domain/orderSummary'
 import { buildReport } from '@shared/domain/report'
 import { formatDayKey } from '@shared/documents/accountingExport'
 import { formatMoney } from '@/lib/format'
@@ -110,6 +112,19 @@ const deliveries = computed(() =>
     : [],
 )
 
+const installations = computed(() => {
+  const data = state.value
+  if (!data) return []
+  const names = new Map(data.customers.map((c) => [c.id, c.name]))
+  return pendingInstallations(data.orders, today.value).map((order) => ({
+    key: order.id,
+    to: orderTo(order.id),
+    title: `${formatOrderNumber(order.number)} · ${names.get(order.customerId) ?? '—'}`,
+    detail: formatDeliveryDate(order.installationOn),
+    warning: true,
+  }))
+})
+
 const missingJobs = computed(() =>
   state.value
     ? missingMeasurementJobs(state.value.orders, state.value.customers).map((row) => ({
@@ -131,6 +146,13 @@ const missingJobs = computed(() =>
     @retry="companyData.refetch()"
   >
     <div v-if="report" class="space-y-6">
+      <HomeJobList
+        v-if="installations.length > 0"
+        :title="$t('report.installation')"
+        :rows="installations"
+        empty-text=""
+      />
+
       <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           :label="$t('report.revenue')"
@@ -182,6 +204,16 @@ const missingJobs = computed(() =>
           <p>{{ $t('report.cancelled', { count: report.open.cancelledInRange }) }}</p>
         </StatCard>
       </div>
+
+      <Card class="flex flex-row flex-wrap items-center justify-between gap-3 p-5">
+        <h2 class="text-foreground text-sm font-semibold">{{ $t('report.ongoing') }}</h2>
+        <p class="text-muted-foreground text-sm">
+          {{ $t('report.jobCount', { count: report.ongoing.orderCount }) }} ·
+          <span class="text-foreground font-semibold tabular-nums">
+            {{ formatMoney(report.ongoing.total) }}
+          </span>
+        </p>
+      </Card>
 
       <div class="grid gap-6 xl:grid-cols-3">
         <ChartCard

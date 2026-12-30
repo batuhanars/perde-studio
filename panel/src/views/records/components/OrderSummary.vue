@@ -13,6 +13,7 @@ import { canEditMoney, withAllOrdered } from '@shared/domain/orderMoney'
 import OrderAccessoriesCard from './OrderAccessoriesCard.vue'
 import OrderComplete from './OrderComplete.vue'
 import OrderDocumentButtons from './OrderDocumentButtons.vue'
+import OrderInstallation from './OrderInstallation.vue'
 import OrderMoneyCard from './OrderMoneyCard.vue'
 import SummaryLinesCard from './SummaryLinesCard.vue'
 
@@ -122,6 +123,7 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
         />
       </div>
       <div class="min-w-0 space-y-4">
+        <OrderInstallation :order="order" :edit="edit" />
         <OrderMoneyCard :order="order" :edit="edit" />
         <OrderComplete :order="order" :state="state" :edit="edit" />
         <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" :state="state" />
