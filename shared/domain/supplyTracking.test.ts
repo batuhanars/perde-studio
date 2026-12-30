@@ -25,7 +25,7 @@ function order(id: string, number: number, layers: ProductLayer[], extra: Partia
   return {
     id, customerId: 'c1', number, status: 'measuring', orderDate: at, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
     discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null,
-    payments: [], lockedAt: at, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [win(layers)] }], ...extra,
+    payments: [], lockedAt: at, cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [win(layers)] }], ...extra,
   };
 }
 

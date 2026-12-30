@@ -129,6 +129,7 @@ export interface OrderRow {
   cancelled_at: string | null;
   /** Montaj günü, `YYYY-MM-DD` (v32). */
   installation_on: string | null;
+  installation_time: string | null;
   completed_at: string | null;
   completion_kind: CompletionKind | null;
   on_hold_at: string | null;
@@ -419,6 +420,7 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'payment_terms',
     'cancelled_at',
     'installation_on',
+    'installation_time',
     'completed_at',
     'completion_kind',
     'on_hold_at',
@@ -560,6 +562,7 @@ export function orderToRow(order: Order): OrderRow {
     payment_terms: order.paymentTerms,
     cancelled_at: order.cancelledAt,
     installation_on: order.installationOn,
+    installation_time: order.installationTime,
     completed_at: order.completedAt,
     completion_kind: order.completionKind,
     on_hold_at: order.onHoldAt,
@@ -1117,6 +1120,7 @@ export function rowToOrder(
     paymentTerms: row.payment_terms,
     cancelledAt: row.cancelled_at,
     installationOn: row.installation_on,
+    installationTime: row.installation_time?.slice(0, 5) ?? null,
     completedAt: row.completed_at,
     completionKind: row.completion_kind,
     onHoldAt: row.on_hold_at,

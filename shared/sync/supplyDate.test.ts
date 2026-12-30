@@ -13,7 +13,7 @@ const DATE = '2026-12-20T09:00:00.000Z';
 const order: Order = {
   id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: DATE, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
   discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null,
-  payments: [], lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, rooms: [],
+  payments: [], lockedAt: null, cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, rooms: [],
   items: [{ id: 'i1', name: 'Korniş', quantity: 1, unit: 'adet', unitPrice: null, supplyStatus: 'ordered', supplyOrderedAt: DATE }],
 };
 const withDate = (value: string | null): Order => ({ ...order, items: [{ ...order.items[0], supplyOrderedAt: value }] });

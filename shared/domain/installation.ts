@@ -1,6 +1,8 @@
+import { ENTRY_TITLE_MAX } from './calendarEntry';
 import { isArchived } from './customer';
 import { hasJobContent } from './jobPage';
-import { isOrderCancelled, isOrderCompleted, type Order } from './order';
+import { formatOrderDate, formatOrderNumber, isOrderCancelled, isOrderCompleted, orderBadge, type Order } from './order';
+import { formatDeliveryDate } from './orderSummary';
 import { notInShopCount, orderSupplyCounts } from './supplyStatus';
 
 /**
@@ -32,6 +34,54 @@ function installationState(order: Order, today: string, writable: boolean): Inst
   return counts.total > 0 && notInShopCount(counts) === 0 ? 'ready' : 'unplanned';
 }
 
+/** "04.01.2027 · 14:00"; saat yoksa yalnız gün (TM1: bütün ekranlar aynı biçim). Teklif, föy ve sözleşmeye girmez. */
+export function installationDayText(order: Pick<Order, 'installationOn' | 'installationTime'>): string {
+  const day = formatDeliveryDate(order.installationOn);
+  return order.installationOn === null || order.installationTime === null ? day : `${day} · ${order.installationTime}`;
+}
+
+/** Takvimden montaj eklerken kullanılan metinler (TM1 §2). */
+export const INSTALLATION_ENTRY_TEXT = {
+  job: 'İş',
+  noOpenJob: 'Bu müşterinin açık işi yok.',
+  addAsOther: 'Diğer Olarak Ekle',
+  willReplace: 'Kaydedince montaj günü değişir.',
+} as const;
+
+/** Açık işi olmayan müşteri için "Diğer" kaydının hazır başlığı. */
+export function installationOtherTitle(customerName: string): string {
+  return `Montaj, ${customerName}`.slice(0, ENTRY_TITLE_MAX);
+}
+
+export interface InstallationJob {
+  orderId: string;
+  /** "İş #18 · 21.12.2026 · Onaylandı" */
+  label: string;
+  /** İşte montaj günü varsa "Montaj: …" (kaydedince değişir). */
+  current: string | null;
+}
+
+/** Müşterinin takvimden montaj yazılabilecek işleri, yeniden eskiye: iş özetinde montaj girilebilen ve bitmemiş. */
+export function installationJobs(
+  orders: readonly Order[],
+  customer: { id: string; archivedAt: string | null },
+  today: string
+): InstallationJob[] {
+  return orders
+    .filter(
+      (order) =>
+        order.customerId === customer.id &&
+        !isOrderCompleted(order) &&
+        installationSection(order, today, true, isArchived(customer)).writable
+    )
+    .sort((a, b) => b.number - a.number)
+    .map((order) => ({
+      orderId: order.id,
+      label: `İş ${formatOrderNumber(order.number)} · ${formatOrderDate(order.orderDate)} · ${orderBadge(order).label}`,
+      current: order.installationOn === null ? null : `Montaj: ${installationDayText(order)}`,
+    }));
+}
+
 /** "Montaj yapıldı mı?" bekleyen işler: günü gelmiş, bitmemiş, iptal değil, işi ve müşterisi arşivde değil; eski gün üstte. */
 export function pendingInstallations(
   orders: readonly Order[],
@@ -49,5 +99,7 @@ export function pendingInstallations(
         order.installationOn !== null &&
         order.installationOn <= today
     )
-    .sort((a, b) => (a.installationOn as string).localeCompare(b.installationOn as string) || a.number - b.number);
+    .sort((a, b) => (a.installationOn as string).localeCompare(b.installationOn as string) ||
+        (a.installationTime ?? '99').localeCompare(b.installationTime ?? '99') ||
+        a.number - b.number);
 }

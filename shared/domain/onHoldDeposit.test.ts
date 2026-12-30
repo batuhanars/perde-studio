@@ -60,7 +60,7 @@ describe('beklemede', () => {
 
   it('teslim hatırlatmalarında yer almaz, teslim tarihi silinmez', () => {
     const held = base({ onHoldAt: AT, deliveryDate: '2026-12-12' });
-    const customers = [{ id: 'c1', name: 'A' }];
+    const customers = [{ id: 'c1', name: 'A', phone: null }];
     expect(upcomingDeliveries([held], customers as never, '2026-12-10', 7)).toEqual([]);
     expect(deliveryCalendar([held], customers, '2026-12-10')).toMatchObject({ byDay: {}, undated: [] });
     expect(deliveryDaysLeft(held, '2026-12-10')).toBeNull();

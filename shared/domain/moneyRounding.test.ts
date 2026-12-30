@@ -25,7 +25,7 @@ function order(number: number, price: number, deposit: number | null = null, pai
     depositMethod: 'cash',
     payments: paid.map((amount, index): OrderPayment => ({ id: `p${index}`, paidOn: '2026-12-10', amount, method: 'cash' })),
     lockedAt: '2026-12-06T09:00:00.000Z',
-    cancelledAt: null, installationOn: null, completedAt: '2026-12-06T09:00:00.000Z', completionKind: 'installed', onHoldAt: null, onHoldNote: null, depositOn: null,
+    cancelledAt: null, installationOn: null, installationTime: null, completedAt: '2026-12-06T09:00:00.000Z', completionKind: 'installed', onHoldAt: null, onHoldNote: null, depositOn: null,
     items: [{ id: `i${number}`, name: 'Halka', quantity: 1, unit: 'adet', unitPrice: price, supplyStatus: 'in_shop' }],
     rooms: [],
   } as unknown as Order;

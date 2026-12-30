@@ -47,7 +47,7 @@ function order(): Order {
     deposit: 4567,
     depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
-    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
+    cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
     contract: null,
     items: [{ id: 'i1', name: 'Korniş', quantity: 2, unit: 'adet', unitPrice: 8888, supplyStatus: 'not_ordered', supplyOrderedAt: null }],
     rooms: [

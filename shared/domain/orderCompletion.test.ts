@@ -19,11 +19,11 @@ describe('tamamlanma ve montaj günü (MT §2)', () => {
     expect(unlockedOrder(completedOrder(open, AT, 'installed'))).toMatchObject({ lockedAt: null, completedAt: null, completionKind: null });
   });
   it('installationSet: yazar, boşaltır; bozuk tarih ve aynı gün değiştirmez; teslim tarihi oynamaz', () => {
-    const set = installationSet(open, '2026-12-30');
+    const set = installationSet(open, '2026-12-30', null);
     expect(set.installationOn).toBe('2026-12-30');
     expect(set.deliveryDate).toBe(open.deliveryDate);
-    expect(installationSet(set, '30.12.2026')).toBe(set);
-    expect(installationSet(set, '2026-12-30')).toBe(set);
-    expect(installationSet(set, null).installationOn).toBeNull();
+    expect(installationSet(set, '30.12.2026', null)).toBe(set);
+    expect(installationSet(set, '2026-12-30', null)).toBe(set);
+    expect(installationSet(set, null, null).installationOn).toBeNull();
   });
 });

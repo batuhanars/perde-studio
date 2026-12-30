@@ -17,7 +17,7 @@ const layer = (id: string, supplyStatus: SupplyStatus, addons: LayerAddon[] = []
 const order = (id: string, layers: ProductLayer[], extra: Partial<Order> = {}): Order => ({
   id, customerId: 'c1', number: 1, status: 'measuring', orderDate: at, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
   discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null,
-  payments: [], lockedAt: at, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [],
+  payments: [], lockedAt: at, cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [],
   rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [{ id: `w-${id}`, sortIndex: 0, widthSegments: [], leftHeight: null, rightHeight: null, productLayers: layers, canvasPosition: { x: 0, y: 0 }, note: null }] }],
   ...extra,
 });

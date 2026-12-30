@@ -93,6 +93,9 @@ const TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
   'supply_ordered_at',
 ]);
 
+/** Bulutta `time`: Postgres `14:00:00` döner, yerelde `HH:MM` tutulur. */
+const TIME_COLUMNS: ReadonlySet<string> = new Set(['installation_time']);
+
 /** `shop_settings` <-> `company_settings` ad eşlemesi (yerel -> bulut). Listede olmayanlar aynı ad. */
 const SETTINGS_RENAMES: Readonly<Record<string, string>> = {
   shop_name: 'name',
@@ -175,6 +178,7 @@ function fromCloudColumn(column: string, value: unknown): unknown {
   if (BOOLEAN_COLUMNS.has(column)) return value === true ? 1 : 0;
   if (JSON_COLUMNS.has(column)) return value === null ? null : JSON.stringify(value);
   if (TIMESTAMP_COLUMNS.has(column)) return normalizeTimestamp(value);
+  if (TIME_COLUMNS.has(column) && typeof value === 'string') return value.slice(0, 5);
   return value;
 }
 

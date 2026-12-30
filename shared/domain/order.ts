@@ -133,6 +133,8 @@ export interface Order {
   cancelledAt: string | null;
   /** Montaj günü (`YYYY-MM-DD`), `null` = belirlenmedi. `deliveryDate`ten bağımsız (MT §2). */
   installationOn: string | null;
+  /** Montaj saati (`HH:MM`), isteğe bağlı; gün boşsa boştur (TM1). */
+  installationTime: string | null;
   /** Tamamlanma anı (ISO), `null` = tamamlanmadı. Dolu işte `lockedAt` de doludur. */
   completedAt: string | null;
   /** `completedAt` ile birlikte dolu ya da birlikte `null`. */
@@ -203,6 +205,7 @@ export function newOrder(input: { id: string; customerId: string; number: number
     lockedAt: null,
     cancelledAt: null,
     installationOn: null,
+    installationTime: null,
     completedAt: null,
     completionKind: null,
     onHoldAt: null,
@@ -496,10 +499,17 @@ export function reopenedCompletion(order: Order): Order {
   return order.completedAt === null ? order : { ...order, completedAt: null, completionKind: null };
 }
 
-/** Montaj gününü yazar ya da boşaltır (`null`). Bozuk tarih ya da aynı gün: aynı nesne. */
-export function installationSet(order: Order, day: string | null): Order {
+/**
+ * Montaj gününü ve saatini yazar; gün `null` ise ikisi de boşalır. Bozuk tarih ya da saat, ya da değişiklik yoksa:
+ * aynı nesne.
+ */
+export function installationSet(order: Order, day: string | null, time: string | null): Order {
+  const at = day === null ? null : time;
   if (day !== null && !CALENDAR_DAY.test(day)) return order;
-  return day === order.installationOn ? order : { ...order, installationOn: day };
+  if (at !== null && !CLOCK_TIME.test(at)) return order;
+  return day === order.installationOn && at === order.installationTime
+    ? order
+    : { ...order, installationOn: day, installationTime: at };
 }
 
 /**
@@ -518,6 +528,7 @@ export function unlockedOrder(order: Order, options?: { keepContract?: boolean; 
 }
 
 const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /**
  * Sipariş başlığı düzenlemesi (Web D2 §4d): teslim tarihi (`YYYY-MM-DD` ya da boş = `null`) ve not (kırpılır, boş =

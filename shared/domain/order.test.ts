@@ -89,7 +89,7 @@ describe('Order tipi', () => {
       deposit: null,
       depositMethod: null, payments: [],
       lockedAt: null,
-      cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
+      cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
       contract: null,
       items: [],
       rooms: [],
@@ -183,7 +183,7 @@ describe('orderBadge (Rozet Rail R1)', () => {
 });
 
 describe('measurementSubtitle (üst çubuk alt satırı)', () => {
-  const base = { number: 6, status: 'measuring' as const, lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, rooms: [] } as unknown as Order;
+  const base = { number: 6, status: 'measuring' as const, lockedAt: null, cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, rooms: [] } as unknown as Order;
   const locked = { ...base, lockedAt: '2026-10-12T10:00:00.000Z' } as Order;
 
   it('açık sipariş: durum metni + oda adı', () => {
@@ -263,7 +263,7 @@ describe('activeOrders', () => {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
-    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
+    cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
     contract: null,
     items: [],
     rooms: [],

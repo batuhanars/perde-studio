@@ -33,7 +33,7 @@ function build(rooms: Room[]): Order {
   return {
     id: 'o1', customerId: 'c1', number: 142, status: 'measuring', orderDate: '2026-10-01T10:00:00.000Z', deliveryDate: null, modelNo: null,
     note: 'GIZLI NOT', archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: false, paymentTerms: null,
-    deposit: null, depositMethod: null, payments: [], lockedAt: '2026-10-12T10:00:00.000Z', cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms,
+    deposit: null, depositMethod: null, payments: [], lockedAt: '2026-10-12T10:00:00.000Z', cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms,
   } as Order;
 }
 const order = build([
