@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { installationDayText } from '@shared/domain/installation'
 import type { Order } from '@shared/domain/order'
-import { formatDeliveryDate } from '@shared/domain/orderSummary'
 import type { PersistedState } from '@shared/persistence/buildState'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
 import { useInstallation } from '@/composables/useInstallation'
@@ -12,12 +12,22 @@ const props = defineProps<{
   edit: ReturnType<typeof useOrderEdit>
 }>()
 
-const { section, disabled, pickerOpen, day, openPicker, closePicker, saveDay, complete, reopen } =
-  useInstallation(() => props)
+const {
+  section,
+  disabled,
+  pickerOpen,
+  day,
+  time,
+  openPicker,
+  closePicker,
+  saveDay,
+  complete,
+  reopen,
+} = useInstallation(() => props)
 
 const phase = computed(() => section.value.state)
 const writable = computed(() => section.value.writable)
-const dayText = computed(() => formatDeliveryDate(props.order.installationOn))
+const dayText = computed(() => installationDayText(props.order))
 /** Gün beklemeden bitirme yolları. */
 const early = computed(() => ['ready', 'unplanned', 'scheduled'].includes(phase.value))
 const visible = computed(() => {
@@ -39,7 +49,7 @@ const visible = computed(() => {
       <p class="text-alert-success text-sm font-semibold">
         {{ $t('records.order.installation.ready') }}
       </p>
-      <Button class="h-11 w-full" :disabled="disabled" @click="openPicker('')">
+      <Button class="h-11 w-full" :disabled="disabled" @click="openPicker()">
         {{ $t('records.order.installation.set') }}
       </Button>
     </div>
@@ -49,7 +59,7 @@ const visible = computed(() => {
       variant="outline"
       class="h-11 w-full"
       :disabled="disabled"
-      @click="openPicker('')"
+      @click="openPicker()"
     >
       {{ $t('records.order.installation.set') }}
     </Button>
@@ -65,7 +75,7 @@ const visible = computed(() => {
         variant="outline"
         class="h-11"
         :disabled="disabled"
-        @click="openPicker(order.installationOn ?? '')"
+        @click="openPicker(order.installationOn ?? '', order.installationTime ?? '')"
       >
         {{ $t('records.order.installation.change') }}
       </Button>
@@ -85,7 +95,7 @@ const visible = computed(() => {
         <Button class="h-11" :disabled="disabled" @click="complete('installed', true)">
           {{ $t('records.order.installation.yes') }}
         </Button>
-        <Button variant="outline" class="h-11" :disabled="disabled" @click="openPicker('')">
+        <Button variant="outline" class="h-11" :disabled="disabled" @click="openPicker()">
           {{ $t('records.order.installation.no') }}
         </Button>
       </div>
@@ -95,11 +105,11 @@ const visible = computed(() => {
       {{ $t('records.order.installation.on', { date: dayText }) }}
     </p>
 
-    <div v-if="writable && (early || phase === 'due')" class="grid gap-2 sm:grid-cols-2">
+    <div v-if="writable && (early || phase === 'due')" class="grid grid-cols-[auto_1fr] gap-2">
       <Button
         v-if="early"
         variant="outline"
-        class="h-11 whitespace-normal"
+        class="h-11 px-3"
         :disabled="disabled"
         @click="complete('installed', false)"
       >
@@ -107,8 +117,8 @@ const visible = computed(() => {
       </Button>
       <Button
         variant="outline"
-        class="h-11 whitespace-normal"
-        :class="!early && 'sm:col-span-2'"
+        class="h-11 px-3"
+        :class="!early && 'col-span-2'"
         :disabled="disabled"
         @click="complete('delivered', false)"
       >
@@ -136,7 +146,9 @@ const visible = computed(() => {
         </AlertDialogHeader>
         <div class="space-y-2">
           <Label for="installation-day">{{ $t('records.order.installation.day') }}</Label>
-          <Input id="installation-day" v-model="day" type="date" class="h-11" />
+          <DatePicker id="installation-day" v-model="day" class="h-11" />
+          <Label for="installation-time">{{ $t('calendar.form.time') }}</Label>
+          <TimePicker id="installation-time" v-model="time" clearable class="h-11" />
           <Button
             variant="outline"
             class="h-11 w-full whitespace-normal"

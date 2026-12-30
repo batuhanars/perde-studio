@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { CalendarEntry } from '@shared/domain/calendarEntry'
 import type { CalendarItem } from '../calendarItems'
+import CallButton from '@/views/light/components/CallButton.vue'
 import CalendarChip from './CalendarChip.vue'
 
 const props = defineProps<{
@@ -117,12 +118,10 @@ const agenda = computed(() => cells.value.filter((cell) => !cell.outside && cell
           {{ cell.label }}
           <span v-if="cell.day === today">· {{ $t('calendar.today') }}</span>
         </p>
-        <CalendarChip
-          v-for="item in cell.items"
-          :key="item.key"
-          :item="item"
-          @open="emit('open', $event)"
-        />
+        <div v-for="item in cell.items" :key="item.key" class="flex items-center gap-2">
+          <CalendarChip class="flex-1" :item="item" @open="emit('open', $event)" />
+          <CallButton v-if="item.call" :name="item.call.name" :phone="item.call.phone" />
+        </div>
       </li>
     </ul>
   </div>

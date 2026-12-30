@@ -10,7 +10,7 @@ import {
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import type { CalendarEntry, CalendarEntryKind } from '@shared/domain/calendarEntry'
-import type { DeliveryJob } from '@shared/domain/deliveryCalendar'
+import type { DeliveryJob, InstallationRow } from '@shared/domain/deliveryCalendar'
 import { formatOrderNumber } from '@shared/domain/order'
 import type { SupplyOrderDay } from '@shared/domain/supplyTracking'
 
@@ -46,6 +46,8 @@ export interface CalendarItem {
   /** Ekran okuyucu ve ipucu: türü ve durumu da söyler. */
   label: string
   done: boolean
+  /** Montaj satırı: dar ekrandaki listede "ara" düğmesi. */
+  call?: { name: string; phone: string }
   /** Tıklayınca: işe gider, kaydı açar ya da Ürün Takibi'ne gider. */
   target:
     { kind: 'order'; id: string } | { kind: 'entry'; entry: CalendarEntry } | { kind: 'supply' }
@@ -71,14 +73,16 @@ export function deliveryItem(job: DeliveryJob, t: Translate): CalendarItem {
 }
 
 /** İşten türeyen montaj günü ("Montaj · Müşteri"); elle girilen montaj randevularıyla aynı süzgeçte. */
-export function installationItem(job: DeliveryJob, t: Translate): CalendarItem {
+export function installationItem(job: InstallationRow, t: Translate): CalendarItem {
   const item = deliveryItem(job, t)
-  const text = `${t('calendar.type.install')} · ${job.customerName ?? '—'}`
+  const name = `${t('calendar.type.install')} · ${job.customerName ?? '—'}`
+  const text = [job.time, name].filter(Boolean).join(' ')
   return {
     ...item,
     ...(job.state === 'open' ? ITEM_STYLE.install : {}),
     key: `install-${job.orderId}`,
     text,
+    ...(job.phone ? { call: { name: job.customerName ?? '—', phone: job.phone } } : {}),
     label: job.state === 'completed' ? `${text}, ${t(`calendar.state.${job.state}`)}` : text,
   }
 }

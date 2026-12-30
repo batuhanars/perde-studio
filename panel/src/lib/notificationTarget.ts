@@ -29,6 +29,8 @@ export function notificationTarget(
     case 'agenda_today':
       return { name: 'calendar', query: day() }
     case 'appointment_soon':
+      // Montaj hatırlatmasının işi vardır (TM1).
+      if (item.orderId !== null) return { name: 'order', params: { id: item.orderId } }
       return {
         name: 'calendar',
         query: { ...day(), ...(item.refId ? { entry: item.refId } : {}) },

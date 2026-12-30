@@ -35,11 +35,13 @@ export function useInstallation(
 
   const pickerOpen = ref(false)
   const day = ref('')
+  const time = ref('')
 
   /** Tarih penceresi: açık işte tutuş pencereyle birlikte alınır. */
-  async function openPicker(initial: string): Promise<void> {
+  async function openPicker(initialDay = '', initialTime = ''): Promise<void> {
     if (!(await source().edit.begin())) return
-    day.value = initial
+    day.value = initialDay
+    time.value = initialTime
     pickerOpen.value = true
   }
 
@@ -52,7 +54,8 @@ export function useInstallation(
   async function saveDay(next: string | null): Promise<void> {
     const { order, edit } = source()
     const message = t(next === null ? 'feedback.installationCleared' : 'feedback.installationSet')
-    if (await edit.save(installationSet(order, next), message)) pickerOpen.value = false
+    const after = installationSet(order, next, next === null ? null : time.value || null)
+    if (await edit.save(after, message)) pickerOpen.value = false
   }
 
   async function write(after: (order: Order) => Order, message: string): Promise<void> {
@@ -102,5 +105,16 @@ export function useInstallation(
     await write(reopenedCompletion, t('feedback.completionUndone', { number: number() }))
   }
 
-  return { section, disabled, pickerOpen, day, openPicker, closePicker, saveDay, complete, reopen }
+  return {
+    section,
+    disabled,
+    pickerOpen,
+    day,
+    time,
+    openPicker,
+    closePicker,
+    saveDay,
+    complete,
+    reopen,
+  }
 }

@@ -6,9 +6,8 @@ import {
   receivedPayments,
   upcomingDeliveries,
 } from '@shared/domain/accounting'
-import { pendingInstallations } from '@shared/domain/installation'
+import { installationDayText, pendingInstallations } from '@shared/domain/installation'
 import { formatOrderNumber } from '@shared/domain/order'
-import { formatDeliveryDate } from '@shared/domain/orderSummary'
 import {
   buildReport,
   RECEIVED_ADVANCE_LABEL,
@@ -121,14 +120,18 @@ const deliveries = computed(() =>
 const installations = computed(() => {
   const data = state.value
   if (!data) return []
-  const names = new Map(data.customers.map((c) => [c.id, c.name]))
-  return pendingInstallations(data.orders, data.customers, today.value).map((order) => ({
-    key: order.id,
-    to: orderTo(order.id),
-    title: `${formatOrderNumber(order.number)} · ${names.get(order.customerId) ?? '—'}`,
-    detail: formatDeliveryDate(order.installationOn),
-    warning: true,
-  }))
+  const customers = new Map(data.customers.map((c) => [c.id, c]))
+  return pendingInstallations(data.orders, data.customers, today.value).map((order) => {
+    const customer = customers.get(order.customerId)
+    return {
+      key: order.id,
+      to: orderTo(order.id),
+      title: `${formatOrderNumber(order.number)} · ${customer?.name ?? '—'}`,
+      detail: installationDayText(order),
+      warning: true,
+      call: customer?.phone ? { name: customer.name, phone: customer.phone } : undefined,
+    }
+  })
 })
 
 const missingJobs = computed(() =>

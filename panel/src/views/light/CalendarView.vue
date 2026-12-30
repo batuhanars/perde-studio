@@ -99,6 +99,7 @@ const adding = ref(false)
           {{ t('common.retry') }}
         </Button>
       </AlertMessage>
+      <DayDeliveries v-if="installations.length > 0" :jobs="installations" kind="installation" />
       <DayAgenda
         v-model:adding="adding"
         scope="calendar"
@@ -108,7 +109,6 @@ const adding = ref(false)
         :empty-text="t('light.calendar.noAgenda')"
         @saved="select"
       />
-      <DayDeliveries v-if="installations.length > 0" :jobs="installations" kind="installation" />
       <DayDeliveries v-if="jobs.length > 0" :jobs="jobs" kind="delivery" />
     </div>
   </div>

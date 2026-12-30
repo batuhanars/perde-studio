@@ -8,11 +8,14 @@ import {
   isAppointment,
   type CalendarEntry,
 } from '@shared/domain/calendarEntry'
+import { installationOtherTitle } from '@shared/domain/installation'
+import type { PersistedState } from '@shared/persistence/buildState'
 import { isArchived, type Customer } from '@shared/domain/customer'
 import { notifyError, notifySuccess } from '@/lib/notify'
 import CustomerFormSheet from '@/views/records/components/CustomerFormSheet.vue'
 import { ITEM_STYLE } from '../calendarItems'
 import CustomerPicker from './CustomerPicker.vue'
+import InstallationJobs from './InstallationJobs.vue'
 
 /** Takvim kaydı ekle / düzenle. `entry` verilirse düzenleme; salt okunur hesapta alanlar pasif. */
 const props = defineProps<{
@@ -23,6 +26,8 @@ const props = defineProps<{
   customers: readonly Customer[]
   brands: readonly Brand[]
   writable: boolean
+  /** Montaj işe yazılır: işler buradan seçilir. */
+  state: PersistedState
 }>()
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
@@ -67,6 +72,34 @@ async function openJob(): Promise<void> {
 }
 
 const customerFormOpen = ref(false)
+
+// Yeni montaj takvim kaydı olmaz: işin montaj günü yazılır (TM1).
+const installing = computed(() => props.entry === null && form.value.kind === 'install')
+const installation = useTemplateRef<InstanceType<typeof InstallationJobs>>('installation')
+/** Kayıtlı başka tür "Montaj"a çevrilemez. */
+const kinds = computed(() =>
+  CALENDAR_ENTRY_KINDS.filter(
+    (kind) => kind !== 'install' || props.entry === null || props.entry.kind === 'install',
+  ),
+)
+const saveDisabled = computed(() =>
+  installing.value ? !installation.value?.canSave : clean.value === null || busy.value,
+)
+
+function addAsOther(customerName: string): void {
+  form.value = {
+    ...form.value,
+    kind: 'other',
+    title: installationOtherTitle(customerName),
+    customerId: null,
+  }
+}
+
+async function onSubmit(): Promise<void> {
+  if (!installing.value) return submit()
+  if (!props.writable) return
+  if (await installation.value?.save(form.value.day, form.value.time)) emit('update:open', false)
+}
 </script>
 
 <template>
@@ -77,7 +110,7 @@ const customerFormOpen = ref(false)
       @focus-outside="onFocusOutside"
       @pointer-down-outside="onPointerDownOutside"
     >
-      <form class="flex h-full flex-col" @submit.prevent="submit">
+      <form class="flex h-full flex-col" @submit.prevent="onSubmit">
         <SheetHeader class="border-b p-6">
           <SheetTitle>
             {{ $t(entry ? 'calendar.form.editTitle' : 'calendar.form.newTitle') }}
@@ -90,7 +123,7 @@ const customerFormOpen = ref(false)
             <p id="entry-kind" class="text-sm font-medium">{{ $t('calendar.form.kind') }}</p>
             <div class="grid grid-cols-2 gap-2" role="group" aria-labelledby="entry-kind">
               <Button
-                v-for="kind in CALENDAR_ENTRY_KINDS"
+                v-for="kind in kinds"
                 :key="kind"
                 type="button"
                 size="sm"
@@ -104,23 +137,12 @@ const customerFormOpen = ref(false)
             </div>
           </div>
 
-          <div class="grid gap-3 sm:grid-cols-2">
-            <div class="min-w-0 space-y-1.5">
-              <Label for="entry-day">{{ $t('calendar.form.day') }}</Label>
-              <Input id="entry-day" v-model="form.day" type="date" />
-            </div>
-            <div class="min-w-0 space-y-1.5">
-              <Label for="entry-time">{{ $t('calendar.form.time') }}</Label>
-              <Input id="entry-time" v-model="time" type="time" />
-            </div>
-          </div>
-
           <template v-if="isAppointment(form.kind)">
             <div class="space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <Label for="entry-customer">{{ $t('calendar.form.customer') }}</Label>
                 <Button
-                  v-if="writable"
+                  v-if="writable && !installing"
                   type="button"
                   size="sm"
                   variant="ghost"
@@ -135,7 +157,10 @@ const customerFormOpen = ref(false)
                 :customers="customers"
               />
             </div>
-            <div v-if="customer" class="bg-muted/50 space-y-2 rounded-lg border p-3 text-sm">
+            <div
+              v-if="customer && !installing"
+              class="bg-muted/50 space-y-2 rounded-lg border p-3 text-sm"
+            >
               <p class="flex items-center gap-2">
                 <Phone class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
                 <a v-if="customer.phone" :href="`tel:${customer.phone}`" class="hover:underline">
@@ -175,6 +200,25 @@ const customerFormOpen = ref(false)
             </div>
           </template>
 
+          <InstallationJobs
+            v-if="installing"
+            ref="installation"
+            :state="state"
+            :customer-id="form.customerId"
+            @add-as-other="addAsOther"
+          />
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="min-w-0 space-y-1.5">
+              <Label for="entry-day">{{ $t('calendar.form.day') }}</Label>
+              <DatePicker id="entry-day" v-model="form.day" />
+            </div>
+            <div class="min-w-0 space-y-1.5">
+              <Label for="entry-time">{{ $t('calendar.form.time') }}</Label>
+              <TimePicker id="entry-time" v-model="time" clearable />
+            </div>
+          </div>
+
           <div v-if="form.kind === 'arrival'" class="space-y-1.5">
             <Label for="entry-brand">{{ $t('calendar.form.brand') }}</Label>
             <Select v-model="brandChoice" :disabled="!writable">
@@ -207,7 +251,7 @@ const customerFormOpen = ref(false)
             />
           </div>
 
-          <div class="space-y-1.5">
+          <div v-if="!installing" class="space-y-1.5">
             <Label for="entry-note">{{ $t('calendar.form.note') }}</Label>
             <TextArea
               id="entry-note"
@@ -233,14 +277,16 @@ const customerFormOpen = ref(false)
               {{ $t('calendar.form.delete') }}
             </Button>
           </div>
-          <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>
+          <AlertMessage v-if="errorText && !installing" variant="error">{{
+            errorText
+          }}</AlertMessage>
         </fieldset>
 
         <SheetFooter class="flex-row justify-end gap-2 border-t p-6">
           <Button type="button" variant="outline" @click="emit('update:open', false)">
             {{ $t('calendar.form.cancel') }}
           </Button>
-          <Button v-if="writable" type="submit" :disabled="clean === null || busy">
+          <Button v-if="writable" type="submit" :disabled="saveDisabled">
             {{ $t(saving ? 'calendar.form.saving' : 'calendar.form.save') }}
           </Button>
         </SheetFooter>

@@ -255,6 +255,7 @@ declare global {
   const useInfiniteScroll: typeof import('@vueuse/core').useInfiniteScroll
   const useInstall: typeof import('./composables/useInstall').useInstall
   const useInstallation: typeof import('./composables/useInstallation').useInstallation
+  const useInstallationEntry: typeof import('./composables/useInstallationEntry').useInstallationEntry
   const useIntersectionObserver: typeof import('@vueuse/core').useIntersectionObserver
   const useInterval: typeof import('@vueuse/core').useInterval
   const useIntervalFn: typeof import('@vueuse/core').useIntervalFn
@@ -719,6 +720,7 @@ declare module 'vue' {
     readonly useInfiniteScroll: UnwrapRef<typeof import('@vueuse/core')['useInfiniteScroll']>
     readonly useInstall: UnwrapRef<typeof import('./composables/useInstall')['useInstall']>
     readonly useInstallation: UnwrapRef<typeof import('./composables/useInstallation')['useInstallation']>
+    readonly useInstallationEntry: UnwrapRef<typeof import('./composables/useInstallationEntry')['useInstallationEntry']>
     readonly useIntersectionObserver: UnwrapRef<typeof import('@vueuse/core')['useIntersectionObserver']>
     readonly useInterval: UnwrapRef<typeof import('@vueuse/core')['useInterval']>
     readonly useIntervalFn: UnwrapRef<typeof import('@vueuse/core')['useIntervalFn']>

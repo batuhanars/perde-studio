@@ -274,6 +274,7 @@ watch(
         :day="newDay"
         :customers="state.customers"
         :brands="state.brands"
+        :state="state"
         :writable="canWrite"
       />
     </QueryState>
