@@ -1462,7 +1462,7 @@
     "measureEdit": {
       "title": "Ölçüyü Düzenle",
       "back": "İşe Dön",
-      "finish": "Düzenlemeyi Bitir",
+      "finish": "İş Özeti",
       "resume": "Düzenlemeye Devam Et",
       "measures": "Ölçüler",
       "width": "genişliği",
@@ -2187,7 +2187,7 @@
       "title": "Ölçü",
       "start": "Ölçü Al",
       "open": "Ölçüye Devam Et",
-      "finish": "Bitti",
+      "finish": "Özet",
       "rooms": "Odalar",
       "room": "Oda",
       "missing": "eksik ölçü var",

@@ -156,7 +156,7 @@ export function PhoneMeasureScreen({ order, fromSummary = false, focusWindowId, 
               {`İş ${formatOrderNumber(order.number)} · ${orderBadge(order).label}`}
             </AppText>
           </View>
-          <PhoneButton label="Bitti" onPress={leave} />
+          <PhoneButton label="Özet" onPress={leave} />
         </View>
       )}
 

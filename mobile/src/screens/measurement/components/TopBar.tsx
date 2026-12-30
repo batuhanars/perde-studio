@@ -6,7 +6,6 @@ import { measurementSubtitle } from '@shared/domain/order';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
-import { useReadOnly } from '../readOnlyContext';
 import { MissingSummary } from './MissingSummary';
 
 /** Şerit yüksekliği (tasarım satır 35-52: `height:68px`, contract §7m G10d). */
@@ -18,7 +17,7 @@ interface TopBarProps {
    * yolu** (§5b: donanım geri tuşu yok).
    */
   onBack: () => void;
-  /** "Siparişi Onayla": Sipariş Özeti ekranını açar (Sipariş Özeti Ö6). Durum değiştirmez. */
+  /** "İş Özeti": özet ekranını açar; onaylama, bekletme ve iptal kararları oradadır. */
   onComplete: () => void;
 }
 
@@ -41,13 +40,11 @@ interface TopBarProps {
  * (`app/orders/[id]/measurement.tsx`), kenardan kaydırma bu düğmenin yanında durur.
  *
  * **Sağ blok:** "N ölçü eksik" hapı (`MissingSummary`, seçili oda varken
- * görünür) + birincil "Siparişi Onayla" düğmesi (Sipariş Özeti Ö6; siparişte
+ * görünür) + birincil "İş Özeti" düğmesi (Sipariş Özeti Ö6; siparişte
  * hiç oda yokken de görünür). Düğme yalnız özeti açar, sipariş durumunu
- * değiştirmez (onaylama özette). Kilitliyken (L2) aynı yere "Sipariş Özeti".
+ * değiştirmez (onaylama özette).
  */
 export function TopBar({ onBack, onComplete }: TopBarProps) {
-  const readOnly = useReadOnly();
-  const completeLabel = readOnly ? 'İş Özeti' : 'Siparişi Onayla';
   // `.find()` eşleşen öğenin kendi referansını döner (ya da `null`) — yeni
   // dizi/obje üretmiyor, contract §7c-4'ün sonsuz render dersi burada da geçerli.
   const order = useMeasurementStore(
@@ -82,7 +79,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
         {selectedRoom !== null && <MissingSummary />}
         <Pressable
           onPress={onComplete}
-          accessibilityLabel={completeLabel}
+          accessibilityLabel="İş Özeti"
           className="items-center justify-center rounded-xl bg-primary px-5"
           style={{
             minHeight: TOUCH.buttonMin,
@@ -94,7 +91,7 @@ export function TopBar({ onBack, onComplete }: TopBarProps) {
           }}
         >
           <AppText variant="body" className="font-sans-bold text-[16px] text-white">
-            {completeLabel}
+            İş Özeti
           </AppText>
         </Pressable>
       </View>

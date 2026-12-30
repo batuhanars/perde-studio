@@ -286,11 +286,11 @@ describe('ölçüden geri dönüş', () => {
     expect(mockRouter.replace).toHaveBeenCalledWith(`/orders/${job().id}/summary`);
   });
 
-  it('iş sayfasından açılan ölçüde geri tuşu yönlendiriciye bırakılır; "Bitti" geri döner', () => {
+  it('iş sayfasından açılan ölçüde geri tuşu yönlendiriciye bırakılır; "Özet" geri döner', () => {
     seed();
     measure({ fromSummary: true });
     expect(backHandlers).toEqual([]);
-    press('Bitti');
+    press('Özet');
     expect(mockRouter.back).toHaveBeenCalled();
     expect(mockRouter.replace).not.toHaveBeenCalled();
   });

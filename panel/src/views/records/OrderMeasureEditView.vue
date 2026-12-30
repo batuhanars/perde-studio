@@ -441,7 +441,7 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
   }
 })
 
-// Çıkış (geri oku, Düzenlemeyi Bitir, sol menü, tarayıcı geri): önce bekleyen yazmalar yazılır; yazılamıyorsa onay, sonra tutuş bırakılır.
+// Çıkış (geri oku, İş Özeti, sol menü, tarayıcı geri): önce bekleyen yazmalar yazılır; yazılamıyorsa onay, sonra tutuş bırakılır.
 onBeforeRouteLeave(async () => {
   // Çıkış Yap sonrası oturum yok: yazılacak bir şey kalmadı.
   if (!authStore.isAuthenticated) return true
@@ -520,9 +520,7 @@ onBeforeUnmount(() => {
           :status-failed="editor.status.value === 'failed'"
           :retry-visible="editor.status.value === 'failed'"
           :retry-disabled="editor.readOnly.value"
-          :finish-label="
-            viewOnlyText ? $t('records.measureEdit.back') : $t('records.measureEdit.finish')
-          "
+          :finish-label="$t('records.measureEdit.finish')"
           @back="backToOrder"
           @finish="backToOrder"
           @retry="editor.retry()"

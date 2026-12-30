@@ -517,7 +517,7 @@ export function useMeasureEditor(
     await queue.retry()
   }
 
-  /** Düzenlemeyi Bitir / sayfadan çıkış: tutuşu bırak, veriyi tazele. */
+  /** İş Özeti / sayfadan çıkış: tutuşu bırak, veriyi tazele. */
   async function finish(): Promise<void> {
     timer.pause()
     finished = true
