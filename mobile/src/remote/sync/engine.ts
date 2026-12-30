@@ -268,9 +268,9 @@ function normalizeReason(reason: string): RejectReason {
 
 /**
  * Bir çekme: `cursor` ile çeker, yerele uygular, en az bir satır değiştiyse store'ları yeniler, imleci YALNIZ
- * uygulama başarılıysa saklar. Dönen sayı değişen yerel satır sayısı.
+ * uygulama başarılıysa saklar (`keepCursor`: hiç saklamaz). Dönen sayı değişen yerel satır sayısı.
  */
-export async function pullAndApply(deps: EngineDeps, cursor: string | null): Promise<number> {
+export async function pullAndApply(deps: EngineDeps, cursor: string | null, keepCursor = false): Promise<number> {
   const { db, transport, cache, reload, now } = deps;
   let payload: PulledPayload;
   try {
@@ -281,7 +281,7 @@ export async function pullAndApply(deps: EngineDeps, cursor: string | null): Pro
   const touchedOrderIds = new Set<string>();
   const changed = applyPulledRows(db, fromCloud(payload), now(), touchedOrderIds);
   if (changed > 0) reload(touchedOrderIds);
-  cache.write({ cursor: payload.cursor, cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: now() });
+  if (!keepCursor) cache.write({ cursor: payload.cursor, cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: now() });
   return changed;
 }
 
@@ -321,6 +321,9 @@ export async function runTurn(deps: EngineDeps): Promise<TurnOutcome> {
     // Sürüm yükseltmesi (BB2): imleç eski sürümle alındıysa bir kez tam çekiş (`cursor = null`). İtme önce yapıldı;
     // bekleyen satırlar `applyPulledRows`ta ezilmez (sync_pending = 1 atlanır), itme hatası/çevrimdışı çekişe varmaz.
     const needsFullPull = cursorSchema === null || cursorSchema < CURRENT_SCHEMA_VERSION;
+    // Tam çekiş silinenleri getirmez: önce eski imleçle artımlı çekilir, yoksa başka cihazda silinen iş burada kalır.
+    // İmleç bu adımda saklanmaz; tam çekiş yarıda kalırsa sonraki tur ikisini de yineler.
+    if (needsFullPull && cursor !== null) await pullAndApply(deps, cursor, true);
     await pullAndApply(deps, needsFullPull ? null : cursor);
     return { kind: 'done' };
   } catch (error) {
@@ -364,8 +367,8 @@ function outcomeOf(error: unknown): { kind: 'offline' } | { kind: 'update_requir
 }
 
 /**
- * Reddi "Tamam" der (K4c, contract §4.2): kayıt listeden çıkar, satırın bekleme işareti kalkar ve imleç sıfırlanır
- * (`cursor = null`): sonraki tur tam çekme yapar, yerelle aynı satırlar atlanır, farklı olan sunucu hâliyle yazılır.
+ * Reddi "Tamam" der (K4c, contract §4.2): kayıt listeden çıkar, satırın bekleme işareti kalkar ve imlecin sürümü
+ * sıfırlanır (`cursorSchema = null`, imleç silinenler için durur): sonraki tur tam çekme yapar, yerelle aynı satırlar atlanır, farklı olan sunucu hâliyle yazılır.
  * `table` verilmezse o `id`li bütün kayıtlar. Eşleşen kayıt yoksa hiçbir şey değişmez.
  */
 export function acknowledgeRejection(deps: Pick<EngineDeps, 'db' | 'cache'>, id: string, table?: TableName): SyncRejection[] {
@@ -373,6 +376,6 @@ export function acknowledgeRejection(deps: Pick<EngineDeps, 'db' | 'cache'>, id:
   const matching = all.filter((item) => item.id === id && (table === undefined || item.table === table));
   for (const item of matching) clearSyncPending(deps.db, item.table, item.id);
   const remaining = all.filter((item) => !matching.includes(item));
-  deps.cache.write(matching.length > 0 ? { rejections: remaining, cursor: null } : { rejections: remaining });
+  deps.cache.write(matching.length > 0 ? { rejections: remaining, cursorSchema: null } : { rejections: remaining });
   return remaining;
 }

@@ -319,7 +319,7 @@ describe('gönderim (test 5)', () => {
     expect(server.pushes).toEqual([]);
   });
 
-  it('"Tamam": işaret kalkar, imleç null olur, sonraki tur tam çekme yapar ve farklı satırı sunucu hâliyle yazar (K4c test 5)', async () => {
+  it('"Tamam": işaret kalkar, imlecin sürümü sıfırlanır, sonraki tur tam çekme yapar ve farklı satırı sunucu hâliyle yazar (K4c test 5)', async () => {
     const db = freshDb();
     seedFixture(db);
     const server = fakeServer();
@@ -337,14 +337,14 @@ describe('gönderim (test 5)', () => {
     const remaining = acknowledgeRejection({ db, cache }, IDS.customer2, 'customers');
     expect(remaining).toEqual([]);
     expect(allPending(db)).toBe(0);
-    expect(cache.read().cursor).toBeNull();
+    expect(cache.read()).toMatchObject({ cursor: '5', cursorSchema: null });
 
     server.rejectKeys.clear();
     server.pulls.length = 0;
     const reload = jest.fn();
     const outcome = await runTurn(depsFor(db, server, cache, reload));
     expect(outcome).toEqual({ kind: 'done' });
-    expect(server.pulls).toEqual([null]); // tam çekme
+    expect(server.pulls).toEqual(['5', null]); // önce silinenler, sonra tam çekme
     expect(db.all<Row>('SELECT name FROM customers WHERE id = ?', [IDS.customer2])).toEqual([{ name: 'İkinci Deneme' }]);
     expect(reload).toHaveBeenCalled();
     expect(allPending(db)).toBe(0);
@@ -593,12 +593,12 @@ describe('sürüm yükseltmesinde tam çekiş (Teslim BB2)', () => {
     server.pulls.length = 0;
 
     expect(await runTurn(deps)).toEqual({ kind: 'done' });
-    expect(server.pulls).toEqual([null]);
+    expect(server.pulls).toEqual(['2', null]);
     expect(cache.read().cursorSchema).toBe(CURRENT_SCHEMA_VERSION);
     const stored = cache.read().cursor;
 
     await runTurn(deps);
-    expect(server.pulls).toEqual([null, stored]);
+    expect(server.pulls).toEqual(['2', null, stored]);
   });
 
   it('cursorSchema eski (27): tam çekiş, markalar yerelde dolar ve fabrics.brand_id yazılır; cursorSchema güncellenir', async () => {
@@ -609,7 +609,7 @@ describe('sürüm yükseltmesinde tam çekiş (Teslim BB2)', () => {
 
     await runTurn(depsFor(db, server, cache));
 
-    expect(server.pulls).toEqual([null]);
+    expect(server.pulls).toEqual(['2', null]);
     expect(db.all<Row>('SELECT id, name FROM brands')).toEqual([{ id: BRAND_ID, name: 'Taç' }]);
     expect(db.all<Row>('SELECT id, brand_id FROM fabrics')).toEqual([{ id: FABRIC_ID, brand_id: BRAND_ID }]);
     expect(cache.read().cursorSchema).toBe(CURRENT_SCHEMA_VERSION);
@@ -656,8 +656,43 @@ describe('sürüm yükseltmesinde tam çekiş (Teslim BB2)', () => {
 
     await runTurn(depsFor(db, server, cache));
 
-    expect(server.pulls).toEqual([null]);
+    expect(server.pulls).toEqual(['0', null]);
     expect(db.all<Row>('SELECT name FROM customers WHERE id = ?', [IDS.customer])).toEqual([{ name: 'Yerel düzeltme' }]);
     expect(pendingCount(db, 'customers')).toBe(1);
+  });
+
+  async function deletedElsewhere() {
+    const server = fakeServer();
+    const row = { id: IDS.customer, name: 'Silinecek', phone: null, address: null, created_at: NOW, archived_at: null };
+    await server.transport.push({ tables: { customers: [{ ...row, deleted: false }] } });
+    const db = freshDb();
+    const cache = memoryCache({ initialSyncDone: true, cursor: '0', cursorSchema: 27 });
+    await runTurn(depsFor(db, server, cache));
+    cache.write({ cursorSchema: 27 });
+    await server.transport.push({ tables: { customers: [{ ...row, deleted: true }] } });
+    return { server, db, cache };
+  }
+  const liveCustomers = (db: Db) => db.all<Row>('SELECT id FROM customers WHERE deleted = 0');
+
+  it('yükseltmeden önce başka cihazda silinen kayıt bu cihazda da silinir', async () => {
+    const { server, db, cache } = await deletedElsewhere();
+    expect(liveCustomers(db)).toHaveLength(1);
+    await runTurn(depsFor(db, server, cache));
+    expect(liveCustomers(db)).toEqual([]);
+  });
+
+  it('tam çekiş yarıda kalırsa imleç ve sürüm eski kalır, sonraki tur ikisini de yineler', async () => {
+    const { server, db, cache } = await deletedElsewhere();
+    const before = cache.read().cursor;
+    const pull = server.transport.pull;
+    server.transport.pull = async (cursor) => {
+      if (cursor === null) throw new RemoteFailure('network', 'kopuk');
+      return pull(cursor);
+    };
+    expect(await runTurn(depsFor(db, server, cache))).toEqual({ kind: 'offline' });
+    expect(cache.read()).toMatchObject({ cursor: before, cursorSchema: 27 });
+    server.transport.pull = pull;
+    expect(await runTurn(depsFor(db, server, cache))).toEqual({ kind: 'done' });
+    expect(cache.read().cursorSchema).toBe(CURRENT_SCHEMA_VERSION);
   });
 });

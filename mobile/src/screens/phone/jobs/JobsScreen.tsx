@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, View } from 'react-native';
 
 import type { DateRange, OrderResult } from '@shared/domain/archiveSearch';
 import { CUSTOMER_STATUS_FILTERS, groupJobs, matchesOrderStatus, type CustomerGroupKey, type CustomerStatusFilter } from '@shared/domain/customerStatus';
@@ -52,7 +52,13 @@ export function JobsScreen() {
       <PhoneHeader title="İşler" />
       <View className="gap-3 px-4 pb-3">
         <SearchField query={query} onQueryChange={setQuery} placeholder="Ad, telefon veya iş numarası ara" />
-        <View className="flex-row flex-wrap gap-2">
+        <ScrollView
+          horizontal
+          keyboardShouldPersistTaps="handled"
+          showsHorizontalScrollIndicator={false}
+          className="-mx-4 flex-grow-0"
+          contentContainerStyle={{ flexGrow: 1, gap: 8, paddingHorizontal: 16 }}
+        >
           {CUSTOMER_STATUS_FILTERS.map((option) => {
             const selected = option.value === status;
             return (
@@ -68,7 +74,7 @@ export function JobsScreen() {
               </Pressable>
             );
           })}
-        </View>
+        </ScrollView>
       </View>
       <FlatList
         data={items}
