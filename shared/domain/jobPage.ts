@@ -1,6 +1,6 @@
 import { daysBetween } from './accounting';
 import { docLine } from './document';
-import { isOrderCancelled, isOrderLockedOrCancelled, isOrderOpen, type Order } from './order';
+import { isOrderCancelled, isOrderLockedOrCancelled, isOrderOnHold, isOrderOpen, type Order } from './order';
 import type { OrderMoney, SummaryRow } from './orderSummary';
 import { supplySizeText } from './supplierSheet';
 
@@ -27,9 +27,9 @@ export function paidPercent({ grandTotal, remaining }: Pick<OrderMoney, 'grandTo
   return Math.min(100, Math.max(0, ((grandTotal - remaining) / grandTotal) * 100));
 }
 
-/** Teslime kalan gün (geçtiyse eksi); tarih yoksa ya da iş bitmiş / iptal ise `null`. */
+/** Teslime kalan gün (geçtiyse eksi); tarih yoksa ya da iş bitmiş, iptal ya da beklemede ise `null`. */
 export function deliveryDaysLeft(order: Order, today: string): number | null {
-  if (order.deliveryDate === null || !isOrderOpen(order)) return null;
+  if (order.deliveryDate === null || !isOrderOpen(order) || isOrderOnHold(order)) return null;
   return daysBetween(today, order.deliveryDate);
 }
 

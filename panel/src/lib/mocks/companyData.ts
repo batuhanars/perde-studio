@@ -91,6 +91,9 @@ function reportSeed(): Seed {
       installation_on: null,
       completed_at: done ? isoDaysAgo(ago) : null,
       completion_kind: done ? 'installed' : null,
+      on_hold_at: null,
+      on_hold_note: null,
+      deposit_on: null,
       payment_terms: null,
     })
     seed.rooms!.push({ id: roomId, order_id: orderId, sort_index: 0, name: 'Salon' })
@@ -197,6 +200,9 @@ function montageSeed(): Seed {
       installation_on: day === null ? null : dayOf(isoDaysAgo(-day)),
       completed_at: kind === null ? null : isoDaysAgo(1),
       completion_kind: kind,
+      on_hold_at: null,
+      on_hold_note: null,
+      deposit_on: null,
       payment_terms: null,
     })),
     order_items: jobs.map(([, inShop], i) => ({
@@ -334,6 +340,9 @@ function buildSeed(): Seed {
         installation_on: null,
         completed_at: null,
         completion_kind: null,
+        on_hold_at: null,
+        on_hold_note: null,
+        deposit_on: null,
         payment_terms: null,
       },
       {
@@ -351,6 +360,9 @@ function buildSeed(): Seed {
         installation_on: null,
         completed_at: older,
         completion_kind: 'installed',
+        on_hold_at: null,
+        on_hold_note: null,
+        deposit_on: null,
         payment_terms: null,
       },
       {
@@ -368,6 +380,9 @@ function buildSeed(): Seed {
         installation_on: null,
         completed_at: null,
         completion_kind: null,
+        on_hold_at: null,
+        on_hold_note: null,
+        deposit_on: null,
         payment_terms: null,
       },
       {
@@ -385,6 +400,9 @@ function buildSeed(): Seed {
         installation_on: null,
         completed_at: null,
         completion_kind: null,
+        on_hold_at: null,
+        on_hold_note: null,
+        deposit_on: null,
         payment_terms: null,
       },
       {
@@ -402,6 +420,9 @@ function buildSeed(): Seed {
         installation_on: null,
         completed_at: null,
         completion_kind: null,
+        on_hold_at: null,
+        on_hold_note: null,
+        deposit_on: null,
         payment_terms: null,
       },
       // Kilitli sipariş, iki imzalı sözleşmeyle (sözleşme kaydı `withSignedContract` ile eklenir).
@@ -420,6 +441,9 @@ function buildSeed(): Seed {
         installation_on: null,
         completed_at: null,
         completion_kind: null,
+        on_hold_at: null,
+        on_hold_note: null,
+        deposit_on: null,
         payment_terms: 'Örnek ödeme şartı: kalan tutar tesliminde ödenir.',
       },
     ],

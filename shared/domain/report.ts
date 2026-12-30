@@ -1,6 +1,6 @@
 import { isOrderInRange, orderDay, type DateRange } from './archiveSearch';
 import { isOrderCancelled, isOrderCompleted, isOrderLocked, orderBadge, paymentMethodLabel, PAYMENT_METHODS, type Order, type PaymentMethod } from './order';
-import { orderMoney, type OrderMoney } from './orderSummary';
+import { balanceView, orderMoney, type OrderMoney } from './orderSummary';
 import { layerTotal, roundMoney } from './pricing';
 import { isIncluded } from './product';
 import { PRODUCT_TYPES, productTypeLabel, type ProductType } from './productTypes';
@@ -8,6 +8,9 @@ import { PRODUCT_TYPES, productTypeLabel, type ProductType } from './productType
 /** "En çok satan türler" listesinin uzunluğu (Teslim Revize BL). */
 export const REPORT_TOP_TYPE_LIMIT = 5;
 export const UNSPECIFIED_METHOD_LABEL = 'Belirtilmedi';
+/** Alınan Ödeme'nin ayrımı (BO §4), işin bugünkü durumuna göre. */
+export const RECEIVED_COMPLETED_LABEL = 'Tamamlanan işlerden';
+export const RECEIVED_ADVANCE_LABEL = 'Ön ödeme (iş sürüyor)';
 
 export interface ReportInput {
   orders: readonly Order[];
@@ -36,13 +39,13 @@ export interface Report {
   /** Aralıktaki tamamlanmış, iptal olmayan işlerin Genel Toplamı. */
   revenue: { total: number; orderCount: number; missingPriceOrderCount: number };
   /** İptal olmayan işlerde aralıkta alınan kapora + ödemeler; türe göre (yalnız tutarı olanlar). */
-  received: { total: number; byMethod: ReportMethodAmount[] };
+  received: { total: number; completed: number; advance: number; byMethod: ReportMethodAmount[] };
   /** Aralıktan bağımsız: tamamlanmış, iptal olmayan, Kalan > 0. */
   pending: { total: number; orderCount: number };
-  /** Devam eden işler: onaylanmış, henüz tamamlanmamış. `total` kalan tutar; ciroya ve alacağa karışmaz. */
+  /** Devam eden işler: onaylanmış, henüz tamamlanmamış. `total` kalan tutar (fazla ödeme düşülmez); ciroya ve alacağa karışmaz. */
   ongoing: { total: number; orderCount: number };
   /** Aralıktan bağımsız açık işler + aralıkta iptal edilenler. */
-  open: { total: number; draft: number; measuring: number; missing: number; cancelledInRange: number };
+  open: { total: number; draft: number; measuring: number; missing: number; onHold: number; cancelledInRange: number };
   topTypes: ReportTypeRow[];
 }
 
@@ -56,7 +59,12 @@ function inRange(day: string, range: DateRange): boolean {
   return day >= range.from && day <= range.to;
 }
 
-/** Alınan bir para: kapora iş gününde, ödeme kendi gününde (`YYYY-MM-DD`). */
+/** Kaporanın günü (BO §2): yazılmamışsa iş günü. */
+export function depositDay(order: Pick<Order, 'depositOn' | 'orderDate'>): string {
+  return order.depositOn ?? orderDay(order.orderDate);
+}
+
+/** Alınan bir para: kapora kendi gününde (yoksa iş gününde), ödeme kendi gününde (`YYYY-MM-DD`). */
 export interface Collection {
   day: string;
   kind: 'deposit' | 'payment';
@@ -67,7 +75,7 @@ export interface Collection {
 /** İşin aralıktaki tahsilatları (yalnız tutarı olanlar). İptal işin süzülmesi çağıranındır. */
 export function collectionsInRange(order: Order, money: OrderMoney, range: DateRange): Collection[] {
   const all: Collection[] = [
-    { day: orderDay(order.orderDate), kind: 'deposit', method: order.depositMethod, amount: money.deposit },
+    { day: depositDay(order), kind: 'deposit', method: order.depositMethod, amount: money.deposit },
     ...order.payments.map((payment): Collection => ({ day: payment.paidOn, kind: 'payment', method: payment.method, amount: payment.amount })),
   ];
   return all.map((entry) => ({ ...entry, amount: roundMoney(entry.amount) })).filter((entry) => entry.amount > 0 && inRange(entry.day, range));
@@ -90,11 +98,11 @@ export function hasMissingPrice(money: OrderMoney): boolean {
 /** Devam eden işler (onaylanmış, tamamlanmamış, iptal olmayan): sayı ve kalan tutar toplamı. */
 export function ongoingJobs(orders: readonly Order[]): { total: number; orderCount: number } {
   const ongoing = orders.filter((order) => !isOrderCancelled(order) && isOrderLocked(order) && !isOrderCompleted(order));
-  const total = ongoing.reduce((sum, order) => sum + orderMoney(order).remaining, 0);
+  const total = ongoing.reduce((sum, order) => sum + Math.max(0, orderMoney(order).remaining), 0);
   return { total: roundMoney(total), orderCount: ongoing.length };
 }
 
-export type JobBalance = { kind: 'remaining'; amount: number } | { kind: 'paid' };
+export type JobBalance = { kind: 'remaining' | 'overpaid' | 'unpriced'; amount: number } | { kind: 'paid' };
 
 /**
  * İş satırındaki para: yalnız onaylanmış ya da tamamlanmış (iptal olmayan) işte kalan tutar ya da "Ödendi". Fiyatı eksik işte
@@ -103,6 +111,9 @@ export type JobBalance = { kind: 'remaining'; amount: number } | { kind: 'paid' 
 export function jobBalance(order: Order): JobBalance | null {
   if (!isOrderLocked(order) || isOrderCancelled(order)) return null;
   const money = orderMoney(order);
+  const { kind } = balanceView(money);
+  if (kind === 'unpriced') return { kind, amount: roundMoney(money.grandTotal - money.remaining) };
+  if (kind === 'overpaid') return { kind, amount: -money.remaining };
   if (money.remaining > 0) return { kind: 'remaining', amount: money.remaining };
   return hasMissingPrice(money) ? null : { kind: 'paid' };
 }
@@ -120,8 +131,10 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
   let draft = 0;
   let measuring = 0;
   let missing = 0;
+  let onHold = 0;
   let cancelledInRange = 0;
   let receivedTotal = 0;
+  let receivedCompleted = 0;
   const methodTotals = new Map<PaymentMethod | 'unspecified', number>();
   const typeTotals = new Map<ProductType, { count: number; amount: number }>();
 
@@ -138,7 +151,10 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
     }
     const money = orderMoney(order);
 
-    for (const entry of collectionsInRange(order, money, range)) addReceived(entry.amount, entry.method);
+    for (const entry of collectionsInRange(order, money, range)) {
+      addReceived(entry.amount, entry.method);
+      if (isOrderCompleted(order)) receivedCompleted += entry.amount;
+    }
 
     if (isOrderLocked(order)) {
       if (isReceivableOrder(order, money)) {
@@ -166,6 +182,7 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
     if (tone === 'draft') draft += 1;
     else if (tone === 'measuring') measuring += 1;
     else if (tone === 'missing') missing += 1;
+    else if (tone === 'onHold') onHold += 1;
   }
 
   const typeOrder = PRODUCT_TYPES.map((definition) => definition.type);
@@ -180,11 +197,13 @@ export function buildReport({ orders, range, today }: ReportInput): Report {
     revenue: { total: roundMoney(revenueTotal), orderCount: revenueCount, missingPriceOrderCount: missingPriceOrders },
     received: {
       total: roundMoney(receivedTotal),
+      completed: roundMoney(receivedCompleted),
+      advance: roundMoney(receivedTotal - receivedCompleted),
       byMethod: METHOD_ORDER.filter((key) => methodTotals.has(key)).map((key) => ({ key, label: methodLabel(key), amount: roundMoney(methodTotals.get(key) ?? 0) })),
     },
     pending: { total: roundMoney(pendingTotal), orderCount: pendingCount },
     ongoing: ongoingJobs(orders),
-    open: { total: draft + measuring + missing, draft, measuring, missing, cancelledInRange },
+    open: { total: draft + measuring + missing + onHold, draft, measuring, missing, onHold, cancelledInRange },
     topTypes,
   };
 }

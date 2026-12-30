@@ -48,7 +48,7 @@ function order(rooms: Room[]): Order {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: '2026-10-12T10:00:00.000Z',
-    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
     contract: null,
     items: [],
     rooms,

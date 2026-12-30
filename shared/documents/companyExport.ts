@@ -21,7 +21,7 @@ import type { FabricUnit, QuantityUnit } from '../domain/types';
 import { fileNamePart } from '../lib/fileName';
 import type { PersistedState } from '../persistence/buildState';
 import type { SupplierData } from '../sync/supplierWrite';
-import { bold, date, integer, money, PAYMENT_KIND_LABELS, text, type AccountingCell, type AccountingSheet } from './accountingExport';
+import { balanceMoney, bold, date, integer, money, PAYMENT_KIND_LABELS, text, type AccountingCell, type AccountingSheet } from './accountingExport';
 
 const UNIT_LABELS: Readonly<Record<QuantityUnit | FabricUnit, string>> = { mt: 'mt', m2: 'm²', adet: 'adet' };
 /** Ödemeler sayfasında iptal edilmiş işin parası işaretlenir: Muhasebe'de hiçbir toplama girmez. */
@@ -78,7 +78,7 @@ function jobSheet(orders: readonly Order[], nameOf: NameOf): AccountingSheet {
       timeDay(order.completedAt),
       money(totals.grandTotal),
       money(roundMoney(totals.deposit + totals.paymentsTotal)),
-      money(totals.remaining),
+      balanceMoney(totals),
       text(order.modelNo),
       text(order.note),
       yesNo(isArchived(order)),

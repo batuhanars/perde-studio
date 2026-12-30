@@ -5,7 +5,9 @@
 
 import { istanbulDayKey } from '../domain/accountAccess';
 import { shopInitials } from '../domain/catalog';
+import { balanceCell } from '../domain/orderSummary';
 import { formatMoney } from '../domain/pricing';
+import { RECEIVED_ADVANCE_LABEL, RECEIVED_COMPLETED_LABEL } from '../domain/report';
 import { ACCOUNTING_NOTES, formatDayKey, PAYMENT_KIND_LABELS, type AccountingReport } from './accountingExport';
 import { DOC_COLORS as C } from './documentColors';
 import { escapeHtml } from './escapeHtml';
@@ -72,7 +74,7 @@ export function renderAccountingHtml(report: AccountingReport, fontCss: string, 
       job.deliveryDate === null ? '—' : formatDayKey(job.deliveryDate),
       formatMoney(job.grandTotal),
       formatMoney(job.paid),
-      formatMoney(job.remaining),
+      balanceCell(job),
     ]),
     ['Toplam', '', '', '', '', formatMoney(completedTotals.grandTotal), formatMoney(completedTotals.paid), formatMoney(completedTotals.remaining)]
   );
@@ -108,6 +110,7 @@ export function renderAccountingHtml(report: AccountingReport, fontCss: string, 
     }) +
     `<div class="acc-meta"><span>Aralık: ${escapeHtml(report.rangeText)}</span>${report.taxLine === null ? '' : `<span>${escapeHtml(report.taxLine)}</span>`}</div>` +
     `<div class="acc-totals">${totals.map(([label, value]) => `<div class="acc-total"><span class="t-label">${escapeHtml(label)}</span><span class="t-value">${escapeHtml(formatMoney(value))}</span></div>`).join('')}</div>` +
+    `<div class="acc-meta"><span>Alınan Ödeme: ${escapeHtml(`${RECEIVED_COMPLETED_LABEL} ${formatMoney(report.totals.receivedCompleted)}`)} · ${escapeHtml(`${RECEIVED_ADVANCE_LABEL} ${formatMoney(report.totals.receivedAdvance)}`)}</span></div>` +
     completedTable +
     paymentTable +
     receivableTable +

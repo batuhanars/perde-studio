@@ -1,6 +1,6 @@
 import type { Customer } from './customer';
 import { isArchived } from './customer';
-import { isOrderCancelled, isOrderCompleted, type Order } from './order';
+import { isOrderCancelled, isOrderCompleted, isOrderOnHold, type Order } from './order';
 import { deliveryDateToPickerValue } from './orderSummary';
 import { notInShopDetail, orderSupplyCounts } from './supplyStatus';
 
@@ -31,7 +31,7 @@ export function isValidReminderDays(value: number | null): value is number {
 /**
  * Bildirimlerin tek listesi, en erken önce, en çok `MAX_REMINDERS`.
  *
- * Atlanır: `daysBefore` boş (ayar yok), arşivli, iptal ya da tamamlanmış sipariş (sunucuyla aynı), teslim tarihi boş ya da bozuk, hiç satırı olmayan sipariş
+ * Atlanır: `daysBefore` boş (ayar yok), arşivli, iptal, tamamlanmış ya da bekleyen sipariş (sunucuyla aynı), teslim tarihi boş ya da bozuk, hiç satırı olmayan sipariş
  * (`total === 0`), bildirim anı `now` ya da öncesi (gecikme bildirimi ve geriye dönük telafi yok).
  *
  * `at` = teslim gününden `daysBefore` gün önce, yerel 09:00. Gün kaydırma yerel `Date` bileşenleriyle yapılır
@@ -46,7 +46,7 @@ export function buildDeliveryReminders(
   if (!isValidReminderDays(daysBefore)) return [];
   const reminders: DeliveryReminder[] = [];
   for (const order of orders) {
-    if (isArchived(order) || isOrderCancelled(order) || isOrderCompleted(order)) continue;
+    if (isArchived(order) || isOrderCancelled(order) || isOrderCompleted(order) || isOrderOnHold(order)) continue;
     const delivery = deliveryDateToPickerValue(order.deliveryDate);
     if (delivery === null) continue;
     const counts = orderSupplyCounts(order);

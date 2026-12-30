@@ -36,7 +36,7 @@ function order(id: string, number: number, locked: boolean, layers: ProductLayer
   return {
     id, customerId: 'c1', number, status: 'measuring', orderDate: '2026-10-01T10:00:00.000Z', deliveryDate: null, modelNo: null, note: null, archivedAt: null,
     discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: false, paymentTerms: null, deposit: null, depositMethod: null, payments: [],
-    lockedAt: locked ? '2026-10-12T10:00:00.000Z' : null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, contract: null, items: [], rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [win] }],
+    lockedAt: locked ? '2026-10-12T10:00:00.000Z' : null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [win] }],
   } as Order;
 }
 

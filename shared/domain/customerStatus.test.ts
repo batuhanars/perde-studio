@@ -5,7 +5,7 @@ import {
 import { cancelledOrder, isOrderOpen, orderBadge, uncancelledOrder, type Order } from './order';
 
 function o(id: string, customerId: string, number: number, extra: Partial<CustomerOrderForStatus> = {}): CustomerOrderForStatus {
-  return { id, customerId, number, status: 'measuring', orderDate: '2026-12-10T10:00:00.000Z', lockedAt: null, cancelledAt: null, completedAt: null, rooms: [], ...extra };
+  return { id, customerId, number, status: 'measuring', orderDate: '2026-12-10T10:00:00.000Z', lockedAt: null, cancelledAt: null, completedAt: null, onHoldAt: null, rooms: [], ...extra };
 }
 
 describe('orderBadge önceliği ve açık/iptal', () => {
@@ -51,7 +51,7 @@ describe('customerStatusSummaries', () => {
   it('çipler', () => {
     const c1 = map.get('c1')!;
     const c2 = map.get('c2')!;
-    expect(CUSTOMER_STATUS_FILTERS.map((f) => f.label)).toEqual(['Tümü', 'Açık', 'Tamamlandı', 'İptal']);
+    expect(CUSTOMER_STATUS_FILTERS.map((f) => f.label)).toEqual(['Tümü', 'Açık', 'Beklemede', 'Tamamlandı', 'İptal']);
     expect(matchesCustomerStatus(c1, 'open')).toBe(true);
     expect(matchesCustomerStatus(c2, 'open')).toBe(false);
     expect(matchesCustomerStatus(c1, 'completed')).toBe(false);

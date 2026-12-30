@@ -131,6 +131,9 @@ export interface OrderRow {
   installation_on: string | null;
   completed_at: string | null;
   completion_kind: CompletionKind | null;
+  on_hold_at: string | null;
+  on_hold_note: string | null;
+  deposit_on: string | null;
 }
 
 /** Siparişin iskonto ve kaporası (v27): `id` = `order_id` = sipariş kimliği. */
@@ -418,6 +421,9 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'installation_on',
     'completed_at',
     'completion_kind',
+    'on_hold_at',
+    'on_hold_note',
+    'deposit_on',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'supply_status', 'supply_ordered_at'],
   order_payments: ['id', 'order_id', 'paid_on', 'amount', 'method'],
@@ -556,6 +562,9 @@ export function orderToRow(order: Order): OrderRow {
     installation_on: order.installationOn,
     completed_at: order.completedAt,
     completion_kind: order.completionKind,
+    on_hold_at: order.onHoldAt,
+    on_hold_note: order.onHoldNote,
+    deposit_on: order.depositOn,
   };
 }
 
@@ -1110,6 +1119,9 @@ export function rowToOrder(
     installationOn: row.installation_on,
     completedAt: row.completed_at,
     completionKind: row.completion_kind,
+    onHoldAt: row.on_hold_at,
+    onHoldNote: row.on_hold_note,
+    depositOn: row.deposit_on,
     contract,
     items,
     rooms,

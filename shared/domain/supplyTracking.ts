@@ -8,7 +8,7 @@ import type { Brand } from './brand';
 import type { Fabric, PleatType, ProductVariant } from './catalog';
 import { isArchived, type Customer } from './customer';
 import { docLine } from './document';
-import { isOrderCancelled, isOrderLocked, type Order } from './order';
+import { isOrderCancelled, isOrderLocked, isOrderOnHold, type Order } from './order';
 import type { SupplyTarget } from './orderMoney';
 import { summaryLayerGroup } from './orderSummary';
 import { formatQuantity } from './pricing';
@@ -219,8 +219,11 @@ export function supplyTracking(input: SupplyTrackingInput): SupplyTracking {
     const customerName = customers.get(order.customerId);
     if (customerName === undefined || isArchived(order) || isOrderCancelled(order)) continue;
     const open = !isOrderLocked(order);
+    // Bekleyen iş (BO §1): sipariş edilmemiş ürünü sayılmaz, teslim uyarısı çıkmaz; verilmiş siparişi izlenir.
+    const onHold = isOrderOnHold(order);
     for (const { group, status, orderedAt, ...content } of orderCandidates(order, input)) {
       if (status === 'in_shop') continue;
+      if (onHold && status === 'not_ordered') continue;
       if (open && status === 'not_ordered') {
         openUnorderedCount += 1;
         if (input.includeOpenUnordered !== true) continue;
@@ -237,7 +240,7 @@ export function supplyTracking(input: SupplyTrackingInput): SupplyTracking {
         deliveryDate: order.deliveryDate,
         waitingDays,
         waitingLabel: waitingDays === null ? null : supplyWaitingLabel(waitingDays),
-        delivery: deliveryWarning(order.deliveryDate, input.today, input.reminderDays),
+        delivery: onHold ? null : deliveryWarning(order.deliveryDate, input.today, input.reminderDays),
       });
       groups.set(group.key, entry);
       counts[status] += 1;

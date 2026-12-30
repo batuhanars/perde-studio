@@ -32,7 +32,7 @@ export interface CustomerJobsView<T> {
 }
 
 /** Çubuk yoksa süzme UYGULANMAZ: görünmeyen bir arama listeden iş saklayamaz. */
-export function customerJobsView<T extends Pick<Order, 'number' | 'rooms' | 'lockedAt' | 'completedAt' | 'cancelledAt'>>(
+export function customerJobsView<T extends Pick<Order, 'number' | 'rooms' | 'lockedAt' | 'completedAt' | 'cancelledAt' | 'onHoldAt'>>(
   orders: readonly T[],
   filter: CustomerJobsFilter,
   fabricLabels: FabricLabelMap

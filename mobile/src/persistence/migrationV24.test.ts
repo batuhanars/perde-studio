@@ -39,7 +39,7 @@ function order(overrides: Partial<Order> = {}): Order {
   return {
     id: 'o1', customerId: 'c1', number: 1, status: 'measuring', orderDate: NOW, deliveryDate: null, modelNo: null, note: null, archivedAt: null,
     discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, deposit: 12000, depositMethod: null, payments: [], paymentTerms: null,
-    lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, contract: null, items: [], rooms: [],
+    lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms: [],
     ...overrides,
   };
 }
@@ -58,11 +58,11 @@ function stateWith(o: Order): PersistedState {
 
 describe('migration v24 (Teslim Revize AR)', () => {
   it('v23 veritabanı korunur, tablo boş açılır; eski siparişin ödemesi yok', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(32);
+    expect(CURRENT_SCHEMA_VERSION).toBe(33);
     const db = openNodeDb();
     fillV23(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(32);
+    expect(readUserVersion(db)).toBe(33);
     expect(db.all<Row>('SELECT id, deposit FROM order_prices')).toEqual([{ id: 'o1', deposit: 12000 }]);
     expect(db.all('SELECT * FROM order_payments')).toEqual([]);
     expect(db.all<Row>("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_order_payments_order'")).toHaveLength(1);
@@ -140,7 +140,7 @@ describe('migration v24 (Teslim Revize AR)', () => {
       const candidate = openNodeDb(file);
       fillV23(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(32);
+      expect(readUserVersion(candidate)).toBe(33);
       candidate.close();
 
       const live = openNodeDb();

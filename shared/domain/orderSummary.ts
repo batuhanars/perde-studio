@@ -346,6 +346,40 @@ export interface MoneyRow {
   sign: MoneySign;
   /** Yalnız `payment` satırında: ödemenin kimliği (satır anahtarı ve düzenleme hedefi, Teslim Revize AR). */
   paymentId?: string;
+  /** Yalnız `remaining` satırında (BO §3). */
+  balance?: BalanceKind;
+  note?: string;
+}
+
+export type BalanceKind = 'remaining' | 'overpaid' | 'unpriced';
+
+export interface BalanceView {
+  kind: BalanceKind;
+  /** `unpriced`ta boş: tutar metni kendini anlatır. */
+  label: string;
+  value: string;
+  note: string | null;
+}
+
+export const OVERPAID_LABEL = 'Fazla ödeme';
+export const UNPRICED_NOTE = 'Fiyat henüz girilmedi';
+
+/**
+ * Kalan'ın gösterimi (BO §3), tek yerde: fiyatı hiç girilmemiş işte alınan tutar, fazla ödemede "Fazla ödeme";
+ * eksi işaretli Kalan hiçbir yerde yazılmaz. Hesap (`money.remaining`) değişmez.
+ */
+export function balanceView({ grandTotal, remaining }: Pick<OrderMoney, 'grandTotal' | 'remaining'>): BalanceView {
+  const paid = roundMoney(grandTotal - remaining);
+  if (grandTotal <= 0 && paid > 0) return { kind: 'unpriced', label: '', value: `${formatMoney(paid)} alındı`, note: UNPRICED_NOTE };
+  if (remaining < 0) return { kind: 'overpaid', label: OVERPAID_LABEL, value: formatMoney(-remaining), note: null };
+  return { kind: 'remaining', label: MONEY_LABELS.remaining, value: formatMoney(remaining), note: null };
+}
+
+/** "Kalan" sütunu olan tablo ve belge hücresi: fazla ödemede etiketiyle, fiyatsız işte "—". */
+export function balanceCell(money: Pick<OrderMoney, 'grandTotal' | 'remaining'>): string {
+  const view = balanceView(money);
+  if (view.kind === 'unpriced') return '—';
+  return view.kind === 'overpaid' ? `${view.label} ${view.value}` : view.value;
 }
 
 /**
@@ -356,7 +390,7 @@ export interface MoneyRow {
  * - Teslim Revize AR: Alınan Kapora'dan sonra her ödeme için bir `payment` satırı (`Ödeme · GG.AA.YYYY`), sonra Kalan.
  */
 export function orderMoneyRows(
-  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'depositMethod' | 'payments'>,
+  order: Pick<Order, 'discount' | 'discountPercent' | 'discountDivisor' | 'discountIncludesItems' | 'deposit' | 'depositMethod' | 'depositOn' | 'payments'>,
   money: OrderMoney,
 ): MoneyRow[] {
   const listTotal: MoneyRow = { key: 'listTotal', label: MONEY_LABELS.listTotal, value: formatMoney(money.listTotal), sign: '' };
@@ -366,9 +400,11 @@ export function orderMoneyRows(
   const deposit: MoneyRow = {
     key: 'deposit',
     label:
-      order.deposit === null || order.depositMethod === null
+      order.deposit === null
         ? MONEY_LABELS.deposit
-        : `${MONEY_LABELS.deposit} · ${paymentMethodLabel(order.depositMethod)}`,
+        : MONEY_LABELS.deposit +
+          (order.depositOn === null ? '' : ` · ${formatDeliveryDate(order.depositOn)}`) +
+          (order.depositMethod === null ? '' : ` · ${paymentMethodLabel(order.depositMethod)}`),
     value: order.deposit === null ? '—' : formatMoney(order.deposit),
     sign: '−',
   };
@@ -382,7 +418,15 @@ export function orderMoneyRows(
     sign: '−',
     paymentId: payment.id,
   }));
-  const remaining: MoneyRow = { key: 'remaining', label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), sign: '=' };
+  const view = balanceView(money);
+  const remaining: MoneyRow = {
+    key: 'remaining',
+    label: view.label,
+    value: view.value,
+    sign: view.kind === 'remaining' ? '=' : '',
+    balance: view.kind,
+    ...(view.note === null ? {} : { note: view.note }),
+  };
   if (order.discountIncludesItems) {
     const accessories: MoneyRow = {
       key: 'accessories',

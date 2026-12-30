@@ -1,6 +1,6 @@
 import type { DateRange } from './archiveSearch';
 import type { CustomerFilter } from './customer';
-import { isOrderCancelled, isOrderCompleted, isOrderOpen, orderBadge, type Order, type OrderBadge } from './order';
+import { isOrderCancelled, isOrderCompleted, isOrderOnHold, isOrderOpen, ON_HOLD_LABEL, orderBadge, type Order, type OrderBadge } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
 
 /**
@@ -8,17 +8,18 @@ import { deliveryDateFromPicker } from './orderSummary';
  * kullanır. Girdi: ARŞİVLENMEMİŞ siparişler (çağıran `activeOrders` ile süzer); iptal sipariş de dahildir, rozeti "İptal".
  */
 
-/** Durum çipi: Tümü · Açık · Tamamlandı · İptal. "Taslak / Ölçü alınıyor / Eksik ölçü var" ayrı çip DEĞİL. */
-export type CustomerStatusFilter = 'all' | 'open' | 'completed' | 'cancelled';
+/** Durum çipi: Tümü · Açık · Beklemede · Tamamlandı · İptal. "Taslak / Ölçü alınıyor / Eksik ölçü var" ayrı çip DEĞİL. */
+export type CustomerStatusFilter = 'all' | 'open' | 'on_hold' | 'completed' | 'cancelled';
 
 export const CUSTOMER_STATUS_FILTERS: readonly { value: CustomerStatusFilter; label: string }[] = [
   { value: 'all', label: 'Tümü' },
   { value: 'open', label: 'Açık' },
+  { value: 'on_hold', label: ON_HOLD_LABEL },
   { value: 'completed', label: 'Tamamlandı' },
   { value: 'cancelled', label: 'İptal' },
 ];
 
-export type CustomerOrderForStatus = Pick<Order, 'id' | 'customerId' | 'orderDate' | 'number' | 'status' | 'lockedAt' | 'completedAt' | 'cancelledAt' | 'rooms'>;
+export type CustomerOrderForStatus = Pick<Order, 'id' | 'customerId' | 'orderDate' | 'number' | 'status' | 'lockedAt' | 'completedAt' | 'cancelledAt' | 'onHoldAt' | 'rooms'>;
 
 export interface CustomerStatusSummary {
   /** Son sipariş: en yeni oluşturulan (gün yeniden eskiye, aynı günde numara büyük). */
@@ -27,6 +28,8 @@ export interface CustomerStatusSummary {
   badge: OrderBadge;
   /** Müşterinin bütün açık siparişleri (son sipariş dahil). */
   openCount: number;
+  /** Açık işlerin beklemede olanları. */
+  onHoldCount: number;
   /** "+N açık": son sipariş HARİÇ açık sipariş sayısı. */
   openOthers: number;
 }
@@ -43,31 +46,35 @@ function compareNewestFirst(a: Pick<Order, 'orderDate' | 'number'>, b: Pick<Orde
 export function customerStatusSummaries(orders: readonly CustomerOrderForStatus[]): Map<string, CustomerStatusSummary> {
   const lastBy = new Map<string, CustomerOrderForStatus>();
   const openBy = new Map<string, number>();
+  const onHoldBy = new Map<string, number>();
   for (const order of orders) {
     const current = lastBy.get(order.customerId);
     if (current === undefined || compareNewestFirst(order, current) < 0) lastBy.set(order.customerId, order);
     if (isOrderOpen(order)) openBy.set(order.customerId, (openBy.get(order.customerId) ?? 0) + 1);
+    if (isOrderOnHold(order)) onHoldBy.set(order.customerId, (onHoldBy.get(order.customerId) ?? 0) + 1);
   }
   const summaries = new Map<string, CustomerStatusSummary>();
   for (const [customerId, last] of lastBy) {
     const openCount = openBy.get(customerId) ?? 0;
-    summaries.set(customerId, { last, badge: orderBadge(last), openCount, openOthers: openCount - (isOrderOpen(last) ? 1 : 0) });
+    summaries.set(customerId, { last, badge: orderBadge(last), openCount, onHoldCount: onHoldBy.get(customerId) ?? 0, openOthers: openCount - (isOrderOpen(last) ? 1 : 0) });
   }
   return summaries;
 }
 
-/** Müşteri çipe uyar mı: Açık = en az bir açık sipariş; Tamamlandı / İptal = SON siparişi öyle olan. Siparişsiz müşteri yalnız "Tümü"nde. */
+/** Müşteri çipe uyar mı: Açık / Beklemede = en az bir öyle sipariş; Tamamlandı / İptal = SON siparişi öyle olan. Siparişsiz müşteri yalnız "Tümü"nde. */
 export function matchesCustomerStatus(summary: CustomerStatusSummary | undefined, filter: CustomerStatusFilter): boolean {
   if (filter === 'all') return true;
   if (summary === undefined) return false;
   if (filter === 'open') return summary.openCount > 0;
+  if (filter === 'on_hold') return summary.onHoldCount > 0;
   return matchesOrderStatus(summary.last, filter);
 }
 
 /** Tek işin durum çipine uyması (müşteri detayındaki iş süzmesi de bunu kullanır). */
-export function matchesOrderStatus(order: Partial<Pick<Order, 'cancelledAt'>> & Pick<Order, 'completedAt'>, filter: CustomerStatusFilter): boolean {
+export function matchesOrderStatus(order: Partial<Pick<Order, 'cancelledAt' | 'onHoldAt' | 'lockedAt'>> & Pick<Order, 'completedAt'>, filter: CustomerStatusFilter): boolean {
   if (filter === 'all') return true;
   if (filter === 'open') return isOrderOpen(order);
+  if (filter === 'on_hold') return isOrderOnHold(order);
   if (filter === 'cancelled') return isOrderCancelled(order);
   return isOrderCompleted(order) && !isOrderCancelled(order);
 }

@@ -8,7 +8,7 @@ import { istanbulDayKey } from './accountAccess';
 import { orderDay, type DateRange } from './archiveSearch';
 import { isArchived, type Customer } from './customer';
 import { roomMissing } from './missing';
-import { isOrderCancelled, isOrderOpen, orderBadge, type Order, type PaymentMethod } from './order';
+import { isOrderCancelled, isOrderCompleted, isOrderOnHold, isOrderOpen, orderBadge, type Order, type PaymentMethod } from './order';
 import { deliveryDateToPickerValue, orderMoney } from './orderSummary';
 import {
   collectionsInRange,
@@ -125,6 +125,8 @@ export interface ReceivedPayment {
   /** Türsüz kayıtta "Belirtilmedi". */
   methodLabel: string;
   amount: number;
+  /** İş bugün tamamlanmış mı (BO §4); değilse ön ödeme. */
+  completed: boolean;
 }
 
 /** Aralıkta alınan kapora ve ödemeler (tamamlanmamış işlerinki dahil), tarih artan (eşitse iş numarası). */
@@ -140,6 +142,7 @@ export function receivedPayments(orders: readonly Order[], customers: readonly C
         customerName: nameOf(order.customerId),
         ...entry,
         methodLabel: methodLabel(entry.method ?? 'unspecified'),
+        completed: isOrderCompleted(order),
       }))
     )
     .sort((a, b) => a.day.localeCompare(b.day) || a.number - b.number);
@@ -236,7 +239,7 @@ export interface UpcomingDelivery {
   daysLeft: number;
 }
 
-/** Tarihi geçen ve `withinDays` gün içindeki açık (tamamlanmamış, iptal ve arşivli olmayan) işler, tarih artan. */
+/** Tarihi geçen ve `withinDays` gün içindeki açık (tamamlanmamış, beklemede, iptal ve arşivli olmayan) işler, tarih artan. */
 export function upcomingDeliveries(
   orders: readonly Order[],
   customers: readonly CustomerName[],
@@ -248,7 +251,7 @@ export function upcomingDeliveries(
     .flatMap((order) => {
       const { deliveryDate } = order;
       if (deliveryDate === null || deliveryDateToPickerValue(deliveryDate) === null) return [];
-      if (!isOrderOpen(order) || isArchived(order)) return [];
+      if (!isOrderOpen(order) || isOrderOnHold(order) || isArchived(order)) return [];
       const daysLeft = daysBetween(today, deliveryDate);
       if (daysLeft > withinDays) return [];
       return [{ orderId: order.id, number: order.number, customerId: order.customerId, customerName: nameOf(order.customerId), deliveryDate, daysLeft }];

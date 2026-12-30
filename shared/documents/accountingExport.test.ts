@@ -24,7 +24,7 @@ function order(number: number, price: number, extra: Partial<Order> = {}, paid: 
     depositMethod: null,
     payments: paid.map((amount, index): OrderPayment => ({ id: `p${index}`, paidOn: '2026-12-10', amount, method: 'card' })),
     lockedAt: '2026-12-06T22:00:00.000Z',
-    cancelledAt: null, installationOn: null, completedAt: '2026-12-06T22:00:00.000Z', completionKind: 'installed',
+    cancelledAt: null, installationOn: null, completedAt: '2026-12-06T22:00:00.000Z', completionKind: 'installed', onHoldAt: null, onHoldNote: null, depositOn: null,
     items: [{ id: `i${number}`, name: 'Halka', quantity: 1, unit: 'adet', unitPrice: price, supplyStatus: 'in_shop' }],
     rooms: [],
     ...extra,
@@ -43,7 +43,8 @@ const ORDERS = [
 const report = (orders = ORDERS) => buildAccountingReport({ orders, customers: CUSTOMERS, shop: SHOP, range: DECEMBER, today: TODAY });
 
 const sheet = (sheets: AccountingSheet[], name: string) => sheets.find((entry) => entry.sheet === name) as AccountingSheet;
-const cents = (cell: AccountingCell) => Math.round((cell as { value: number }).value * 100);
+/** Metin hücresi ("Fazla ödeme …", BO §3) toplama girmez. */
+const cents = (cell: AccountingCell) => (cell !== null && typeof cell.value === 'number' ? Math.round(cell.value * 100) : 0);
 const values = (row: AccountingCell[]) => row.map((cell) => (cell === null ? null : cell.value));
 
 /** Başlık ve son "Toplam" satırı hariç sütun toplamı ile toplam hücresi, kuruş olarak. */
@@ -56,8 +57,8 @@ function columnCents(target: AccountingSheet, header: string): [number, number] 
 describe('buildAccountingReport', () => {
   it('toplamlar satırların toplamı ve rapor rakamlarıyla aynı', () => {
     const data = report();
-    expect(data.totals).toEqual({ revenue: 1350.75, received: 80.7, receivable: 1300.05 });
-    expect(data.completedTotals).toEqual({ grandTotal: 1350.75, paid: 80.7, remaining: 1270.05 });
+    expect(data.totals).toEqual({ revenue: 1350.75, received: 80.7, receivedCompleted: 80.7, receivedAdvance: 0, receivable: 1300.05 });
+    expect(data.completedTotals).toEqual({ grandTotal: 1350.75, paid: 80.7, remaining: 1300.05 });
     expect(data.paymentsTotal).toBe(80.7);
     expect(data.rangeText).toBe('1–31 Aralık 2026');
     expect(data.taxLine).toBe('Vergi Dairesi: Erciyes · Vergi No: 1234567890');
@@ -66,7 +67,7 @@ describe('buildAccountingReport', () => {
   it('vergi bilgisi yoksa satır yok', () => {
     const data = buildAccountingReport({ orders: [], customers: [], shop: { ...SHOP, shopTaxOffice: null, shopTaxNumber: null }, range: DECEMBER, today: TODAY });
     expect(data.taxLine).toBeNull();
-    expect(data.totals).toEqual({ revenue: 0, received: 0, receivable: 0 });
+    expect(data.totals).toEqual({ revenue: 0, received: 0, receivedCompleted: 0, receivedAdvance: 0, receivable: 0 });
   });
 });
 
@@ -111,7 +112,7 @@ describe('accountingSheets', () => {
     const flat = rows.flat();
     expect(flat).toEqual(expect.arrayContaining(['Çiçek Perde', 'Erciyes', '1234567890', '1–31 Aralık 2026', 1350.75, 80.7, 1300.05]));
     expect(flat).toEqual(
-      expect.arrayContaining(['Fatura yerine geçmez.', 'Tutarlara göre KDV ayrımı yapılmamıştır.', 'Kaporalar iş tarihiyle gösterilir.'])
+      expect.arrayContaining(['Fatura yerine geçmez.', 'Tutarlara göre KDV ayrımı yapılmamıştır.', 'Kaporalar alındığı günle, günü kayıtlı olmayanlar iş tarihiyle gösterilir.'])
     );
   });
 });
@@ -127,7 +128,7 @@ describe('renderAccountingHtml', () => {
   const html = renderAccountingHtml(report(), '@font-face{}');
 
   it('firma, aralık, toplamlar, notlar; serbest metin kaçışlı', () => {
-    for (const text of ['Çiçek Perde', 'Erciyes', '1–31 Aralık 2026', '22.12.2026', '1.350,75 TL', '80,70 TL', '1.300,05 TL', 'Fatura yerine geçmez.', 'Kaporalar iş tarihiyle gösterilir.']) {
+    for (const text of ['Çiçek Perde', 'Erciyes', '1–31 Aralık 2026', '22.12.2026', '1.350,75 TL', '80,70 TL', '1.300,05 TL', 'Fatura yerine geçmez.', 'Kaporalar alındığı günle, günü kayıtlı olmayanlar iş tarihiyle gösterilir.']) {
       expect(html).toContain(text);
     }
     expect(html).toContain('=HYPERLINK(&quot;x&quot;)');

@@ -4,7 +4,7 @@ import { liveClauses } from './contractClause';
 import { pdfFileName } from '../lib/fileName';
 import { buildOrderDocument, type OrderDocumentInput, type QuoteDocument } from './document';
 import { formatOrderDate, formatOrderDateTime, formatOrderNumber, type Order } from './order';
-import { formatDeliveryDate, MONEY_LABELS, orderMoney } from './orderSummary';
+import { balanceView, formatDeliveryDate, MONEY_LABELS, orderMoney } from './orderSummary';
 import { formatMoney } from './pricing';
 import { includedLayers } from './product';
 import { PRODUCT_TYPES } from './productTypes';
@@ -97,6 +97,7 @@ export function buildContractDocument(input: ContractDocumentInput): ContractDoc
   const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
   const types = contractProductTypeLabels(order);
   const money = orderMoney(order);
+  const balance = balanceView(money);
 
   const summary = [
     { label: 'Sipariş kapsamı', value: `${order.rooms.length} oda · ${windowCount} pencere` },
@@ -119,13 +120,24 @@ export function buildContractDocument(input: ContractDocumentInput): ContractDoc
     summary,
     money: [
       { label: CONTRACT_MONEY_LABELS.total, value: formatMoney(money.grandTotal), tone: 'plain' },
-      { label: CONTRACT_MONEY_LABELS.deposit, value: order.deposit === null ? NONE : formatMoney(order.deposit), tone: 'plain' },
+      {
+        label:
+          order.deposit === null || order.depositOn === null
+            ? CONTRACT_MONEY_LABELS.deposit
+            : `${CONTRACT_MONEY_LABELS.deposit} · ${formatDeliveryDate(order.depositOn)}`,
+        value: order.deposit === null ? NONE : formatMoney(order.deposit),
+        tone: 'plain',
+      },
       // Teslim Revize AT: ödeme varsa tek satır (toplam); Kalan her durumda Sipariş Özeti'nin Kalan'ı. İmzadan sonra
       // eklenen ödeme imzalı belgeye yansımaz çünkü imzalı belge saklı anlık görüntüden çizilir.
       ...(order.payments.length === 0
         ? []
         : [{ label: CONTRACT_MONEY_LABELS.payments, value: formatMoney(money.paymentsTotal), tone: 'plain' as const }]),
-      { label: MONEY_LABELS.remaining, value: formatMoney(money.remaining), tone: 'hero' },
+      {
+        label: balance.kind === 'overpaid' ? balance.label : MONEY_LABELS.remaining,
+        value: balance.kind === 'unpriced' ? NONE : balance.value,
+        tone: 'hero',
+      },
     ],
     clauses: liveClauses(input.clauses).map((clause) => clause.text),
     confirmation: CONTRACT_CONFIRMATION,

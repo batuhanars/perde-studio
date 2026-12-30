@@ -7,6 +7,7 @@ import {
   GIFT_LABEL,
   isGift,
   itemTotal,
+  MONEY_LABELS,
   orderMoney,
   orderMoneyRows,
   summaryLayerGroup,
@@ -539,9 +540,10 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     rooms: pricedRooms,
     accessories:
       pricedAccessories.length === 0 ? null : { lines: pricedAccessories, subtotal: formatMoney(money.accessories) },
-    money: orderMoneyRows(order, money).map(({ key, label, value, sign }) => ({
-      label,
-      value,
+    money: orderMoneyRows(order, money).map(({ key, label, value, sign, balance }) => ({
+      // Fiyatsız işte belgede Kalan "—" (BO §3).
+      label: balance === 'unpriced' ? MONEY_LABELS.remaining : label,
+      value: balance === 'unpriced' ? NONE : value,
       sign,
       tone: key === 'grandTotal' || key === 'remaining' ? ('hero' as const) : ('plain' as const),
     })),

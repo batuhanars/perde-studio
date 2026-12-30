@@ -1,8 +1,8 @@
 import { isArchived, type Customer } from './customer';
-import { isOrderCancelled, isOrderCompleted, type Order } from './order';
+import { isOrderCancelled, isOrderCompleted, isOrderOnHold, type Order } from './order';
 import { deliveryDateToPickerValue } from './orderSummary';
 
-/** Teslim takvimi (panel `/calendar`): işler teslim gününe dizilir. Arşivli ve iptal işler takvime girmez. */
+/** Teslim takvimi (panel `/calendar`): işler teslim gününe dizilir. Arşivli ve iptal işler takvime girmez; bekleyen iş teslim gününde görünmez (BO §1). */
 
 /** `overdue` = günü geçmiş ve tamamlanmamış. */
 export type DeliveryState = 'overdue' | 'open' | 'completed';
@@ -59,7 +59,7 @@ export function deliveryCalendar(
     const state: DeliveryState = isOrderCompleted(order) ? 'completed' : day !== null && day < today ? 'overdue' : 'open';
     return { day, job: { orderId: order.id, number: order.number, customerName: names.get(order.customerId) ?? null, state } };
   };
-  const rows = visible.map((order) => row(order, order.deliveryDate));
+  const rows = visible.filter((order) => !isOrderOnHold(order)).map((order) => row(order, order.deliveryDate));
   const installations = visible.filter((order) => order.completionKind !== 'delivered').map((order) => row(order, order.installationOn));
   // Montaj günü verilen iş takvimde zaten görünür.
   const scheduled = new Set(installations.filter(({ day }) => day !== null).map(({ job }) => job.orderId));

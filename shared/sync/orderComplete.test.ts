@@ -23,7 +23,7 @@ const open: Order = {
   deliveryDate: null,
   paymentTerms: null,
   lockedAt: null,
-  cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
+  cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
   archivedAt: null,
   contract: null,
   rooms: [],

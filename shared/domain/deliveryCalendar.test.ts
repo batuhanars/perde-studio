@@ -5,7 +5,7 @@ const TODAY = '2026-12-24';
 const CUSTOMERS = [{ id: 'ayse', name: 'Ayşe' }];
 
 function order(number: number, deliveryDate: string | null, extra: Partial<Order> = {}): Order {
-  return { id: `o${number}`, number, customerId: 'ayse', deliveryDate, archivedAt: null, lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, ...extra } as Order;
+  return { id: `o${number}`, number, customerId: 'ayse', deliveryDate, archivedAt: null, lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, ...extra } as Order;
 }
 
 describe('monthGridDays', () => {

@@ -137,6 +137,12 @@ export interface Order {
   completedAt: string | null;
   /** `completedAt` ile birlikte dolu ya da birlikte `null`. */
   completionKind: CompletionKind | null;
+  /** Bekletmeye alınma anı (ISO), `null` = bekletilmiyor (BO §1). Onay ve iptal temizler. */
+  onHoldAt: string | null;
+  /** Bekletme notu; kırpılmış, en çok `HOLD_NOTE_MAX`, yalnız bekleyen işte. Belgeye basılmaz. */
+  onHoldNote: string | null;
+  /** Kaporanın alındığı gün (`YYYY-MM-DD`); `null` = eski kayıt (iş tarihi sayılır) ya da kapora yok. */
+  depositOn: string | null;
   /**
    * Sözleşme kaydı (anlık görüntü + imzalar; Sözleşme + İmza S-f). `null` = imza yok.
    * Kilit açılınca silinir (S-g) ya da "İmzalar Kalsın" ile kalır (P3, `contract.reopenedAt` dolar).
@@ -199,6 +205,9 @@ export function newOrder(input: { id: string; customerId: string; number: number
     installationOn: null,
     completedAt: null,
     completionKind: null,
+    onHoldAt: null,
+    onHoldNote: null,
+    depositOn: null,
     contract: null,
     items: [],
     rooms: [],
@@ -310,7 +319,7 @@ export function orderStatsByCustomer(
 }
 
 /** Rozet görünüm türü (Rozet Rail R1): her durumun bir görünümü var. */
-export type OrderBadgeTone = 'completed' | 'approved' | 'missing' | 'measuring' | 'draft' | 'cancelled';
+export type OrderBadgeTone = 'completed' | 'approved' | 'onHold' | 'missing' | 'measuring' | 'draft' | 'cancelled';
 
 export interface OrderBadge {
   label: string;
@@ -320,16 +329,17 @@ export interface OrderBadge {
 /**
  * Sipariş durum rozeti (Rozet Rail R1) — metin ve görünüm TEK yerden. Öncelik
  * yukarıdan aşağı, ilk tutan kazanır: iptal → "İptal" (Teslim Revize BE; kilitli de olsa); tamamlanmış →
- * "Tamamlandı"; kilitli → "Onaylandı"; kilitsiz ve eksik ölçü > 0 → "Eksik ölçü var" (`roomMissing` toplamı, eksik ölçü
+ * "Tamamlandı"; kilitli → "Onaylandı"; bekletiliyorsa → "Beklemede" (BO §1); kilitsiz ve eksik ölçü > 0 → "Eksik ölçü var" (`roomMissing` toplamı, eksik ölçü
  * şeridiyle aynı sayı); `measuring` → "Ölçü alınıyor"; `draft` → "Taslak".
  * Fiyat eksikliği rozeti etkilemez (rozet ölçü durumudur).
  */
 export function orderBadge(
-  order: Pick<Order, 'status' | 'lockedAt' | 'completedAt' | 'rooms'> & Partial<Pick<Order, 'cancelledAt'>>,
+  order: Pick<Order, 'status' | 'lockedAt' | 'completedAt' | 'rooms'> & Partial<Pick<Order, 'cancelledAt' | 'onHoldAt'>>,
 ): OrderBadge {
   if (isOrderCancelled(order)) return { label: 'İptal', tone: 'cancelled' };
   if (isOrderCompleted(order)) return { label: 'Tamamlandı', tone: 'completed' };
   if (isOrderLocked(order)) return { label: 'Onaylandı', tone: 'approved' };
+  if (isOrderOnHold(order)) return { label: ON_HOLD_LABEL, tone: 'onHold' };
   const missing = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
   if (missing > 0) return { label: 'Eksik ölçü var', tone: 'missing' };
   return order.status === 'draft'
@@ -412,7 +422,7 @@ export function cancelledLabel(order: Partial<Pick<Order, 'cancelledAt'>>): stri
  * imzalar OLDUĞU GİBİ kalır; yalnız `cancelledAt` yazılır.
  */
 export function cancelledOrder(order: Order, at: string): Order {
-  return order.cancelledAt !== null ? order : { ...order, cancelledAt: at };
+  return order.cancelledAt !== null ? order : { ...order, cancelledAt: at, onHoldAt: null, onHoldNote: null };
 }
 
 /**
@@ -422,6 +432,40 @@ export function cancelledOrder(order: Order, at: string): Order {
 export function uncancelledOrder(order: Order): Order {
   if (order.cancelledAt === null) return order;
   return { ...order, cancelledAt: null, status: order.lockedAt === null ? 'measuring' : order.status };
+}
+
+export const ON_HOLD_LABEL = 'Beklemede';
+export const HOLD_NOTE_MAX = 200;
+export const HOLD_NOTE_PLACEHOLDER = 'Müşteri mağazaya gelecek';
+
+type HoldState = Partial<Pick<Order, 'onHoldAt' | 'lockedAt' | 'completedAt' | 'cancelledAt'>>;
+
+/** İş beklemede mi (BO §1): bekletilmiş ve onaylanmamış, tamamlanmamış, iptal olmayan. Tek kaynak. */
+export function isOrderOnHold(order: HoldState): boolean {
+  return (order.onHoldAt ?? null) !== null && (order.lockedAt ?? null) === null && !isOrderCompleted(order) && !isOrderCancelled(order);
+}
+
+/** Kırpılır, boş → `null`, en çok `HOLD_NOTE_MAX` karakter. */
+export function normalizeHoldNote(note: string | null): string | null {
+  const trimmed = Array.from((note ?? '').trim()).slice(0, HOLD_NOTE_MAX).join('').trim();
+  return trimmed === '' ? null : trimmed;
+}
+
+/** "Beklemeye Al". Onaylı, tamamlanmış, iptal ya da zaten bekleyen işte aynı nesne. */
+export function heldOrder(order: Order, at: string, note: string | null): Order {
+  if (order.lockedAt !== null || order.cancelledAt !== null || order.completedAt !== null || order.onHoldAt !== null) return order;
+  return { ...order, onHoldAt: at, onHoldNote: normalizeHoldNote(note) };
+}
+
+/** Bekleyen işin notunu değiştirir. */
+export function holdNoteSet(order: Order, note: string | null): Order {
+  const next = normalizeHoldNote(note);
+  return !isOrderOnHold(order) || next === order.onHoldNote ? order : { ...order, onHoldNote: next };
+}
+
+/** "Devam Et": bekletme ve notu kalkar. */
+export function resumedOrder(order: Order): Order {
+  return order.onHoldAt === null ? order : { ...order, onHoldAt: null, onHoldNote: null };
 }
 
 /** İş şeridi metni: onaylandı ya da tamamlandı, tarihiyle. Onaylanmamış işte `null`. */
@@ -438,12 +482,13 @@ export function lockedLabel(order: Pick<Order, 'lockedAt' | 'completedAt' | 'com
  * (tarih değişmez). Yalnız `lockedAt` değişir; sözleşmeye ve `reopenedAt`e dokunmaz.
  */
 export function lockedOrder(order: Order, at: string): Order {
-  return order.lockedAt === null ? { ...order, lockedAt: at } : order;
+  return order.lockedAt === null ? { ...order, lockedAt: at, onHoldAt: null, onHoldNote: null } : order;
 }
 
 /** İşi tamamlar; kilitli değilse aynı anda kilitler. Zaten tamamlanmışsa aynı nesne döner. */
 export function completedOrder(order: Order, at: string, kind: CompletionKind): Order {
-  return order.completedAt !== null ? order : { ...order, lockedAt: order.lockedAt ?? at, completedAt: at, completionKind: kind };
+  if (order.completedAt !== null) return order;
+  return { ...order, lockedAt: order.lockedAt ?? at, completedAt: at, completionKind: kind, onHoldAt: null, onHoldNote: null };
 }
 
 /** "Tamamlandıyı Geri Al": iş onaylanmış duruma döner; kilit, sözleşme ve montaj günü kalır. */

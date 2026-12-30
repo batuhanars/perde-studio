@@ -1,5 +1,5 @@
 <script setup lang="ts">
-export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral'
+export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'hold'
 
 /** Durum rozeti: yumuşak zemin + nokta. Renk yalnız tondan gelir, metin durumu her zaman söyler. */
 defineProps<{ tone: BadgeTone; struck?: boolean }>()
@@ -10,6 +10,7 @@ const TONES: Record<BadgeTone, string> = {
   error: 'bg-alert-error-bg text-alert-error',
   info: 'bg-alert-info-bg text-alert-info',
   neutral: 'bg-muted text-muted-foreground',
+  hold: 'bg-plise-bg text-plise-fg',
 }
 </script>
 

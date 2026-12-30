@@ -77,8 +77,8 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(32);
-    expect(CURRENT_SCHEMA_VERSION).toBe(32);
+    expect(readUserVersion(db)).toBe(33);
+    expect(CURRENT_SCHEMA_VERSION).toBe(33);
     const after = layerRows(db);
     expect(after).toHaveLength(before.length);
     for (let index = 0; index < before.length; index += 1) {
@@ -190,7 +190,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
     };
     const order = {
       id: 'o1', customerId: 'c1', number: 1, status: 'measuring' as const, orderDate: NOW, deliveryDate: null, modelNo: null, note: null,
-      archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, contract: null, items: [], rooms: [room],
+      archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null, contract: null, items: [], rooms: [room],
     };
 
     applyRowOps(db, diffOrders([], [order]), NOW);
@@ -239,7 +239,7 @@ describe('migration v15: ürün tipleri, seçenekler, çift bölme, ek kalem (Te
       insert(candidate, 'rustik_attachments', { id: 'tul1', rustik_layer_id: 'rus1', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(32);
+      expect(readUserVersion(candidate)).toBe(33);
       candidate.close();
 
       const live = openNodeDb();

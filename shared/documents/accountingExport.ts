@@ -11,13 +11,14 @@ import type { ShopSettings } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
 import type { Order } from '../domain/order';
 import { roundMoney } from '../domain/pricing';
-import { formatReportRange } from '../domain/report';
+import { balanceCell, balanceView } from '../domain/orderSummary';
+import { formatReportRange, RECEIVED_ADVANCE_LABEL, RECEIVED_COMPLETED_LABEL } from '../domain/report';
 import { fileNamePart } from '../lib/fileName';
 
 export const ACCOUNTING_NOTES: readonly string[] = [
   'Fatura yerine geçmez.',
   'Tutarlara göre KDV ayrımı yapılmamıştır.',
-  'Kaporalar iş tarihiyle gösterilir.',
+  'Kaporalar alındığı günle, günü kayıtlı olmayanlar iş tarihiyle gösterilir.',
 ];
 
 export const PAYMENT_KIND_LABELS: Readonly<Record<ReceivedPayment['kind'], string>> = { deposit: 'Kapora', payment: 'Ödeme' };
@@ -32,7 +33,8 @@ export interface AccountingReport {
   rangeText: string;
   /** Düzenleme tarihi (`YYYY-MM-DD`); açık alacak bu güne göredir. */
   issueDay: string;
-  totals: { revenue: number; received: number; receivable: number };
+  /** `receivedCompleted + receivedAdvance = received` (BO §4). */
+  totals: { revenue: number; received: number; receivedCompleted: number; receivedAdvance: number; receivable: number };
   completed: CompletedJob[];
   completedTotals: { grandTotal: number; paid: number; remaining: number };
   payments: ReceivedPayment[];
@@ -58,9 +60,10 @@ export function buildAccountingReport(input: {
   const completedTotals = {
     grandTotal: sum(completed, (job) => job.grandTotal),
     paid: sum(completed, (job) => job.paid),
-    remaining: sum(completed, (job) => job.remaining),
+    remaining: sum(completed, (job) => Math.max(0, job.remaining)),
   };
   const paymentsTotal = sum(payments, (row) => row.amount);
+  const receivedCompleted = sum(payments.filter((row) => row.completed), (row) => row.amount);
   const tax = [
     shop.shopTaxOffice === null ? null : `Vergi Dairesi: ${shop.shopTaxOffice}`,
     shop.shopTaxNumber === null ? null : `Vergi No: ${shop.shopTaxNumber}`,
@@ -71,7 +74,13 @@ export function buildAccountingReport(input: {
     range,
     rangeText: formatReportRange(range),
     issueDay: today,
-    totals: { revenue: completedTotals.grandTotal, received: paymentsTotal, receivable: open.total },
+    totals: {
+      revenue: completedTotals.grandTotal,
+      received: paymentsTotal,
+      receivedCompleted,
+      receivedAdvance: roundMoney(paymentsTotal - receivedCompleted),
+      receivable: open.total,
+    },
     completed,
     completedTotals,
     payments,
@@ -110,6 +119,11 @@ export const integer = (value: number): AccountingCell => ({ value, type: Number
 export const money = (value: number): AccountingCell => ({ value, type: Number, format: '#,##0.00' });
 const moneyTotal = (value: number): AccountingCell => ({ value, type: Number, format: '#,##0.00', fontWeight: 'bold' });
 
+/** "Kalan" hücresi (BO §3): sayı; fazla ödeme ve fiyatsız işte `balanceCell` metni. */
+export function balanceMoney(job: { grandTotal: number; remaining: number }): AccountingCell {
+  return balanceView(job).kind === 'remaining' ? money(job.remaining) : text(balanceCell(job));
+}
+
 /** Gün anahtarı → gerçek tarih hücresi. Excel seri numarası UTC'den hesaplanır: UTC gece yarısı gün kaydırmaz. */
 export function date(day: string | null): AccountingCell {
   if (day === null) return null;
@@ -144,6 +158,8 @@ export function accountingSheets(report: AccountingReport): AccountingSheet[] {
     [bold('Ciro'), money(report.totals.revenue)],
     [bold('Tamamlanan İş Sayısı'), integer(completed.length)],
     [bold('Alınan Ödeme'), money(report.totals.received)],
+    [text(RECEIVED_COMPLETED_LABEL), money(report.totals.receivedCompleted)],
+    [text(RECEIVED_ADVANCE_LABEL), money(report.totals.receivedAdvance)],
     [bold('Açık Alacak (düzenleme tarihinde)'), money(report.totals.receivable)],
     [],
     ...ACCOUNTING_NOTES.map((note) => [text(note)]),
@@ -162,7 +178,7 @@ export function accountingSheets(report: AccountingReport): AccountingSheet[] {
         date(job.deliveryDate),
         money(job.grandTotal),
         money(job.paid),
-        money(job.remaining),
+        balanceMoney(job),
         text(job.missingPrice ? 'Evet' : null),
       ]),
       { 5: completedTotals.grandTotal, 6: completedTotals.paid, 7: completedTotals.remaining }

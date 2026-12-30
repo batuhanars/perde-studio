@@ -43,7 +43,7 @@ function order(number: number, orderDate: string, extra: Partial<Order> = {}, la
     depositMethod: null,
     payments: [],
     lockedAt: null,
-    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
     contract: null,
     items: [],
     rooms: [room(layers)],
@@ -60,9 +60,9 @@ describe('buildReport', () => {
   it('boş veride her şey 0, listeler boş', () => {
     const report = build([]);
     expect(report.revenue).toEqual({ total: 0, orderCount: 0, missingPriceOrderCount: 0 });
-    expect(report.received).toEqual({ total: 0, byMethod: [] });
+    expect(report.received).toEqual({ total: 0, completed: 0, advance: 0, byMethod: [] });
     expect(report.pending).toEqual({ total: 0, orderCount: 0 });
-    expect(report.open).toEqual({ total: 0, draft: 0, measuring: 0, missing: 0, cancelledInRange: 0 });
+    expect(report.open).toEqual({ total: 0, draft: 0, measuring: 0, missing: 0, onHold: 0, cancelledInRange: 0 });
     expect(report.topTypes).toEqual([]);
   });
 
@@ -137,7 +137,7 @@ describe('buildReport', () => {
       order(6, '2026-12-05', { cancelledAt: '2026-10-09T10:00:00' }),
     ];
     const { open } = build(orders);
-    expect(open).toEqual({ total: 3, draft: 1, measuring: 2, missing: 0, cancelledInRange: 1 });
+    expect(open).toEqual({ total: 3, draft: 1, measuring: 2, missing: 0, onHold: 0, cancelledInRange: 1 });
   });
 
   it('en çok satan türler: ciroya giren işlerde dahil katmanlar, tutara göre azalan, ilk 5', () => {

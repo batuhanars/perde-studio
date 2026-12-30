@@ -53,7 +53,7 @@ function order(number: number, orderDate: string, price: number | null, extra: P
     depositMethod: null,
     payments: [],
     lockedAt: null,
-    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
     contract: null,
     items: [],
     rooms: [room([layer(`l${number}`, price === null ? null : 1, price)])],

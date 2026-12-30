@@ -1,5 +1,5 @@
 import { isOrderCancelled, isOrderLocked, normalizePaymentMethod, type Order, type OrderItem, type OrderPayment, type PaymentMethod } from './order';
-import { deliveryDateToPickerValue } from './orderSummary';
+import { deliveryDateFromPicker, deliveryDateToPickerValue } from './orderSummary';
 import { isIncluded } from './product';
 import { DEFAULT_SUPPLY_STATUS, type SupplyStatus } from './supplyStatus';
 import type { ProductLayer, Room } from './types';
@@ -94,11 +94,24 @@ export function withDiscountDivisor(order: Order, divisor: number | null): Order
     : { ...order, discountDivisor: divisor, discountPercent: null, discount: null };
 }
 
-/** Kapora + türü (Teslim Revize AU): tutar `null` -> tür de `null`. Kilitliyken de yazılır. */
-export function withDeposit(order: Order, amount: number | null, method: PaymentMethod | null = null): Order {
+/**
+ * Kapora + türü (Teslim Revize AU): tutar `null` -> tür ve gün de `null`. Kilitliyken de yazılır. Gün (BO §2):
+ * `on` verilmezse ilk yazımda bugün, sonraki düzenlemelerde değişmez.
+ */
+export function withDeposit(
+  order: Order,
+  amount: number | null,
+  method: PaymentMethod | null = null,
+  on?: string,
+  today: string = deliveryDateFromPicker(new Date()),
+): Order {
   if (!isValidAmount(amount) || !canEditMoney(order, 'deposit')) return order;
   const nextMethod = amount === null ? null : normalizePaymentMethod(method);
-  return order.deposit === amount && order.depositMethod === nextMethod ? order : { ...order, deposit: amount, depositMethod: nextMethod };
+  if (on !== undefined && deliveryDateToPickerValue(on) === null) return order;
+  const depositOn = amount === null ? null : on ?? (order.deposit === null ? today : order.depositOn);
+  return order.deposit === amount && order.depositMethod === nextMethod && order.depositOn === depositOn
+    ? order
+    : { ...order, deposit: amount, depositMethod: nextMethod, depositOn };
 }
 
 /** Ödeme ekler (kimliği çağıran verir); geçersiz tutar/tarih no-op. Liste tarihe göre sıralı. */

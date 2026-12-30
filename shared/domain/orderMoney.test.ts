@@ -149,13 +149,13 @@ describe('ürün durumu', () => {
 
 describe('orderChangeRows (push satırları)', () => {
   it('yeni ödeme tam satır, kapora yalnız değişen sütun', () => {
-    const after = withAddedPayment(withDeposit(base, 500, 'cash'), { id: 'p1', amount: 100, paidOn: '2026-12-10' });
+    const after = withAddedPayment(withDeposit(base, 500, 'cash', '2026-12-10'), { id: 'p1', amount: 100, paidOn: '2026-12-10' });
     const built = buildPushPayloadFromRows(orderChangeRows(base, after));
     expect(built.ok && built.payload.tables.order_payments).toEqual([
       expect.objectContaining({ id: 'p1', order_id: 'o1', amount: 100, paid_on: '2026-12-10' }),
     ]);
     expect(built.ok && built.payload.tables.order_prices).toEqual([{ id: 'o1', deposit: 500, deposit_method: 'cash' }]);
-    expect(built.ok && built.payload.tables.orders).toBeUndefined();
+    expect(built.ok && built.payload.tables.orders).toEqual([{ id: 'o1', deposit_on: '2026-12-10' }]);
   });
   it('ödeme silme tombstone (deleted), kalem silme adı boşaltır ve fiyat satırını da siler', () => {
     const open = withAddedItem(withAddedPayment(base, { id: 'p1', amount: 100, paidOn: '2026-12-10' }), 'i1', item);

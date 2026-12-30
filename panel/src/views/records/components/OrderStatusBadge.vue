@@ -4,13 +4,14 @@ import type { BadgeTone } from '@/components/shared/StatusBadge.vue'
 
 const props = defineProps<{
   order: Pick<Order, 'status' | 'lockedAt' | 'completedAt' | 'rooms'> &
-    Partial<Pick<Order, 'cancelledAt'>>
+    Partial<Pick<Order, 'cancelledAt' | 'onHoldAt'>>
 }>()
 
 // Tablet rozetiyle aynı durumlar; metin ve öncelik `orderBadge`de, burada yalnız renk.
 const TONES: Record<OrderBadgeTone, BadgeTone> = {
   completed: 'success',
   approved: 'info',
+  onHold: 'hold',
   missing: 'warning',
   measuring: 'info',
   draft: 'neutral',
