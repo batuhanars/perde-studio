@@ -74,7 +74,7 @@ export function HoldPanel({ order, part }: { order: Order; part: 'strip' | 'butt
           onPress={() => setForm({ editing: false, note: '' })}
           accessibilityRole="button"
           accessibilityLabel="Beklemeye Al"
-          className="items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white"
+          className="flex-grow items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white px-4"
           style={{ minHeight: TOUCH.buttonMin }}
         >
           <AppText variant="body" className="font-sans-bold text-base text-text-secondary">

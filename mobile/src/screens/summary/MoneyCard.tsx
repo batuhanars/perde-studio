@@ -2,17 +2,15 @@ import { Fragment, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { Rect } from '../../components/shared/keypadPosition';
-import { confirmCancelOrder, confirmLockOrder, confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
-import { HoldPanel } from '../../components/shared/HoldPanel';
+import { confirmCancelOrder, confirmUncancelOrder } from '../../components/shared/confirmOrderLock';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { ActionIcon } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
-import { canCompleteJob, documentsAvailable } from '@shared/domain/jobPage';
+import { documentsAvailable } from '@shared/domain/jobPage';
 import { isOrderCancelled, isOrderLocked, type Order, type OrderPayment } from '@shared/domain/order';
 import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
 import { formatMoney } from '@shared/domain/pricing';
 import { useAccountReadOnly } from '../../store/authStore';
-import { useCustomerStore } from '../../store/customerStore';
 import { useEditHolder } from '../../store/editHoldStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
@@ -130,10 +128,8 @@ function AddPaymentButton({ onPress }: { onPress: () => void }) {
  * Alınan Kapora dokununca `DepositFormBox` (tutar + tür). İkisi de
  * kilitliyken açık (kapora gibi).
  *
- * **Kilit (Sipariş Kilit L-c/L-d/L-e):** Kalan'ın altında "İşi Kilitle"
- * (birincil; eksik varsa onaylı) ya da kilitliyken "İşi Düzenlemeye Aç"
- * (ikincil; onaylı). Kilitliyken İskonto düzenlenemez (değer görünür), Alınan
- * Kapora açık kalır (sahibi kararı).
+ * **Kilit:** onaylı işte İskonto düzenlenemez (değer görünür), Alınan Kapora açık kalır (sahibi kararı). Onaylama ve
+ * bekletme düğmeleri `OrderActions`ta.
  */
 export function MoneyCard({ order }: { order: Order }) {
   // Salt okunur hesap ya da başka istemcide düzenlenen sipariş (Web D1): ödeme, iskonto ve kilit düğmeleri kapalı.
@@ -143,9 +139,6 @@ export function MoneyCard({ order }: { order: Order }) {
   // İptal sipariş tamamen salt okunur (Teslim Revize BE): kapora/ödeme/iskonto, belge ve kilit düğmeleri kapalı; yalnız İptali Geri Al.
   const accountReadOnly = accountOnlyReadOnly || editBlocked || cancelled;
   const locked = isOrderLocked(order);
-  const customerArchived = useCustomerStore((state) =>
-    state.customers.some((customer) => customer.id === order.customerId && customer.archivedAt !== null)
-  );
   const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const money = orderMoney(order);
 
@@ -265,30 +258,6 @@ export function MoneyCard({ order }: { order: Order }) {
         </View>
       )}
 
-      {accountReadOnly ? null : locked ? (
-        <Pressable
-          onPress={() => confirmUnlockOrder(order.id)}
-          accessibilityLabel="İşi Düzenlemeye Aç"
-          className="items-center justify-center rounded-xl border border-line-strong bg-white"
-          style={{ minHeight: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-text-secondary">
-            İşi Düzenlemeye Aç
-          </AppText>
-        </Pressable>
-      ) : !canCompleteJob(order, customerArchived) ? null : (
-        <Pressable
-          onPress={() => confirmLockOrder(order)}
-          accessibilityLabel="Siparişi Onayla"
-          className="mt-3 items-center justify-center rounded-xl bg-primary"
-          style={{ minHeight: TOUCH.buttonMin }}
-        >
-          <AppText variant="body" className="font-sans-bold text-base text-white">
-            Siparişi Onayla
-          </AppText>
-        </Pressable>
-      )}
-      <HoldPanel order={order} part="button" />
       {!accountOnlyReadOnly && !editBlocked && (
         <Pressable
           onPress={() => (cancelled ? confirmUncancelOrder(order) : confirmCancelOrder(order))}

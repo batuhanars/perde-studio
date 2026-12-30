@@ -24,6 +24,7 @@ import { clampWidth, LAYOUT, SCREEN_BOTTOM_GAP, SUMMARY_STACK_BELOW, withBottomI
 import { AccessoryFormBox } from './AccessoryFormBox';
 import { AccessoryGroup } from './AccessoryGroup';
 import { MoneyCard } from './MoneyCard';
+import { OrderActions } from './OrderActions';
 import { OrderNoteCard } from './OrderNoteCard';
 import { NotIncludedCard, RoomGroupCard } from './RoomGroupCard';
 import { SupplyFrozenContext } from './SupplyStatusChip';
@@ -176,6 +177,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
 
       {stacked ? (
         <ScrollView keyboardShouldPersistTaps="handled" className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>
+          <OrderActions order={order} />
           <InstallationPanel order={order} card />
           {listSection}
           <MoneyCard order={order} />
@@ -190,6 +192,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
             style={{ width: cardWidth, flexGrow: 0, flexShrink: 0 }}
             contentContainerStyle={{ gap: 16, paddingBottom: bottomPadding }}
           >
+            <OrderActions order={order} />
             <InstallationPanel order={order} card />
             <MoneyCard order={order} />
           </ScrollView>
