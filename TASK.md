@@ -3127,4 +3127,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] MT3: montaj ve tamamlandı, tablet + telefon
 - [x] TD: tedarikçiler, panel (`contracts/TEDARIKCI_CONTRACT.md`)
 
-- [ ] BO1: beklemede, kapora tarihi, fiyatsız işte para, raporda ön ödeme (`contracts/BEKLEMEDE_VE_ON_ODEME_CONTRACT.md`)
+- [x] BO1: beklemede, kapora tarihi, fiyatsız işte para, raporda ön ödeme (`contracts/BEKLEMEDE_VE_ON_ODEME_CONTRACT.md`)
