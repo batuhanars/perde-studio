@@ -8,7 +8,7 @@ import {
   isAppointment,
   type CalendarEntry,
 } from '@shared/domain/calendarEntry'
-import { installationOtherTitle } from '@shared/domain/installation'
+import { installationEntryTime, installationOtherTitle } from '@shared/domain/installation'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { isArchived, type Customer } from '@shared/domain/customer'
 import { notifyError, notifySuccess } from '@/lib/notify'
@@ -39,15 +39,27 @@ const router = useRouter()
 const createOrder = useCreateOrder()
 const { writeErrorText } = useWriteError()
 
-const { form, clean, title, note, time, saving, busy, errorText, submit, toggleDone, deleteEntry } =
-  useCalendarEntryEditor({
-    open: () => props.open,
-    entry: () => props.entry,
-    day: () => props.day,
-    writable: () => props.writable,
-    blocked: () => createOrder.isPending.value,
-    onDone: () => emit('update:open', false),
-  })
+const {
+  form,
+  clean,
+  title,
+  note,
+  time,
+  timeTouched,
+  saving,
+  busy,
+  errorText,
+  submit,
+  toggleDone,
+  deleteEntry,
+} = useCalendarEntryEditor({
+  open: () => props.open,
+  entry: () => props.entry,
+  day: () => props.day,
+  writable: () => props.writable,
+  blocked: () => createOrder.isPending.value,
+  onDone: () => emit('update:open', false),
+})
 
 const customer = computed(() => props.customers.find((c) => c.id === form.value.customerId) ?? null)
 const activeBrands = computed(() =>
@@ -86,6 +98,19 @@ const saveDisabled = computed(() =>
   installing.value ? !installation.value?.canSave : clean.value === null || busy.value,
 )
 
+/** Montajda dokunulmamış saat alanı seçili işin saatini gösterir. */
+const entryTime = computed({
+  get: () =>
+    installing.value
+      ? (installationEntryTime(
+          form.value.time,
+          timeTouched.value,
+          installation.value?.selected ?? null,
+        ) ?? '')
+      : time.value,
+  set: (value) => (time.value = value),
+})
+
 function addAsOther(customerName: string): void {
   form.value = {
     ...form.value,
@@ -98,7 +123,8 @@ function addAsOther(customerName: string): void {
 async function onSubmit(): Promise<void> {
   if (!installing.value) return submit()
   if (!props.writable) return
-  if (await installation.value?.save(form.value.day, form.value.time)) emit('update:open', false)
+  if (await installation.value?.save(form.value.day, entryTime.value || null))
+    emit('update:open', false)
 }
 </script>
 
@@ -215,7 +241,7 @@ async function onSubmit(): Promise<void> {
             </div>
             <div class="min-w-0 space-y-1.5">
               <Label for="entry-time">{{ $t('calendar.form.time') }}</Label>
-              <TimePicker id="entry-time" v-model="time" clearable />
+              <TimePicker id="entry-time" v-model="entryTime" clearable />
             </div>
           </div>
 

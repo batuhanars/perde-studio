@@ -203,6 +203,22 @@ it.each([
   expect(mockSave.mock.calls[0][1]).toMatchObject({ kind: 'other', title: 'Montaj, Ayşe Örnek', day: '2027-01-04', customerId: null });
 });
 
+it.each([
+  ['tablet', CalendarEntryModal],
+  ['telefon', EntryFormSheet],
+])('%s: montaj saati olan iş seçilince saat dolu gelir, kaydedince silinmez', async (_name, Form) => {
+  useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Örnek', phone: null, address: null, createdAt: '2026-12-01', archivedAt: null }] });
+  const orderId = useMeasurementStore.getState().createOrder('c1');
+  useMeasurementStore.getState().setInstallationDay(orderId, '2026-12-31', '14:00');
+  show(<Form entry={null} day="2027-01-04" onClose={jest.fn()} onSaved={jest.fn()} />);
+  await press('Montaj');
+  if (button('Müşteri seç') !== undefined) await press('Müşteri seç');
+  await press('Ayşe Örnek');
+  expect(text()).toContain('14:00');
+  await press('Kaydet');
+  expect(useMeasurementStore.getState().orders.find((order) => order.id === orderId)).toMatchObject({ installationOn: '2027-01-04', installationTime: '14:00' });
+});
+
 it('gün panelinde montaj saati ve arama düğmesiyle, randevuların üstünde', () => {
   useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Örnek', phone: '0500 000 00 00', address: null, createdAt: '2026-12-01', archivedAt: null }] });
   const orderId = useMeasurementStore.getState().createOrder('c1');

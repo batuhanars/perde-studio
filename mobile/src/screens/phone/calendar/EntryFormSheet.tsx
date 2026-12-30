@@ -106,7 +106,14 @@ export function EntryFormSheet({ entry, day, onClose, onSaved }: EntryFormSheetP
         clearable={false}
         onChange={(stored) => stored !== null && update({ day: stored })}
       />
-      <TimeField label={CALENDAR_TEXT.time} value={form.time} onChange={(time) => update({ time })} />
+      <TimeField
+        label={CALENDAR_TEXT.time}
+        value={installing ? installation.time : form.time}
+        onChange={(time) => {
+          installation.touchTime();
+          update({ time });
+        }}
+      />
       {!installing && (
         <PhoneTextField
           label={CALENDAR_TEXT.note}

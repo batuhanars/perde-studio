@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
-import { installationJobs } from '@shared/domain/installation';
+import { installationEntryTime, installationJobs } from '@shared/domain/installation';
 import { useCalendarStore } from '../../store/calendarStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useEditHolder, useEditHoldStore } from '../../store/editHoldStore';
@@ -30,6 +30,8 @@ export function useInstallationEntry({ customerId, day, time, onSaved }: Install
   // Tek iş varsa seçili gelir.
   const selected = jobs.find((job) => job.orderId === chosen) ?? (jobs.length === 1 ? jobs[0] : null);
   const orderId = selected?.orderId ?? null;
+  const [timeTouched, setTimeTouched] = useState(false);
+  const entryTime = installationEntryTime(time, timeTouched, selected);
   const held = useEditHolder(orderId ?? '') !== null;
 
   // Tutuşu almadan kimde olduğunu sorar.
@@ -39,10 +41,19 @@ export function useInstallationEntry({ customerId, day, time, onSaved }: Install
 
   function save() {
     if (orderId === null || held) return;
-    useMeasurementStore.getState().setInstallationDay(orderId, day, time);
+    useMeasurementStore.getState().setInstallationDay(orderId, day, entryTime);
     useCalendarStore.getState().setNotice(CALENDAR_TEXT.installationSaved);
     onSaved(day);
   }
 
-  return { customer, jobs, selected, select: setChosen, canSave: orderId !== null && !held, save };
+  return {
+    customer,
+    jobs,
+    selected,
+    select: setChosen,
+    time: entryTime,
+    touchTime: () => setTimeTouched(true),
+    canSave: orderId !== null && !held,
+    save,
+  };
 }

@@ -23,7 +23,7 @@ async function save(day: string, time: string | null): Promise<boolean> {
   return target.value!.save(day, time)
 }
 
-defineExpose({ canSave, busy, save })
+defineExpose({ selected, canSave, busy, save })
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 import { fromCloud } from '../sync/mapping';
 import { deliveryCalendar } from './deliveryCalendar';
-import { INSTALLATION_ENTRY_TEXT, installationDayText, installationJobs, installationOtherTitle } from './installation';
+import { INSTALLATION_ENTRY_TEXT, installationDayText, installationEntryTime, installationJobs, installationOtherTitle } from './installation';
 import { installationSet, newOrder, type Order } from './order';
 
 const TODAY = '2026-12-30';
@@ -59,5 +59,15 @@ describe('takvimden montaj', () => {
     const rows = deliveryCalendar([at(1, null), at(2, '15:00'), at(3, '09:30')], customers, TODAY).installationsByDay[TODAY];
     expect(rows.map((row) => [row.number, row.time])).toEqual([[3, '09:30'], [2, '15:00'], [1, null]]);
     expect(rows[0].phone).toBe('0500 000 00 00');
+  });
+
+  it('saat alanı seçili işin saatiyle dolar; kullanıcı dokunduysa yazdığı kalır', () => {
+    const jobs = installationJobs([order(1, { installationOn: TODAY, installationTime: '14:00' }), order(2)], customer, TODAY);
+    const [empty, timed] = jobs;
+    expect(installationEntryTime(null, false, timed)).toBe('14:00');
+    expect(installationEntryTime(null, false, empty)).toBeNull();
+    expect(installationEntryTime(null, false, null)).toBeNull();
+    expect(installationEntryTime('16:30', true, timed)).toBe('16:30');
+    expect(installationEntryTime(null, true, timed)).toBeNull();
   });
 });

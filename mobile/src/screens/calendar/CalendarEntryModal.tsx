@@ -112,7 +112,14 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
         </>
       )}
       <DeliveryDateBox label={CALENDAR_TEXT.day} value={form.day} clearable={false} onChange={(stored) => stored !== null && update({ day: stored })} />
-      <TimeField label={CALENDAR_TEXT.time} value={form.time} onChange={(time) => update({ time })} />
+      <TimeField
+        label={CALENDAR_TEXT.time}
+        value={installing ? installation.time : form.time}
+        onChange={(time) => {
+          installation.touchTime();
+          update({ time });
+        }}
+      />
       {!installing && isAppointment(form.kind) && <CustomerField value={form.customerId} onChange={(customerId) => update({ customerId })} />}
       {form.kind === 'arrival' && <BrandField value={form.brandId} onChange={(brandId) => update({ brandId })} />}
       {!isAppointment(form.kind) && (

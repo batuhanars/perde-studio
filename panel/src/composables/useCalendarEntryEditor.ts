@@ -39,6 +39,8 @@ export function useCalendarEntryEditor(options: EditorOptions) {
   const form = ref<CalendarEntryInput>(emptyForm())
   /** Yeni kaydın kimliği form açılırken üretilir: yanıtı kaybolan gönderim tekrarlanınca ikinci kayıt açılmaz. */
   const id = ref('')
+  /** Saat alanına kullanıcı dokundu mu (takvimden montajda işin saati ezilmesin diye). */
+  const timeTouched = ref(false)
 
   watch(
     options.open,
@@ -57,6 +59,7 @@ export function useCalendarEntryEditor(options: EditorOptions) {
             note: entry.note,
           }
         : emptyForm()
+      timeTouched.value = false
       save.reset()
     },
     { immediate: true },
@@ -73,7 +76,10 @@ export function useCalendarEntryEditor(options: EditorOptions) {
   })
   const time = computed({
     get: () => form.value.time ?? '',
-    set: (value) => (form.value.time = value || null),
+    set: (value) => {
+      timeTouched.value = true
+      form.value.time = value || null
+    },
   })
   const saving = computed(() => save.isPending.value)
   const busy = computed(
@@ -138,6 +144,7 @@ export function useCalendarEntryEditor(options: EditorOptions) {
     title,
     note,
     time,
+    timeTouched,
     saving,
     busy,
     errorText,

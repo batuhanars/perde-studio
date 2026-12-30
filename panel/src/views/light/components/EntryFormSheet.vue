@@ -7,7 +7,7 @@ import {
   isAppointment,
   type CalendarEntry,
 } from '@shared/domain/calendarEntry'
-import { installationOtherTitle } from '@shared/domain/installation'
+import { installationEntryTime, installationOtherTitle } from '@shared/domain/installation'
 import type { Customer } from '@shared/domain/customer'
 import CustomerPicker from '@/views/calendar/components/CustomerPicker.vue'
 import InstallationJobs from '@/views/calendar/components/InstallationJobs.vue'
@@ -29,16 +29,17 @@ const emit = defineEmits<{ close: []; saved: [day: string] }>()
 const { canWrite } = useOwnerWrite()
 const companyData = useCompanyData()
 
-const { form, clean, note, time, saving, busy, errorText, submit } = useCalendarEntryEditor({
-  open: () => props.open,
-  entry: () => props.entry,
-  day: () => props.day,
-  writable: () => canWrite.value,
-  onDone: () => {
-    emit('saved', form.value.day)
-    emit('close')
-  },
-})
+const { form, clean, note, time, timeTouched, saving, busy, errorText, submit } =
+  useCalendarEntryEditor({
+    open: () => props.open,
+    entry: () => props.entry,
+    day: () => props.day,
+    writable: () => canWrite.value,
+    onDone: () => {
+      emit('saved', form.value.day)
+      emit('close')
+    },
+  })
 
 const customerFormOpen = ref(false)
 
@@ -64,6 +65,19 @@ const saveDisabled = computed(
     (installing.value ? !installation.value?.canSave : clean.value === null || busy.value),
 )
 
+/** Montajda dokunulmamış saat alanı seçili işin saatini gösterir. */
+const entryTime = computed({
+  get: () =>
+    installing.value
+      ? (installationEntryTime(
+          form.value.time,
+          timeTouched.value,
+          installation.value?.selected ?? null,
+        ) ?? '')
+      : time.value,
+  set: (value) => (time.value = value),
+})
+
 function addAsOther(customerName: string): void {
   form.value = {
     ...form.value,
@@ -76,7 +90,7 @@ function addAsOther(customerName: string): void {
 async function onSubmit(): Promise<void> {
   if (!installing.value) return submit()
   if (!canWrite.value) return
-  if (!(await installation.value?.save(form.value.day, form.value.time))) return
+  if (!(await installation.value?.save(form.value.day, entryTime.value || null))) return
   emit('saved', form.value.day)
   emit('close')
 }
@@ -147,7 +161,7 @@ async function onSubmit(): Promise<void> {
       </div>
       <div class="space-y-1.5">
         <Label for="light-entry-time">{{ $t('calendar.form.time') }}</Label>
-        <TimePicker id="light-entry-time" v-model="time" clearable class="h-11" />
+        <TimePicker id="light-entry-time" v-model="entryTime" clearable class="h-11" />
       </div>
       <div v-if="!installing" class="space-y-1.5">
         <Label for="light-entry-note">{{ $t('calendar.form.note') }}</Label>

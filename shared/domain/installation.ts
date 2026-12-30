@@ -59,6 +59,20 @@ export interface InstallationJob {
   label: string;
   /** İşte montaj günü varsa "Montaj: …" (kaydedince değişir). */
   current: string | null;
+  /** İşin kayıtlı montaj saati. */
+  time: string | null;
+}
+
+/**
+ * Takvimden montajda saat alanı: kullanıcı saate dokunmadıysa seçili işin saati gelir, dokunduysa yazdığı kalır.
+ * Boş bırakılan alan işin saatini sessizce silmesin.
+ */
+export function installationEntryTime(
+  own: string | null,
+  touched: boolean,
+  job: Pick<InstallationJob, 'time'> | null
+): string | null {
+  return touched ? own : (job?.time ?? null);
 }
 
 /** Müşterinin takvimden montaj yazılabilecek işleri, yeniden eskiye: iş özetinde montaj girilebilen ve bitmemiş. */
@@ -79,6 +93,7 @@ export function installationJobs(
       orderId: order.id,
       label: `İş ${formatOrderNumber(order.number)} · ${formatOrderDate(order.orderDate)} · ${orderBadge(order).label}`,
       current: order.installationOn === null ? null : `Montaj: ${installationDayText(order)}`,
+      time: order.installationTime,
     }));
 }
 
