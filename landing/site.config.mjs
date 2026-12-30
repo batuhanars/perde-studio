@@ -24,7 +24,9 @@ export const site = {
   // Panelde kayit sayfasi (ucretsiz deneme dugmesi).
   signupUrl: 'https://panel.perdestudio.com.tr/signup',
   // Tanitim videosu; panelde ayni baglanti panel/src/lib/appLinks.ts VIDEO_URL.
-  videoUrl: 'https://youtu.be/9kshmJWSSQA',
+  videoUrl: 'https://youtu.be/jwnAxM6tjeU',
+  // Telefon bolumunun basladigi yer (saniye).
+  videoPhoneUrl: 'https://youtu.be/jwnAxM6tjeU?t=80',
   // Paketler: fiyatin asil kaynagi panel (Yonetici > Ayarlar). Orada degisince burasi da elle degisir.
   // Deneme suresinin asil kaynagi da panel (Yonetici > Ayarlar > Deneme).
   trialLabel: '3 ay',

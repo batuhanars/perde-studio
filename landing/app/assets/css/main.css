@@ -173,6 +173,7 @@ section.block.alt { background: #fff; border-top: 1px solid var(--line); border-
 section.video-block { padding-bottom: 0; }
 .video h2 { margin-bottom: 0.75rem; }
 .video p { margin: 0 0 1.5rem; max-width: 42rem; color: var(--text-secondary); }
+.video .video-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .video-link { position: relative; display: block; border-radius: 0.9rem; overflow: hidden; border: 1px solid var(--line); }
 .video-link img { display: block; width: 100%; height: auto; }
 .video-play { position: absolute; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: 0.6rem; background: var(--amber); color: var(--text); border-radius: 0.5rem; padding: 0.7rem 1.2rem; font-weight: 600; }

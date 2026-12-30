@@ -1,10 +1,17 @@
 <script setup lang="ts">
-import { INSTAGRAM_URL, PANEL_HOST, PLAY_URL, VIDEO_URL } from '@/lib/appLinks'
+import { INSTAGRAM_URL, PANEL_HOST, PLAY_URL, VIDEO_PHONE_URL, VIDEO_URL } from '@/lib/appLinks'
 
 /** Telefonda (sade görünüm) iş uygulama kurmadan başlar; tablette ve bilgisayarda önce uygulama anlatılır. */
 defineProps<{ title: string }>()
 
 const { isLight } = usePanelView()
+
+/** Kişinin elindeki cihazın bölümü önce gelir. */
+const videoLinks = computed(() => {
+  const tablet = { href: VIDEO_URL, label: 'welcomeSteps.videoTablet' }
+  const phone = { href: VIDEO_PHONE_URL, label: 'welcomeSteps.videoPhone' }
+  return isLight.value ? [phone, tablet] : [tablet, phone]
+})
 </script>
 
 <template>
@@ -42,16 +49,14 @@ const { isLight } = usePanelView()
       <li>{{ $t('welcomeSteps.signIn') }}</li>
       <li>{{ $t('welcomeSteps.start') }}</li>
     </ol>
-    <p class="mt-3">
-      <a
-        :href="VIDEO_URL"
-        target="_blank"
-        rel="noopener"
-        class="font-semibold underline underline-offset-4"
-        >{{ $t('welcomeSteps.video')
-        }}<span class="sr-only"> ({{ $t('layout.opensInNewTab') }})</span></a
-      >
-    </p>
+    <p class="mt-3">{{ $t('welcomeSteps.video') }}</p>
+    <div class="mt-2 flex flex-wrap gap-2">
+      <Button v-for="link in videoLinks" :key="link.href" variant="outline" class="h-11" as-child>
+        <a :href="link.href" target="_blank" rel="noopener"
+          >{{ $t(link.label) }}<span class="sr-only"> ({{ $t('layout.opensInNewTab') }})</span></a
+        >
+      </Button>
+    </div>
     <p v-if="isLight" class="text-muted-foreground mt-3">
       <i18n-t keypath="welcomeSteps.phoneTablet" scope="global">
         <template #play>
