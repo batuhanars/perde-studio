@@ -1,6 +1,6 @@
 import { usePathname, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, type LayoutChangeEvent, Pressable, View } from 'react-native';
+import { Image, type LayoutChangeEvent, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../../components/ui/AppText';
@@ -146,7 +146,8 @@ export function AppRail() {
         </View>
       </View>
 
-      <View className="mt-6 gap-1.5">
+      {/* Kısa ekranda satırlar kesilmesin: logo ve ad yerinde durur, menü kayar. */}
+      <ScrollView className="mt-6 flex-1" contentContainerClassName="gap-1.5" showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
         {RAIL_ITEMS.map((item) => {
           const active = item.key === activeKey;
           return (
@@ -209,7 +210,7 @@ export function AppRail() {
             </AppText>
           </Pressable>
         )}
-      </View>
+      </ScrollView>
 
       {syncMode ? (
         <SyncPanel visible={syncOpen} onClose={() => useSyncPanelStore.getState().setOpen(false)} />
