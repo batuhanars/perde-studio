@@ -171,91 +171,93 @@ export function MoneyCard({ order }: { order: Order }) {
 
   return (
     <View className="gap-2.5">
-      <AppText variant="label" className="font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
-        Tutar Özeti
-      </AppText>
+      <View className="gap-2.5 rounded-[14px] border border-line-softer bg-white p-3">
+        <AppText variant="label" className="px-1 font-sans-bold text-[12px] tracking-[0.1em] text-text-label">
+          Tutar Özeti
+        </AppText>
 
-      {orderMoneyRows(order, money).map((row) => {
-        if (row.key === 'discount') {
-          return (
-            <SignedRow key={row.key} sign={row.sign}>
-              {locked || accountReadOnly ? (
-                <ReadRow label={row.label} value={row.value} tone="plain" />
-              ) : (
-                <EditRow label={row.label} value={row.value} onPress={openDiscountKeypad} rowRef={discountRef} />
-              )}
-            </SignedRow>
-          );
-        }
-        if (row.key === 'deposit') {
-          return (
-            <SignedRow key={row.key} sign={row.sign}>
-              {accountReadOnly ? (
-                <ReadRow label={row.label} value={row.value} tone="plain" />
-              ) : (
-                <EditRow label={row.label} value={row.value} onPress={() => setEditingDeposit(true)} />
-              )}
-            </SignedRow>
-          );
-        }
-        if (row.key === 'payment') {
-          const payment = order.payments.find((candidate) => candidate.id === row.paymentId);
-          return (
-            <SignedRow key={row.paymentId} sign={row.sign}>
-              {accountReadOnly ? (
-                <ReadRow label={row.label} value={row.value} tone="plain" />
-              ) : (
-                <EditRow
-                  label={row.label}
-                  value={row.value}
-                  onPress={() => {
-                    if (payment !== undefined) setEditingPayment(payment);
-                  }}
-                />
-              )}
-            </SignedRow>
-          );
-        }
-        if (row.key === 'remaining') {
-          return (
-            <Fragment key={row.key}>
-              {!accountReadOnly && (
-                <View className="flex-row gap-1.5">
-                  <View className="w-5" />
-                  <View className="min-w-0 flex-1">
-                    <AddPaymentButton onPress={() => setAddingPayment(true)} />
+        {orderMoneyRows(order, money).map((row) => {
+          if (row.key === 'discount') {
+            return (
+              <SignedRow key={row.key} sign={row.sign}>
+                {locked || accountReadOnly ? (
+                  <ReadRow label={row.label} value={row.value} tone="plain" />
+                ) : (
+                  <EditRow label={row.label} value={row.value} onPress={openDiscountKeypad} rowRef={discountRef} />
+                )}
+              </SignedRow>
+            );
+          }
+          if (row.key === 'deposit') {
+            return (
+              <SignedRow key={row.key} sign={row.sign}>
+                {accountReadOnly ? (
+                  <ReadRow label={row.label} value={row.value} tone="plain" />
+                ) : (
+                  <EditRow label={row.label} value={row.value} onPress={() => setEditingDeposit(true)} />
+                )}
+              </SignedRow>
+            );
+          }
+          if (row.key === 'payment') {
+            const payment = order.payments.find((candidate) => candidate.id === row.paymentId);
+            return (
+              <SignedRow key={row.paymentId} sign={row.sign}>
+                {accountReadOnly ? (
+                  <ReadRow label={row.label} value={row.value} tone="plain" />
+                ) : (
+                  <EditRow
+                    label={row.label}
+                    value={row.value}
+                    onPress={() => {
+                      if (payment !== undefined) setEditingPayment(payment);
+                    }}
+                  />
+                )}
+              </SignedRow>
+            );
+          }
+          if (row.key === 'remaining') {
+            return (
+              <Fragment key={row.key}>
+                {!accountReadOnly && (
+                  <View className="flex-row gap-1.5">
+                    <View className="w-5" />
+                    <View className="min-w-0 flex-1">
+                      <AddPaymentButton onPress={() => setAddingPayment(true)} />
+                    </View>
                   </View>
-                </View>
-              )}
-              <SignedRow sign={row.sign}>
-                <View className="rounded-xl bg-primary px-4 py-3.5" accessibilityLabel={row.label || row.value}>
-                  <View className="flex-row items-center justify-between gap-2">
-                    {row.label !== '' && (
-                      <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
-                        {row.label}
+                )}
+                <SignedRow sign={row.sign}>
+                  <View className="rounded-xl bg-primary px-4 py-3.5" accessibilityLabel={row.label || row.value}>
+                    <View className="flex-row items-center justify-between gap-2">
+                      {row.label !== '' && (
+                        <AppText variant="label" className="font-sans-bold text-[13px] tracking-[0.1em] text-white">
+                          {row.label}
+                        </AppText>
+                      )}
+                      <AppText variant="measurement" className="ml-auto shrink font-num-bold text-[30px] text-white" numberOfLines={1} adjustsFontSizeToFit>
+                        {row.value}
+                      </AppText>
+                    </View>
+                    {row.note !== undefined && row.note !== null && (
+                      <AppText variant="body" className="text-right text-[14px] text-white">
+                        {row.note}
                       </AppText>
                     )}
-                    <AppText variant="measurement" className="ml-auto shrink font-num-bold text-[30px] text-white" numberOfLines={1} adjustsFontSizeToFit>
-                      {row.value}
-                    </AppText>
                   </View>
-                  {row.note !== undefined && row.note !== null && (
-                    <AppText variant="body" className="text-right text-[14px] text-white">
-                      {row.note}
-                    </AppText>
-                  )}
-                </View>
-              </SignedRow>
-            </Fragment>
+                </SignedRow>
+              </Fragment>
+            );
+          }
+          const accent = row.key === 'agreed' || row.key === 'grandTotal';
+          return (
+            <SignedRow key={row.key} sign={row.sign}>
+              <ReadRow label={row.label} value={row.value} tone={accent ? 'accent' : 'plain'} />
+            </SignedRow>
           );
-        }
-        const accent = row.key === 'agreed' || row.key === 'grandTotal';
-        return (
-          <SignedRow key={row.key} sign={row.sign}>
-            <ReadRow label={row.label} value={row.value} tone={accent ? 'accent' : 'plain'} />
-          </SignedRow>
-        );
-      })}
+        })}
+      </View>
 
       {documentsAvailable(order) && (
         <View className="mt-3">

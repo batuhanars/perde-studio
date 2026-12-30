@@ -130,6 +130,11 @@ export function ReportScreen() {
             <Big>{formatMoney(received.total)}</Big>
             <Line label={RECEIVED_COMPLETED_LABEL} value={formatMoney(received.completed)} />
             <Line label={RECEIVED_ADVANCE_LABEL} value={formatMoney(received.advance)} />
+            {received.byMethod.length > 0 && (
+              <AppText variant="label" className="mt-2">
+                Ödeme türüne göre
+              </AppText>
+            )}
             {received.byMethod.map((entry) => (
               <View key={entry.key} className="gap-1.5">
                 <Line label={entry.label} value={formatMoney(entry.amount)} />
