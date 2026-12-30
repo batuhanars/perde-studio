@@ -101,7 +101,7 @@ function reminderTone(note: CompanyNote): 'neutral' | 'warning' | 'info' {
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="space-y-1.5">
           <Label for="note-remind">{{ $t('admin.notes.remind') }}</Label>
-          <Input id="note-remind" v-model="remindOn" type="date" class="w-44" />
+          <DatePicker id="note-remind" v-model="remindOn" clearable class="w-44" />
         </div>
         <div class="flex gap-2">
           <Button v-if="editing" type="button" variant="outline" @click="reset">

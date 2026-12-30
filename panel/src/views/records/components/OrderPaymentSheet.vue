@@ -105,7 +105,7 @@ async function cancel(): Promise<void> {
     </div>
     <div class="space-y-1.5">
       <Label for="payment-date">{{ $t('records.order.money.payment.date') }}</Label>
-      <Input id="payment-date" v-model="paidOn" type="date" />
+      <DatePicker id="payment-date" v-model="paidOn" />
     </div>
     <div class="space-y-1.5">
       <Label>{{ $t('records.order.money.payment.method') }}</Label>

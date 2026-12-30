@@ -54,6 +54,18 @@
       "thisYear": "Bu yıl"
     }
   },
+  "datePicker": {
+    "label": "Tarih seçin",
+    "placeholder": "Tarih seç",
+    "clear": "Tarihi temizle"
+  },
+  "timePicker": {
+    "label": "Saat seçin",
+    "placeholder": "Saat seç",
+    "hour": "Saat",
+    "minute": "Dakika",
+    "clear": "Saati temizle"
+  },
   "validation": {
     "required": "Bu alan zorunludur",
     "email": "Geçerli bir e-posta adresi girin",

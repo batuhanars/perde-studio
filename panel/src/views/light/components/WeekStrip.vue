@@ -79,37 +79,23 @@ function swallow(event: MouseEvent): void {
   event.stopPropagation()
   event.preventDefault()
 }
-
-function openPicker(event: MouseEvent): void {
-  try {
-    ;(event.currentTarget as HTMLInputElement).showPicker()
-  } catch {
-    // desteklemeyen tarayıcıda alanın kendi davranışı
-  }
-}
-function pick(event: Event): void {
-  const day = (event.target as HTMLInputElement).value
-  if (day) emit('select', day)
-}
 </script>
 
 <template>
   <div class="border-b pb-2">
     <div class="flex min-h-11 items-center gap-2 px-4">
-      <div
-        class="focus-within:ring-ring relative flex min-h-11 items-center gap-1 rounded-lg focus-within:ring-3"
-      >
-        <span class="text-foreground font-bold" aria-hidden="true">{{ weekTitle(selected) }}</span>
-        <ChevronDown class="text-muted-foreground size-5" aria-hidden="true" />
-        <input
-          type="date"
-          class="absolute inset-0 w-full cursor-pointer opacity-0"
-          :value="selected"
-          :aria-label="$t('light.calendar.pickDate', { week: weekTitle(selected) })"
-          @click="openPicker"
-          @change="pick"
-        />
-      </div>
+      <DatePicker :model-value="selected" @update:model-value="(day) => emit('select', day)">
+        <template #trigger>
+          <button
+            type="button"
+            class="focus-visible:ring-ring flex min-h-11 items-center gap-1 rounded-lg outline-none focus-visible:ring-3"
+            :aria-label="$t('light.calendar.pickDate', { week: weekTitle(selected) })"
+          >
+            <span class="text-foreground font-bold">{{ weekTitle(selected) }}</span>
+            <ChevronDown class="text-muted-foreground size-5" aria-hidden="true" />
+          </button>
+        </template>
+      </DatePicker>
       <Button
         v-if="selected !== today"
         type="button"

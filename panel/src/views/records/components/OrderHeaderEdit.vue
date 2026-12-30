@@ -49,7 +49,7 @@ const isWritable = useOrderWritable()
       <div class="grid gap-4 sm:grid-cols-[14rem_1fr]">
         <div class="space-y-1.5">
           <Label for="order-delivery">{{ $t('records.order.deliveryDate') }}</Label>
-          <Input id="order-delivery" v-model="deliveryDate" type="date" />
+          <DatePicker id="order-delivery" v-model="deliveryDate" clearable />
         </div>
         <div class="space-y-1.5">
           <Label for="order-note">{{ $t('records.order.note') }}</Label>
