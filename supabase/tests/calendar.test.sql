@@ -68,8 +68,8 @@ select lives_ok($$ select public.calendar_list('2027-03-01', '2027-03-31') $$, '
 
 -- Uretici
 reset role;
-insert into public.orders (id, company_id, customer_id, number, status, order_date, delivery_date, locked_at, created_by, assignee_id)
-select t.id('o' || n), t.id('ca'), t.id('ma'), n, 'measuring', now(), d, l, t.id('ua'), t.id('ua')
+insert into public.orders (id, company_id, customer_id, number, status, order_date, delivery_date, locked_at, completed_at, completion_kind, created_by, assignee_id)
+select t.id('o' || n), t.id('ca'), t.id('ma'), n, 'measuring', now(), d, l, l, case when l is not null then 'installed' end, t.id('ua'), t.id('ua')
 from (values (1, date '2027-03-09', null::timestamptz), (2, date '2027-03-09', now()), (3, date '2027-03-10', null),
              (4, date '2027-03-01', null)) v (n, d, l);
 create function t.kinds() returns text language sql as $$
@@ -106,7 +106,7 @@ select is((select left(title, 5) from public.notifications where kind = 'appoint
 set local role authenticated;
 select public.calendar_set_done(t.id('e3'), true);
 reset role;
-update public.orders set locked_at = now() where id = t.id('o1');
+update public.orders set locked_at = now(), completed_at = now(), completion_kind = 'installed' where id = t.id('o1');
 select t.run('2027-03-11 09:30');
 select is((select count(*)::int from public.notifications where company_id = t.id('ca') and ref_date = '2027-03-11'), 0, 'yapilan kayit bildirilmez');
 select is((select string_agg(order_id::text, ',') from public.notifications where kind = 'delivery_overdue' and company_id = t.id('ca')),

@@ -56,7 +56,7 @@ returns void language sql as $$
     values (t.id(p_key), t.id('c' || k), t.id('o' || p), 0, 'Kalem', 'adet', p_status, p_deleted);
 $$;
 
--- A1: N gun kala (D+3), tamamlanmis (kilitli). Sayim: 1 edilmedi + 1 magazada + 1 verildi + 1 imalatta = 4.
+-- A1: N gun kala (D+3), onaylanmis (kilitli, tamamlanmamis). Sayim: 1 edilmedi + 1 magazada + 1 verildi + 1 atolyede = 4.
 select t.ord('A1', 'a', 1, '2027-03-13');
 update public.orders set locked_at = now() where id = t.id('oA1');
 insert into public.rooms (id, company_id, order_id, sort_index, name, deleted) values
@@ -130,11 +130,11 @@ select app.generate_notifications('2027-03-10 09:00:00+03');
 -- Kosullar ve metinler
 -- ---------------------------------------------------------------------------
 select is(t.kinds('a'), 'delivery_due:Müşteri A1,items_missing:Müşteri A2',
-  '2: N=3: teslim hatırlatması (kilitli dahil) ve yarın eksik; iptal/arşiv/silinmiş/satırsız/başka gün yok');
+  '2: N=3: teslim hatırlatması (onayli dahil) ve yarın eksik; iptal/arşiv/silinmiş/satırsız/başka gün yok');
 select is((select title from public.notifications where order_id = t.id('oA1')),
   'Müşteri A1, teslime 3 gün kaldı', '3: N gün başlığı');
 select is((select body from public.notifications where order_id = t.id('oA1')),
-  '3 ürün henüz mağazada değil: 1 sipariş edilmedi, 1 sipariş verildi, 1 imalatta',
+  '3 ürün henüz mağazada değil: 1 sipariş edilmedi, 1 sipariş verildi, 1 atölyede',
   '4: dahil olmayan katman, onun ek kalemi ve silinmiş satırlar sayılmaz');
 select is((select title || ' | ' || body from public.notifications where order_id = t.id('oA2')),
   'Müşteri A2, teslim yarın | 1 ürün hâlâ mağazada değil', '5: items_missing metni');

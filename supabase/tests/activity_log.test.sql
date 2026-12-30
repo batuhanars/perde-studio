@@ -98,7 +98,7 @@ select is(
 
 select t.as('a');
 select t.push('web', jsonb_build_object('orders', jsonb_build_array(
-  jsonb_build_object('id', t.id('o1'), 'locked_at', now()))));
+  jsonb_build_object('id', t.id('o1'), 'locked_at', now(), 'completed_at', now(), 'completion_kind', 'installed'))));
 select t.push('web', jsonb_build_object('orders', jsonb_build_array(
   jsonb_build_object('id', t.id('o1'), 'locked_at', null, 'cancelled_at', now()))));
 select t.push('web', jsonb_build_object('orders', jsonb_build_array(
