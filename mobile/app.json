@@ -61,6 +61,12 @@
       "./plugins/withPush",
       "./plugins/withDeviceOrientation",
       [
+        "./plugins/withPickerColors",
+        {
+          "accentColor": "#16304E"
+        }
+      ],
+      [
         "./plugins/withSplashTheme",
         {
           "backgroundColor": "#F6F5F0"

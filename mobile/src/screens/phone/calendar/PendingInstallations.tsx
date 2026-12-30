@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { installationDayText, pendingInstallations } from '@shared/domain/installation';
+import { pendingInstallations } from '@shared/domain/installation';
 import { formatOrderNumber } from '@shared/domain/order';
+import { formatDeliveryDate } from '@shared/domain/orderSummary';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -15,7 +16,7 @@ export interface PendingInstallationRow {
   orderId: string;
   number: number;
   customerName: string | null;
-  /** "04.01.2027 · 14:00" */
+  /** Yalnız gün; saat satırın solunda ayrı yazar. */
   dayText: string;
   time: string | null;
   phone: string | null;
@@ -33,7 +34,7 @@ export function usePendingInstallations(today: string): PendingInstallationRow[]
           orderId: order.id,
           number: order.number,
           customerName: customer?.name ?? null,
-          dayText: installationDayText(order),
+          dayText: formatDeliveryDate(order.installationOn),
           time: order.installationTime,
           phone: customer?.phone ?? null,
         };

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ChevronRight } from 'lucide-vue-next'
-import { installationDayText, pendingInstallations } from '@shared/domain/installation'
+import { pendingInstallations } from '@shared/domain/installation'
 import { formatOrderNumber } from '@shared/domain/order'
+import { formatDeliveryDate } from '@shared/domain/orderSummary'
 import CallButton from './CallButton.vue'
 import CollapsibleSection from './CollapsibleSection.vue'
 
@@ -45,7 +46,11 @@ const rows = computed(() => {
           <span class="text-foreground block font-semibold break-words">{{ name }}</span>
           <span class="text-muted-foreground block text-sm tabular-nums">
             {{ $t('light.jobs.number', { number: formatOrderNumber(order.number) }) }} ·
-            {{ $t('records.order.installation.on', { date: installationDayText(order) }) }}
+            {{
+              $t('records.order.installation.on', {
+                date: formatDeliveryDate(order.installationOn),
+              })
+            }}
           </span>
         </span>
         <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
