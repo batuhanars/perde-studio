@@ -207,7 +207,6 @@
     "settings": "Ayarlar",
     "accounting": "Muhasebe",
     "tabletApp": "Tablet Uygulaması",
-    "tabletAppHint": "Google Play'den indir",
     "support": "Destek",
     "adminSupport": "Destek Talepleri",
     "adminAnnouncements": "Duyurular",
@@ -330,6 +329,10 @@
       "blocked": "Bildirim izni kapalı. Cihazınızın ayarlarından Perde Studio (ya da tarayıcınız) için bildirimlere izin verin.",
       "unsupported": "Bu tarayıcı bildirimleri desteklemiyor."
     }
+  },
+  "tabletHint": {
+    "text": "Bu tablette uygulamayı kullanabilirsiniz, internet olmadan da çalışır.",
+    "dismiss": "Öneriyi kapat"
   },
   "phoneSetup": {
     "dismiss": "Kapat",

@@ -8,6 +8,12 @@ const PHONE_SHORT_SIDE_PX = 600
 
 const isPhone = Math.min(window.screen.width, window.screen.height) < PHONE_SHORT_SIDE_PX
 const isAndroidPhone = isPhone && /Android/.test(navigator.userAgent)
+/** Tablette Chrome kendini Linux bilgisayarı gibi tanıtabilir; dokunmatik olması ele verir. Yalnız öneri için, engel koymaz. */
+const isTouchLinux =
+  /Linux/.test(navigator.userAgent) &&
+  navigator.maxTouchPoints > 0 &&
+  window.matchMedia('(pointer: coarse)').matches
+const isAndroidTablet = !isPhone && (/Android/.test(navigator.userAgent) || isTouchLinux)
 
 function readChoice(): PanelView {
   try {
@@ -43,5 +49,5 @@ export function usePanelView() {
     }
   }
 
-  return { appOnly, canUseLight, isLight, isScreenClosed, setView }
+  return { appOnly, isAndroidTablet, canUseLight, isLight, isScreenClosed, setView }
 }

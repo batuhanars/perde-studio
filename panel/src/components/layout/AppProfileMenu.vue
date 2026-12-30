@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { LogOut, Smartphone, UserRound } from 'lucide-vue-next'
+import { LogOut, Smartphone, Tablet, UserRound } from 'lucide-vue-next'
+import { PLAY_LIVE, PLAY_URL } from '@/lib/appLinks'
 import { getInitials } from '@/lib/format'
 import { navGroups } from '@/lib/nav'
 
@@ -24,6 +25,9 @@ const sharedItems = computed(() =>
         !(i.companyOnly && authStore.isCompanylessAdmin) && !isScreenClosed(router.resolve(i.path)),
     ),
 )
+
+// Tablet uygulaması firmaya yöneliktir: firmasız yöneticide yok.
+const showAppLink = computed(() => PLAY_LIVE && !authStore.isCompanylessAdmin)
 
 // Yalnız telefonda: sade görünüme dönüş.
 async function useLightView() {
@@ -94,6 +98,13 @@ async function handleLogout() {
           <component :is="item.icon" />
           {{ t(item.labelKey) }}
         </RouterLink>
+      </DropdownMenuItem>
+      <DropdownMenuItem v-if="showAppLink" as-child>
+        <a :href="PLAY_URL" target="_blank" rel="noopener">
+          <Tablet />
+          {{ t('nav.tabletApp') }}
+          <span class="sr-only">({{ t('layout.opensInNewTab') }})</span>
+        </a>
       </DropdownMenuItem>
       <DropdownMenuItem v-if="canUseLight" @select="useLightView">
         <Smartphone />

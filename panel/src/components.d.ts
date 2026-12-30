@@ -142,6 +142,7 @@ declare module 'vue' {
     TableHead: typeof import('./components/ui/table/TableHead.vue')['default']
     TableHeader: typeof import('./components/ui/table/TableHeader.vue')['default']
     TableRow: typeof import('./components/ui/table/TableRow.vue')['default']
+    TabletAppHint: typeof import('./components/pwa/TabletAppHint.vue')['default']
     Tabs: typeof import('./components/ui/tabs/Tabs.vue')['default']
     TabsContent: typeof import('./components/ui/tabs/TabsContent.vue')['default']
     TabsList: typeof import('./components/ui/tabs/TabsList.vue')['default']
