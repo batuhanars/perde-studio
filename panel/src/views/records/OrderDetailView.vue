@@ -12,6 +12,7 @@ import { crumbOverride, crumbTrail } from '@/lib/breadcrumb'
 import OrderEditHold from './components/OrderEditHold.vue'
 import OrderHeaderEdit from './components/OrderHeaderEdit.vue'
 import OrderCancel from './components/OrderCancel.vue'
+import OrderHold from './components/OrderHold.vue'
 import OrderUnlock from './components/OrderUnlock.vue'
 import OrderSummary from './components/OrderSummary.vue'
 import OrderStatusBadge from './components/OrderStatusBadge.vue'
@@ -142,8 +143,11 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
+        <OrderHold :key="`hold-${order.id}`" :order="order" :state="state" part="strip" />
+
         <!-- Açık işte iki işlem yan yana; tamamlanmış ve iptal işte iptal düğmesi üstteki şeritte. -->
         <OrderHeaderEdit :key="order.id" :order="order">
+          <OrderHold :order="order" :state="state" part="button" />
           <OrderCancel v-if="!cancelledLabel(order) && !lockedLabel(order)" :order="order" />
         </OrderHeaderEdit>
 

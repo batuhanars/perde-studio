@@ -1336,7 +1336,8 @@
           "title": "Alınan Kapora",
           "amount": "Tutar (TL)",
           "method": "Ödeme Türü",
-          "clearHint": "Boş bırakıp kaydederseniz kapora silinir."
+          "clearHint": "Boş bırakıp kaydederseniz kapora silinir.",
+          "date": "Tarih"
         },
         "payment": {
           "add": "+ Ödeme Ekle",
@@ -1375,6 +1376,13 @@
           "save": "Kaydet",
           "saving": "Kaydediliyor…"
         }
+      },
+      "onHold": {
+        "button": "Beklemeye Al",
+        "resume": "Devam Et",
+        "editNote": "Notu Değiştir",
+        "note": "Not (isteğe bağlı)",
+        "body": "Bekleyen iş teslim hatırlatmalarında ve teslim listelerinde görünmez."
       }
     },
     "document": {
@@ -2091,7 +2099,10 @@
     "noticeWithdrawn": "Ödeme bildirimi geri çekildi.",
     "supportSent": "Destek talebiniz gönderildi.",
     "replySent": "Cevabınız gönderildi.",
-    "replySentAndClosed": "Cevap gönderildi, talep kapatıldı."
+    "replySentAndClosed": "Cevap gönderildi, talep kapatıldı.",
+    "orderHeld": "İş beklemeye alındı.",
+    "orderResumed": "İş devam ediyor.",
+    "holdNoteSaved": "Not kaydedildi."
   },
   "getApp": {
     "title": "Perde Studio artık Android uygulamasıyla",

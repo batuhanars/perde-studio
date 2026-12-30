@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { monthlySeries } from '@shared/domain/accounting'
 import { formatMoney } from '@shared/domain/pricing'
-import { buildReport, reportPresetRange } from '@shared/domain/report'
+import {
+  buildReport,
+  RECEIVED_ADVANCE_LABEL,
+  RECEIVED_COMPLETED_LABEL,
+  reportPresetRange,
+} from '@shared/domain/report'
 import LightHeader from './components/LightHeader.vue'
 import LightSection from './components/LightSection.vue'
 import LightBars from './components/LightBars.vue'
@@ -86,6 +91,20 @@ const methods = computed(() =>
                 class="text-foreground text-2xl font-bold tracking-tight break-words tabular-nums"
               >
                 {{ stat.value }}
+              </dd>
+            </div>
+          </dl>
+          <dl class="text-muted-foreground space-y-1 text-sm">
+            <div class="flex flex-wrap justify-between gap-x-3">
+              <dt>{{ RECEIVED_COMPLETED_LABEL }}</dt>
+              <dd class="text-foreground font-semibold tabular-nums">
+                {{ formatMoney(report.received.completed) }}
+              </dd>
+            </div>
+            <div class="flex flex-wrap justify-between gap-x-3">
+              <dt>{{ RECEIVED_ADVANCE_LABEL }}</dt>
+              <dd class="text-foreground font-semibold tabular-nums">
+                {{ formatMoney(report.received.advance) }}
               </dd>
             </div>
           </dl>

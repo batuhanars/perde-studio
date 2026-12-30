@@ -2,6 +2,7 @@
 import OrderEditSheet from './OrderEditSheet.vue'
 import PaymentMethodToggle from './PaymentMethodToggle.vue'
 import { parseMoney } from '@shared/domain/measurement'
+import { istanbulToday } from '@/lib/dates'
 import type { Order, PaymentMethod } from '@shared/domain/order'
 import { withDeposit } from '@shared/domain/orderMoney'
 import { priceToText } from '@shared/domain/catalog'
@@ -14,12 +15,15 @@ const { t } = useI18n()
 
 const text = ref('')
 const method = ref<PaymentMethod | null>(null)
+// Eski kaporada gün boş kalır (iş tarihi sayılır); yeni kaporada bugün.
+const day = ref('')
 watch(
   () => props.open,
   (isOpen) => {
     if (!isOpen) return
     text.value = priceToText(props.order.deposit)
     method.value = props.order.depositMethod
+    day.value = props.order.depositOn ?? (props.order.deposit === null ? istanbulToday() : '')
   },
   { immediate: true },
 )
@@ -30,7 +34,13 @@ const valid = computed(() => blank.value || amount.value !== null)
 
 async function save(): Promise<void> {
   if (!valid.value) return
-  const next = withDeposit(props.order, amount.value, method.value)
+  const next = withDeposit(
+    props.order,
+    amount.value,
+    method.value,
+    day.value || undefined,
+    istanbulToday(),
+  )
   if (await props.edit.save(next, t('feedback.depositSaved'))) emit('close')
 }
 async function cancel(): Promise<void> {
@@ -56,6 +66,10 @@ async function cancel(): Promise<void> {
       <p v-if="!valid" class="text-destructive text-sm">
         {{ $t('records.order.money.invalidAmount') }}
       </p>
+    </div>
+    <div class="space-y-1.5">
+      <Label for="deposit-date">{{ $t('records.order.money.deposit.date') }}</Label>
+      <Input id="deposit-date" v-model="day" type="date" />
     </div>
     <div class="space-y-1.5">
       <Label>{{ $t('records.order.money.deposit.method') }}</Label>

@@ -8,7 +8,12 @@ import {
   formatDayKey,
   PAYMENT_KIND_LABELS,
 } from '@shared/documents/accountingExport'
-import { ongoingJobs } from '@shared/domain/report'
+import {
+  ongoingJobs,
+  RECEIVED_ADVANCE_LABEL,
+  RECEIVED_COMPLETED_LABEL,
+} from '@shared/domain/report'
+import { balanceCell } from '@shared/domain/orderSummary'
 import { accountingShop, downloadAccountingExcel } from '@/lib/accounting'
 import { formatMoney } from '@/lib/format'
 import AccountingTable, {
@@ -134,7 +139,7 @@ const completedRows = computed<AccountingRow[]>(() =>
       job.deliveryDate ? formatDayKey(job.deliveryDate) : '—',
       formatMoney(job.grandTotal),
       formatMoney(job.paid),
-      formatMoney(job.remaining),
+      balanceCell(job),
     ],
   })),
 )
@@ -285,7 +290,14 @@ async function downloadExcel(): Promise<void> {
             :icon="total.icon"
             :delta="total.delta"
             :delta-label="deltaLabel"
-          />
+          >
+            <template v-if="total.key === 'received' && report">
+              <p>
+                {{ RECEIVED_COMPLETED_LABEL }}: {{ formatMoney(report.totals.receivedCompleted) }}
+              </p>
+              <p>{{ RECEIVED_ADVANCE_LABEL }}: {{ formatMoney(report.totals.receivedAdvance) }}</p>
+            </template>
+          </StatCard>
         </div>
 
         <p class="text-muted-foreground text-sm">

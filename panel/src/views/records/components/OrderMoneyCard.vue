@@ -68,7 +68,7 @@ function editKind(key: string): SheetKind | null {
             {{ row.sign }}
           </span>
           <div
-            class="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border px-3 py-2"
+            class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
             :class="
               row.key === 'remaining' || row.key === 'grandTotal'
                 ? 'border-primary/40 bg-primary/10 text-primary'
@@ -76,12 +76,13 @@ function editKind(key: string): SheetKind | null {
             "
           >
             <span
+              v-if="row.label"
               class="min-w-0 text-sm"
               :class="row.key === 'remaining' ? 'font-bold' : 'font-semibold'"
             >
               {{ row.label }}
             </span>
-            <span class="flex items-center gap-1.5">
+            <span class="ml-auto flex items-center gap-1.5">
               <span
                 class="font-bold whitespace-nowrap tabular-nums"
                 :class="row.key === 'remaining' ? 'text-lg' : ''"
@@ -110,6 +111,7 @@ function editKind(key: string): SheetKind | null {
                 <Pencil aria-hidden="true" />
               </Button>
             </span>
+            <span v-if="row.note" class="w-full text-right text-sm">{{ row.note }}</span>
           </div>
         </div>
       </li>

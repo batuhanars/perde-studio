@@ -55,10 +55,11 @@ function closeSheet(): void {
     <div class="space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div v-if="remaining" class="min-w-0">
-          <p class="text-muted-foreground text-sm">{{ remaining.label }}</p>
+          <p v-if="remaining.label" class="text-muted-foreground text-sm">{{ remaining.label }}</p>
           <p class="text-foreground text-3xl font-bold break-words tabular-nums">
             {{ remaining.value }}
           </p>
+          <p v-if="remaining.note" class="text-muted-foreground text-sm">{{ remaining.note }}</p>
         </div>
         <Button v-if="writable" class="h-12 px-5" :disabled="disabled" @click="openSheet()">
           <Banknote aria-hidden="true" />{{ $t('records.order.money.payment.add') }}

@@ -9,7 +9,12 @@ import {
 import { pendingInstallations } from '@shared/domain/installation'
 import { formatOrderNumber } from '@shared/domain/order'
 import { formatDeliveryDate } from '@shared/domain/orderSummary'
-import { buildReport } from '@shared/domain/report'
+import {
+  buildReport,
+  RECEIVED_ADVANCE_LABEL,
+  RECEIVED_COMPLETED_LABEL,
+} from '@shared/domain/report'
+import { ON_HOLD_LABEL } from '@shared/domain/order'
 import { formatDayKey } from '@shared/documents/accountingExport'
 import { formatMoney } from '@/lib/format'
 import HomeJobList from './HomeJobList.vue'
@@ -54,6 +59,7 @@ const openSegments = computed(() => {
     { label: t('report.openState.missing'), value: open.missing, color: '--chart-warning' },
     { label: t('report.openState.measuring'), value: open.measuring, color: '--chart-1' },
     { label: t('report.openState.draft'), value: open.draft, color: '--chart-muted' },
+    { label: ON_HOLD_LABEL, value: open.onHold, color: '--plise-fg' },
   ]
 })
 
@@ -177,7 +183,10 @@ const missingJobs = computed(() =>
           :delta-label="deltaLabel"
           :trend="series.map((point) => point.received)"
           :slot-color="2"
-        />
+        >
+          <p>{{ RECEIVED_COMPLETED_LABEL }}: {{ formatMoney(report.received.completed) }}</p>
+          <p>{{ RECEIVED_ADVANCE_LABEL }}: {{ formatMoney(report.received.advance) }}</p>
+        </StatCard>
         <RouterLink
           :to="{ name: 'accounting' }"
           class="focus-visible:ring-ring rounded-xl outline-none focus-visible:ring-3"

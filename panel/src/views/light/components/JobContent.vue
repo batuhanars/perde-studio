@@ -3,6 +3,7 @@ import type { Customer } from '@shared/domain/customer'
 import { cancelledLabel, isOrderCancelled, lockedLabel, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
 import OrderEditHold from '@/views/records/components/OrderEditHold.vue'
+import OrderHold from '@/views/records/components/OrderHold.vue'
 import OrderStatusBadge from '@/views/records/components/OrderStatusBadge.vue'
 import OrderUnlock from '@/views/records/components/OrderUnlock.vue'
 import ContactActions from './ContactActions.vue'
@@ -54,12 +55,16 @@ const canUnlock = computed(
           button-class="h-12 w-full"
         />
       </div>
+      <OrderHold :order="order" :state="state" part="strip" />
       <ContactActions v-if="customer" :customer="customer" />
     </div>
 
     <div class="space-y-3 empty:hidden">
       <JobMeasure :order="order" />
       <JobComplete :order="order" :state="state" :edit="edit" />
+      <div class="empty:hidden [&>button]:h-12 [&>button]:w-full">
+        <OrderHold :order="order" :state="state" part="button" />
+      </div>
     </div>
     <OrderInstallation :order="order" :state="state" :edit="edit" />
     <JobMoney :order="order" :edit="edit" :writable="writable" />
