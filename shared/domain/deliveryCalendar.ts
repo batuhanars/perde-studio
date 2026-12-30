@@ -1,5 +1,5 @@
 import { isArchived, type Customer } from './customer';
-import { isOrderCancelled, isOrderLocked, type Order } from './order';
+import { isOrderCancelled, isOrderCompleted, type Order } from './order';
 import { deliveryDateToPickerValue } from './orderSummary';
 
 /** Teslim takvimi (panel `/calendar`): işler teslim gününe dizilir. Arşivli ve iptal işler takvime girmez. */
@@ -55,7 +55,7 @@ export function deliveryCalendar(
     .filter((order) => !isArchived(order) && !isOrderCancelled(order))
     .map((order) => {
       const day = deliveryDateToPickerValue(order.deliveryDate) === null ? null : order.deliveryDate;
-      const state: DeliveryState = isOrderLocked(order) ? 'completed' : day !== null && day < today ? 'overdue' : 'open';
+      const state: DeliveryState = isOrderCompleted(order) ? 'completed' : day !== null && day < today ? 'overdue' : 'open';
       return { day, job: { orderId: order.id, number: order.number, customerName: names.get(order.customerId) ?? null, state } };
     });
   const rank = (job: DeliveryJob) => (job.state === 'completed' ? 1 : 0);

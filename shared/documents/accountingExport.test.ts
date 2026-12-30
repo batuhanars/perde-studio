@@ -24,7 +24,7 @@ function order(number: number, price: number, extra: Partial<Order> = {}, paid: 
     depositMethod: null,
     payments: paid.map((amount, index): OrderPayment => ({ id: `p${index}`, paidOn: '2026-12-10', amount, method: 'card' })),
     lockedAt: '2026-12-06T22:00:00.000Z',
-    cancelledAt: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
     items: [{ id: `i${number}`, name: 'Halka', quantity: 1, unit: 'adet', unitPrice: price, supplyStatus: 'in_shop' }],
     rooms: [],
     ...extra,

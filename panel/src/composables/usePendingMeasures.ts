@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/vue-query'
-import { isOrderOpen, type Order } from '@shared/domain/order'
+import { isOrderLockedOrCancelled, type Order } from '@shared/domain/order'
 import { orderChangeRows } from '@shared/sync/orderRowsDiff'
 import { draftConflicts } from '@shared/sync/draftConflict'
 import { buildPushPayloadFromRows } from '@shared/sync/pushPayload'
@@ -35,7 +35,7 @@ export function usePendingMeasures() {
     const reason = reasons.value[orderId]
     if (reason === undefined) return t('light.measure.pending.waiting')
     if (reason === 'conflict') return t('light.measure.pending.conflict')
-    if (classifyError(reason) === 'write_rejected' && order && !isOrderOpen(order))
+    if (classifyError(reason) === 'write_rejected' && order && isOrderLockedOrCancelled(order))
       return t('light.measure.pending.locked')
     return `${t('light.measure.pending.failed')} ${writeErrorText(reason)}`
   }

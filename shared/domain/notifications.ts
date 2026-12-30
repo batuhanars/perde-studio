@@ -18,7 +18,7 @@ export interface AppNotification {
   kind: NotificationKind;
   /** Yalnız sipariş bildirimlerinde dolu. */
   orderId: string | null;
-  /** `support_reply`: talep kimliği; `announcement`: duyuru kimliği; `appointment_soon`: takvim kaydı; diğerlerinde `null`. */
+  /** `support_reply`: talep kimliği; `announcement`: duyuru kimliği; `appointment_soon`: takvim kaydı; montaj gününün ertesi gün satırında iş kimliği; diğerlerinde `null`. */
   refId: string | null;
   title: string;
   body: string;

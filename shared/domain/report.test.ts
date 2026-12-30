@@ -43,7 +43,7 @@ function order(number: number, orderDate: string, extra: Partial<Order> = {}, la
     depositMethod: null,
     payments: [],
     lockedAt: null,
-    cancelledAt: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
     contract: null,
     items: [],
     rooms: [room(layers)],

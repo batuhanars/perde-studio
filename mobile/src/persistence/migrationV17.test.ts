@@ -82,8 +82,8 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(31);
-    expect(CURRENT_SCHEMA_VERSION).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
+    expect(CURRENT_SCHEMA_VERSION).toBe(32);
     // Sütun kümesi ve sırası aynı, her satır birebir (silinmiş olanlar dahil).
     // `variant_id` v19'da sona eklenir (bu test tüm zinciri çalıştırır); gerisi aynı küme ve sıra, her satır birebir.
     // v27: `unit_price` `layer_prices`a taşındı, `order_id` eklendi (sütun kümesi bunlar dışında aynı).
@@ -130,7 +130,8 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     ]);
 
     const locked = state.orders.find((order) => order.id === 'o-lock')!;
-    expect(locked.lockedAt).toBe(NOW);
+    // Fiyatı eksik eski kilitli iş v32'de açık işe döner (MT §8).
+    expect(locked.lockedAt).toBeNull();
     const lockedLayers = locked.rooms[0].windows[0].productLayers;
     expect(lockedLayers.map((layer) => layer.id)).toEqual(['b-tul', 'b-rustik']);
     expect(lockedLayers[0].pricing).toMatchObject({ quantity: 5, unitPrice: 100 });
@@ -169,14 +170,14 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     migrate(db);
     const first = layerRows(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
     expect(layerRows(db)).toEqual(first);
   });
 
   it('boş veritabanından (v1 -> v17) kurulur', () => {
     const db = openNodeDb();
     migrate(db);
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
   });
 
   it('kalıcılık gidiş-dönüşü: varsayılan birim (alan yok, NULL), farklı birim (tül m², stor mt, jaluzi adet), rustik mt/adet', () => {
@@ -205,7 +206,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
     };
     const order = {
       id: 'o1', customerId: 'c1', number: 1, status: 'measuring' as const, orderDate: NOW, deliveryDate: null, modelNo: null, note: null,
-      archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, contract: null, items: [], rooms: [room],
+      archivedAt: null, discount: null, discountPercent: null, discountDivisor: null, discountIncludesItems: true, paymentTerms: null, deposit: null, depositMethod: null, payments: [], lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, contract: null, items: [], rooms: [room],
     };
 
     applyRowOps(db, diffOrders([], [order]), NOW);
@@ -253,7 +254,7 @@ describe('migration v17: katalogda serbest birim, quantity_unit CHECK (Teslim Re
       insert(candidate, 'layer_addons', { id: 'ad1', layer_id: 'tul1', sort_index: 0, name: 'Ek', unit: 'mt', quantity: 1, unit_price: 5, source: 'manual', updated_at: NOW });
 
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-      expect(readUserVersion(candidate)).toBe(31);
+      expect(readUserVersion(candidate)).toBe(32);
       candidate.close();
 
       const live = openNodeDb();

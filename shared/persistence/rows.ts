@@ -6,7 +6,7 @@ import { isSupplyStatus, type SupplyStatus } from '../domain/supplyStatus';
 import { parseSignature, type Signature } from '../domain/signature';
 import { SHOP_SETTINGS_ID } from '../domain/catalog';
 import type { Customer } from '../domain/customer';
-import { normalizePaymentMethod, type Order, type OrderItem, type OrderPayment, type OrderStatus } from '../domain/order';
+import { normalizePaymentMethod, type Order, type OrderItem, type OrderPayment, type CompletionKind, type OrderStatus } from '../domain/order';
 import { parseProductOptions, serializeProductOptions } from '../domain/productOptions';
 import type {
   CurtainSide,
@@ -127,6 +127,10 @@ export interface OrderRow {
   payment_terms: string | null;
   /** İptal anı (Teslim Revize BE); `NULL` = iptal değil. */
   cancelled_at: string | null;
+  /** Montaj günü, `YYYY-MM-DD` (v32). */
+  installation_on: string | null;
+  completed_at: string | null;
+  completion_kind: CompletionKind | null;
 }
 
 /** Siparişin iskonto ve kaporası (v27): `id` = `order_id` = sipariş kimliği. */
@@ -411,6 +415,9 @@ export const TABLE_COLUMNS: { [T in TableName]: readonly (keyof TableRowMap[T] &
     'locked_at',
     'payment_terms',
     'cancelled_at',
+    'installation_on',
+    'completed_at',
+    'completion_kind',
   ],
   order_items: ['id', 'order_id', 'sort_index', 'name', 'quantity', 'unit', 'supply_status', 'supply_ordered_at'],
   order_payments: ['id', 'order_id', 'paid_on', 'amount', 'method'],
@@ -546,6 +553,9 @@ export function orderToRow(order: Order): OrderRow {
     locked_at: order.lockedAt,
     payment_terms: order.paymentTerms,
     cancelled_at: order.cancelledAt,
+    installation_on: order.installationOn,
+    completed_at: order.completedAt,
+    completion_kind: order.completionKind,
   };
 }
 
@@ -1097,6 +1107,9 @@ export function rowToOrder(
     discountIncludesItems: price?.discount_includes_items === 1,
     paymentTerms: row.payment_terms,
     cancelledAt: row.cancelled_at,
+    installationOn: row.installation_on,
+    completedAt: row.completed_at,
+    completionKind: row.completion_kind,
     contract,
     items,
     rooms,

@@ -46,7 +46,8 @@ it('kalan gün yalnız açık işte ve teslim tarihi varken', () => {
   expect(deliveryDaysLeft(order({ deliveryDate: '2026-12-05' }), '2026-12-03')).toBe(2);
   expect(deliveryDaysLeft(order({ deliveryDate: '2026-12-01' }), '2026-12-03')).toBe(-2);
   expect(deliveryDaysLeft(order(), '2026-12-03')).toBeNull();
-  expect(deliveryDaysLeft(order({ deliveryDate: '2026-12-05', lockedAt: AT }), '2026-12-03')).toBeNull();
+  expect(deliveryDaysLeft(order({ deliveryDate: '2026-12-05', lockedAt: AT, completedAt: AT }), '2026-12-03')).toBeNull();
+  expect(deliveryDaysLeft(order({ deliveryDate: '2026-12-05', lockedAt: AT }), '2026-12-03')).toBe(2);
 });
 
 it('ürün ölçü metni sipariş föyüyle aynı; ürün yoksa çizgi', () => {

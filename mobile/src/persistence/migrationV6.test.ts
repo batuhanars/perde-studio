@@ -59,13 +59,14 @@ describe.each([1, 2, 3, 4, 5] as const)('migration v6: v%i -> v6', (from) => {
     const db = seededDb(from);
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
 
     const order = db.all<Record<string, SqlValue>>(ORDERS_WITH_PRICES)[0];
     expect(order.id).toBe('o1');
     expect(order.discount).toBe(from >= 4 ? 22348 : null);
     expect(order.deposit).toBe(from >= 4 ? 73500 : null);
-    expect(order.locked_at).toBe(from >= 5 ? NOW : null);
+    // Eksik işin eski kilidi v32'de açılır (MT §8).
+    expect(order.locked_at).toBeNull();
 
     const segment = db.all<Record<string, SqlValue>>('SELECT * FROM width_segments')[0];
     expect(segment.width).toBe(180);
@@ -91,7 +92,7 @@ describe.each([1, 2, 3, 4, 5] as const)('migration v6: v%i -> v6', (from) => {
     const db = seededDb(from);
     migrate(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
     expect(db.all('SELECT id FROM orders')).toHaveLength(1);
   });
 });

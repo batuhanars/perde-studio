@@ -83,6 +83,9 @@ function reportSeed(): Seed {
       archived_at: null,
       locked_at: done ? isoDaysAgo(ago) : null,
       cancelled_at: null,
+      installation_on: null,
+      completed_at: done ? isoDaysAgo(ago) : null,
+      completion_kind: done ? 'installed' : null,
       payment_terms: null,
     })
     seed.rooms!.push({ id: roomId, order_id: orderId, sort_index: 0, name: 'Salon' })
@@ -259,6 +262,9 @@ function buildSeed(): Seed {
         archived_at: null,
         locked_at: null,
         cancelled_at: null,
+        installation_on: null,
+        completed_at: null,
+        completion_kind: null,
         payment_terms: null,
       },
       {
@@ -273,6 +279,9 @@ function buildSeed(): Seed {
         archived_at: null,
         locked_at: older,
         cancelled_at: null,
+        installation_on: null,
+        completed_at: older,
+        completion_kind: 'installed',
         payment_terms: null,
       },
       {
@@ -287,6 +296,9 @@ function buildSeed(): Seed {
         archived_at: null,
         locked_at: null,
         cancelled_at: null,
+        installation_on: null,
+        completed_at: null,
+        completion_kind: null,
         payment_terms: null,
       },
       {
@@ -301,6 +313,9 @@ function buildSeed(): Seed {
         archived_at: archivedAt,
         locked_at: null,
         cancelled_at: null,
+        installation_on: null,
+        completed_at: null,
+        completion_kind: null,
         payment_terms: null,
       },
       {
@@ -315,6 +330,9 @@ function buildSeed(): Seed {
         archived_at: null,
         locked_at: null,
         cancelled_at: null,
+        installation_on: null,
+        completed_at: null,
+        completion_kind: null,
         payment_terms: null,
       },
       // Kilitli sipariş, iki imzalı sözleşmeyle (sözleşme kaydı `withSignedContract` ile eklenir).
@@ -330,6 +348,9 @@ function buildSeed(): Seed {
         archived_at: null,
         locked_at: isoDaysAgo(5),
         cancelled_at: null,
+        installation_on: null,
+        completed_at: null,
+        completion_kind: null,
         payment_terms: 'Örnek ödeme şartı: kalan tutar tesliminde ödenir.',
       },
     ],

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Ruler } from 'lucide-vue-next'
-import { isOrderOpen, type Order } from '@shared/domain/order'
+import { isOrderLockedOrCancelled, type Order } from '@shared/domain/order'
 import { useOrderEditHold } from '@/composables/useOrderEditHold'
 import { usePendingMeasures } from '@/composables/usePendingMeasures'
 
@@ -12,7 +12,9 @@ const { holder, isMine } = useOrderEditHold(() => props.order.id)
 const { orderIds, describe, drop } = usePendingMeasures()
 
 // Uygulamadaki kural: yazılamayan işte oda varsa düğme durur (ölçü salt okunur açılır); arşivde yoktur.
-const open = computed(() => isOrderOpen(props.order) && props.order.archivedAt === null)
+const open = computed(
+  () => !isOrderLockedOrCancelled(props.order) && props.order.archivedAt === null,
+)
 const writable = computed(
   () => isWritable(props.order) && open.value && (holder.value === null || isMine.value),
 )

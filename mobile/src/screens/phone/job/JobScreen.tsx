@@ -8,7 +8,7 @@ import {
   formatOrderDate,
   formatOrderNumber,
   isOrderCancelled,
-  isOrderOpen,
+  isOrderLockedOrCancelled,
   lockedLabel,
   type Order,
 } from '@shared/domain/order';
@@ -45,7 +45,7 @@ export function JobScreen({ order }: { order: Order }) {
   const cancelled = isOrderCancelled(order);
   const archived = order.archivedAt !== null;
   const writable = !accountReadOnly && !held && !cancelled && !archived;
-  const open = isOrderOpen(order) && !archived;
+  const open = !isOrderLockedOrCancelled(order) && !archived;
   const statusLine = cancelledLabel(order) ?? lockedLabel(order);
   const canComplete =
     !accountReadOnly && hasJobContent(order) && canCompleteJob(order, customer !== null && customer.archivedAt !== null);

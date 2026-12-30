@@ -1,4 +1,5 @@
 import type { Db } from '@shared/persistence/db';
+import { completeLegacyLocks } from './legacyLocks';
 
 /**
  * v1 şema (contract §3, birebir). Ölçü kolonlarında `NOT NULL` ve `DEFAULT 0`
@@ -1192,11 +1193,26 @@ ALTER TABLE order_items ADD COLUMN supply_ordered_at TEXT;
 `;
 
 /**
+ * v32 (Montaj ve Tamamlandı): montaj günü ve tamamlanma. Yalnız ekleme; değerleri senkronlu cihazda tam çekiş
+ * getirir, yerel veri ve eski yedek için `DATA_STEPS[31]` ortak kuralı uygular.
+ */
+const SCHEMA_V32 = `
+ALTER TABLE orders ADD COLUMN installation_on TEXT;
+ALTER TABLE orders ADD COLUMN completed_at TEXT;
+ALTER TABLE orders ADD COLUMN completion_kind TEXT CHECK (completion_kind IN ('installed', 'delivered'));
+`;
+
+/**
  * `MIGRATIONS[i]`, `user_version = i` iken uygulanır; sonra `user_version`
  * `i + 1` olur (K9). Yayınlanmış bir migration bir daha düzenlenmez:
  * değişiklik yeni eleman olarak eklenir.
  */
-export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26, SCHEMA_V27, SCHEMA_V28, SCHEMA_V29, SCHEMA_V30, SCHEMA_V31];
+export const MIGRATIONS: readonly string[] = [SCHEMA_V1, SCHEMA_V2, SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6, SCHEMA_V7, SCHEMA_V8, SCHEMA_V9, SCHEMA_V10, SCHEMA_V11, SCHEMA_V12, SCHEMA_V13, SCHEMA_V14, SCHEMA_V15, SCHEMA_V16, SCHEMA_V17, SCHEMA_V18, SCHEMA_V19, SCHEMA_V20, SCHEMA_V21, SCHEMA_V22, SCHEMA_V23, SCHEMA_V24, SCHEMA_V25, SCHEMA_V26, SCHEMA_V27, SCHEMA_V28, SCHEMA_V29, SCHEMA_V30, SCHEMA_V31, SCHEMA_V32];
+
+/** SQL ile yazılamayan veri dönüşümleri: `MIGRATIONS[i]` ile aynı işlemde, ondan sonra çalışır. */
+const DATA_STEPS: Readonly<Record<number, ((db: Db) => void) | undefined>> = {
+  31: completeLegacyLocks,
+};
 
 export const CURRENT_SCHEMA_VERSION = MIGRATIONS.length;
 
@@ -1214,6 +1230,7 @@ export function migrate(db: Db): void {
   for (let version = current; version < MIGRATIONS.length; version += 1) {
     db.transaction(() => {
       db.exec(MIGRATIONS[version]);
+      DATA_STEPS[version]?.(db);
       // PRAGMA parametre almaz; `version` kendi ürettiğimiz bir tam sayı.
       db.exec(`PRAGMA user_version = ${version + 1}`);
     });

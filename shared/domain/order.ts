@@ -71,6 +71,9 @@ export interface OrderPayment {
   method: PaymentMethod | null;
 }
 
+/** İşin nasıl tamamlandığı: montaj yapıldı ya da montajsız teslim. */
+export type CompletionKind = 'installed' | 'delivered';
+
 /**
  * Sipariş (Sipariş Akışı Tur 1c, contract §6; Ölçü Modeli v2 Tur A, §4 —
  * `Order` tek tip). `id` kimlik — RAM'de üretilir, kalıcılık gelince (Faz 1'in
@@ -128,6 +131,12 @@ export interface Order {
   lockedAt: string | null;
   /** İptal anı (ISO), `null` = iptal değil (Teslim Revize BE). Durum `OrderStatus`ta değil, buradan türer; kilidi silmez. */
   cancelledAt: string | null;
+  /** Montaj günü (`YYYY-MM-DD`), `null` = belirlenmedi. `deliveryDate`ten bağımsız (MT §2). */
+  installationOn: string | null;
+  /** Tamamlanma anı (ISO), `null` = tamamlanmadı. Dolu işte `lockedAt` de doludur. */
+  completedAt: string | null;
+  /** `completedAt` ile birlikte dolu ya da birlikte `null`. */
+  completionKind: CompletionKind | null;
   /**
    * Sözleşme kaydı (anlık görüntü + imzalar; Sözleşme + İmza S-f). `null` = imza yok.
    * Kilit açılınca silinir (S-g) ya da "İmzalar Kalsın" ile kalır (P3, `contract.reopenedAt` dolar).
@@ -187,6 +196,9 @@ export function newOrder(input: { id: string; customerId: string; number: number
     payments: [],
     lockedAt: null,
     cancelledAt: null,
+    installationOn: null,
+    completedAt: null,
+    completionKind: null,
     contract: null,
     items: [],
     rooms: [],
@@ -297,8 +309,8 @@ export function orderStatsByCustomer(
   return stats;
 }
 
-/** Rozet görünüm türü (Rozet Rail R1): dört durum, dört görünüm. */
-export type OrderBadgeTone = 'completed' | 'missing' | 'measuring' | 'draft' | 'cancelled';
+/** Rozet görünüm türü (Rozet Rail R1): her durumun bir görünümü var. */
+export type OrderBadgeTone = 'completed' | 'approved' | 'missing' | 'measuring' | 'draft' | 'cancelled';
 
 export interface OrderBadge {
   label: string;
@@ -307,14 +319,17 @@ export interface OrderBadge {
 
 /**
  * Sipariş durum rozeti (Rozet Rail R1) — metin ve görünüm TEK yerden. Öncelik
- * yukarıdan aşağı, ilk tutan kazanır: iptal → "İptal" (Teslim Revize BE; kilitli de olsa); kilitli → "Tamamlandı"; kilitsiz ve
- * eksik ölçü > 0 → "Eksik ölçü var" (`roomMissing` toplamı, eksik ölçü
+ * yukarıdan aşağı, ilk tutan kazanır: iptal → "İptal" (Teslim Revize BE; kilitli de olsa); tamamlanmış →
+ * "Tamamlandı"; kilitli → "Onaylandı"; kilitsiz ve eksik ölçü > 0 → "Eksik ölçü var" (`roomMissing` toplamı, eksik ölçü
  * şeridiyle aynı sayı); `measuring` → "Ölçü alınıyor"; `draft` → "Taslak".
  * Fiyat eksikliği rozeti etkilemez (rozet ölçü durumudur).
  */
-export function orderBadge(order: Pick<Order, 'status' | 'lockedAt' | 'rooms'> & Partial<Pick<Order, 'cancelledAt'>>): OrderBadge {
+export function orderBadge(
+  order: Pick<Order, 'status' | 'lockedAt' | 'completedAt' | 'rooms'> & Partial<Pick<Order, 'cancelledAt'>>,
+): OrderBadge {
   if (isOrderCancelled(order)) return { label: 'İptal', tone: 'cancelled' };
-  if (isOrderLocked(order)) return { label: 'Tamamlandı', tone: 'completed' };
+  if (isOrderCompleted(order)) return { label: 'Tamamlandı', tone: 'completed' };
+  if (isOrderLocked(order)) return { label: 'Onaylandı', tone: 'approved' };
   const missing = order.rooms.reduce((sum, room) => sum + roomMissing(room).measurements, 0);
   if (missing > 0) return { label: 'Eksik ölçü var', tone: 'missing' };
   return order.status === 'draft'
@@ -324,7 +339,7 @@ export function orderBadge(order: Pick<Order, 'status' | 'lockedAt' | 'rooms'> &
 
 /**
  * Ölçü ekranı üst çubuğunun alt satırı: "Sipariş #N · <durum> · <oda adı>".
- * Durum metni rozetle aynı (`orderBadge`: kilitliyse "Tamamlandı", eksik ölçüde "Eksik ölçü var"); sipariş
+ * Durum metni rozetle aynı (`orderBadge`: kilitliyse "Onaylandı", eksik ölçüde "Eksik ölçü var"); sipariş
  * yoksa yalnız "Ölçü alınıyor", oda seçili değilse oda adı eki düşer.
  */
 export function measurementSubtitle(order: Order | null, roomName: string | null): string {
@@ -369,12 +384,17 @@ export function isOrderCancelled(order: Partial<Pick<Order, 'cancelledAt'>> | un
   return order !== undefined && order !== null && order.cancelledAt !== undefined && order.cancelledAt !== null;
 }
 
+/** İş tamamlandı mı (MT §2): `completedAt` doluysa. Tek kaynak. */
+export function isOrderCompleted(order: Partial<Pick<Order, 'completedAt'>> | undefined | null): boolean {
+  return order !== undefined && order !== null && (order.completedAt ?? null) !== null;
+}
+
 /**
- * Açık sipariş (Teslim Revize BE): kilitli DEĞİL ve iptal DEĞİL. Müşteri kartındaki "+N açık" ve "Açık" çipi bunu
- * sayar; iptal sipariş hiçbir toplama girmez, bu fonksiyon o kural için tek yerdir (`isOrderCancelled` ile).
+ * Devam eden iş: tamamlanmamış ve iptal değil; onaylanmış iş de devam eder. Müşteri kartındaki "+N açık" ve "Açık"
+ * çipi bunu sayar. İçerik düzenlenebilir mi sorusu BU DEĞİL, `isOrderLockedOrCancelled`dır.
  */
-export function isOrderOpen(order: Pick<Order, 'lockedAt'> & Partial<Pick<Order, 'cancelledAt'>>): boolean {
-  return !isOrderLocked(order) && !isOrderCancelled(order);
+export function isOrderOpen(order: Pick<Order, 'completedAt'> & Partial<Pick<Order, 'cancelledAt'>>): boolean {
+  return !isOrderCompleted(order) && !isOrderCancelled(order);
 }
 
 /** Tutuş (düzenleme kilidi) gerektirmeyen sipariş: kilitli ya da iptal; ikisi de yazılamaz durumda. */
@@ -396,7 +416,7 @@ export function cancelledOrder(order: Order, at: string): Order {
 }
 
 /**
- * İptali geri alır: kilitliyse "Tamamlandı"ya döner (kilit, sözleşme, imza yerinde); kilitli değilse durum
+ * İptali geri alır: kilitliyse eski durumuna ("Onaylandı" ya da "Tamamlandı") döner (kilit, sözleşme, imza yerinde); kilitli değilse durum
  * `measuring` ("Ölçü alınıyor"; eksik ölçü varsa rozet zaten "Eksik ölçü var" der). İptal değilse aynı nesne döner.
  */
 export function uncancelledOrder(order: Order): Order {
@@ -417,21 +437,38 @@ export function lockedOrder(order: Order, at: string): Order {
   return order.lockedAt === null ? { ...order, lockedAt: at } : order;
 }
 
+/** İşi tamamlar; kilitli değilse aynı anda kilitler. Zaten tamamlanmışsa aynı nesne döner. */
+export function completedOrder(order: Order, at: string, kind: CompletionKind): Order {
+  return order.completedAt !== null ? order : { ...order, lockedAt: order.lockedAt ?? at, completedAt: at, completionKind: kind };
+}
+
+/** "Tamamlandıyı Geri Al": iş onaylanmış duruma döner; kilit, sözleşme ve montaj günü kalır. */
+export function reopenedCompletion(order: Order): Order {
+  return order.completedAt === null ? order : { ...order, completedAt: null, completionKind: null };
+}
+
+/** Montaj gününü yazar ya da boşaltır (`null`). Bozuk tarih ya da aynı gün: aynı nesne. */
+export function installationSet(order: Order, day: string | null): Order {
+  if (day !== null && !CALENDAR_DAY.test(day)) return order;
+  return day === order.installationOn ? order : { ...order, installationOn: day };
+}
+
 /**
  * Kilit açma (Sipariş Kilit L-d; tablet `unlockOrder` ve web paneli aynı fonksiyonu kullanır). Kilitli değilse aynı
- * nesne döner. Varsayılan: kilit kalkar, sözleşme kaydı (görüntü + imzalar) silinir. `keepContract` ve sözleşme
+ * nesne döner. Tamamlanma da kalkar (MT §2). Varsayılan: kilit kalkar, sözleşme kaydı (görüntü + imzalar) silinir. `keepContract` ve sözleşme
  * varsa: kilit kalkar, sözleşme olduğu gibi kalır ve `reopenedAt` o anı (`at`) alır.
  */
 export function unlockedOrder(order: Order, options?: { keepContract?: boolean; at?: string }): Order {
   if (order.lockedAt === null) return order;
+  const unlocked = { ...order, lockedAt: null, completedAt: null, completionKind: null };
   if (options?.keepContract === true && order.contract !== null) {
     const reopenedAt = options.at ?? new Date().toISOString();
-    return { ...order, lockedAt: null, contract: { ...order.contract, reopenedAt } };
+    return { ...unlocked, contract: { ...order.contract, reopenedAt } };
   }
-  return { ...order, lockedAt: null, contract: null };
+  return { ...unlocked, contract: null };
 }
 
-const DELIVERY_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CALENDAR_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Sipariş başlığı düzenlemesi (Web D2 §4d): teslim tarihi (`YYYY-MM-DD` ya da boş = `null`) ve not (kırpılır, boş =
@@ -439,7 +476,7 @@ const DELIVERY_DAY = /^\d{4}-\d{2}-\d{2}$/;
  * Bozuk tarih yok sayılır (değişmez).
  */
 export function editedOrderHeader(order: Order, edit: { deliveryDate: string | null; note: string | null }): Order {
-  const deliveryDate = edit.deliveryDate === null || DELIVERY_DAY.test(edit.deliveryDate) ? edit.deliveryDate : order.deliveryDate;
+  const deliveryDate = edit.deliveryDate === null || CALENDAR_DAY.test(edit.deliveryDate) ? edit.deliveryDate : order.deliveryDate;
   const note = order.lockedAt === null ? normalizeOptionalText(edit.note ?? '') : order.note;
   if (deliveryDate === order.deliveryDate && note === order.note) return order;
   return { ...order, deliveryDate, note };

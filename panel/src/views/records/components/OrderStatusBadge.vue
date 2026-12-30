@@ -3,12 +3,14 @@ import { orderBadge, type Order, type OrderBadgeTone } from '@shared/domain/orde
 import type { BadgeTone } from '@/components/shared/StatusBadge.vue'
 
 const props = defineProps<{
-  order: Pick<Order, 'status' | 'lockedAt' | 'rooms'> & Partial<Pick<Order, 'cancelledAt'>>
+  order: Pick<Order, 'status' | 'lockedAt' | 'completedAt' | 'rooms'> &
+    Partial<Pick<Order, 'cancelledAt'>>
 }>()
 
 // Tablet rozetiyle aynı durumlar; metin ve öncelik `orderBadge`de, burada yalnız renk.
 const TONES: Record<OrderBadgeTone, BadgeTone> = {
   completed: 'success',
+  approved: 'info',
   missing: 'warning',
   measuring: 'info',
   draft: 'neutral',

@@ -5,7 +5,7 @@ const TODAY = '2026-12-24';
 const CUSTOMERS = [{ id: 'ayse', name: 'Ayşe' }];
 
 function order(number: number, deliveryDate: string | null, extra: Partial<Order> = {}): Order {
-  return { id: `o${number}`, number, customerId: 'ayse', deliveryDate, archivedAt: null, lockedAt: null, cancelledAt: null, ...extra } as Order;
+  return { id: `o${number}`, number, customerId: 'ayse', deliveryDate, archivedAt: null, lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, ...extra } as Order;
 }
 
 describe('monthGridDays', () => {
@@ -41,7 +41,7 @@ describe('shiftMonth / isMonthKey', () => {
 describe('deliveryCalendar', () => {
   it('marks past open jobs overdue, but not today and not completed ones', () => {
     const { byDay } = deliveryCalendar(
-      [order(1, '2026-12-23'), order(2, TODAY), order(3, '2026-12-23', { lockedAt: '2026-12-22T10:00:00Z' })],
+      [order(1, '2026-12-23'), order(2, TODAY), order(3, '2026-12-23', { lockedAt: '2026-12-22T10:00:00Z', completedAt: '2026-12-22T10:00:00Z' })],
       CUSTOMERS,
       TODAY
     );
@@ -50,7 +50,7 @@ describe('deliveryCalendar', () => {
   });
 
   it('lists unfinished jobs before completed ones, then by number', () => {
-    const jobs = [order(1, TODAY, { lockedAt: 'x' }), order(5, TODAY), order(4, TODAY)];
+    const jobs = [order(1, TODAY, { lockedAt: 'x', completedAt: 'x' }), order(5, TODAY), order(4, TODAY)];
     expect(deliveryCalendar(jobs, CUSTOMERS, TODAY).byDay[TODAY].map((job) => job.number)).toEqual([4, 5, 1]);
   });
 
@@ -60,7 +60,7 @@ describe('deliveryCalendar', () => {
   });
 
   it('collects open jobs without a usable date, newest first', () => {
-    const jobs = [order(1, null), order(2, 'bozuk'), order(3, null, { lockedAt: 'x' })];
+    const jobs = [order(1, null), order(2, 'bozuk'), order(3, null, { lockedAt: 'x', completedAt: 'x' })];
     expect(deliveryCalendar(jobs, [], TODAY).undated).toEqual([
       { orderId: 'o2', number: 2, customerName: null, state: 'open' },
       { orderId: 'o1', number: 1, customerName: null, state: 'open' },

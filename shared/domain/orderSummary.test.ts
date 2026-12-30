@@ -81,7 +81,7 @@ function order(overrides: Partial<Order> = {}): Order {
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
-    cancelledAt: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
     contract: null,
     items: [],
     rooms: [],

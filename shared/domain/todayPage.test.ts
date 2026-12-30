@@ -41,11 +41,11 @@ it('en büyük alacaklar iş bazında, eşitse iş numarasıyla', () => {
 
 it('müşterinin açık işleri yeniden eskiye; tamamlanan, iptal ve arşivli girmez', () => {
   const order = (id: string, number: number, patch: Partial<Order> = {}) =>
-    ({ id, number, customerId: 'c1', orderDate: '2026-12-01T00:00:00.000Z', lockedAt: null, cancelledAt: null, archivedAt: null, ...patch }) as Order;
+    ({ id, number, customerId: 'c1', orderDate: '2026-12-01T00:00:00.000Z', lockedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, archivedAt: null, ...patch }) as Order;
   const orders = [
     order('a', 1),
     order('b', 2),
-    order('c', 3, { lockedAt: '2026-12-02T00:00:00.000Z' }),
+    order('c', 3, { lockedAt: '2026-12-02T00:00:00.000Z', completedAt: '2026-12-02T00:00:00.000Z' }),
     order('d', 4, { customerId: 'c2' }),
     order('e', 5, { archivedAt: '2026-12-02T00:00:00.000Z' }),
   ];

@@ -5,17 +5,19 @@ import {
 import { cancelledOrder, isOrderOpen, orderBadge, uncancelledOrder, type Order } from './order';
 
 function o(id: string, customerId: string, number: number, extra: Partial<CustomerOrderForStatus> = {}): CustomerOrderForStatus {
-  return { id, customerId, number, status: 'measuring', orderDate: '2026-12-10T10:00:00.000Z', lockedAt: null, cancelledAt: null, rooms: [], ...extra };
+  return { id, customerId, number, status: 'measuring', orderDate: '2026-12-10T10:00:00.000Z', lockedAt: null, cancelledAt: null, completedAt: null, rooms: [], ...extra };
 }
 
 describe('orderBadge önceliği ve açık/iptal', () => {
   it('İptal, kilit ve eksikten önce gelir', () => {
     expect(orderBadge(o('a', 'c', 1, { lockedAt: 'x', cancelledAt: 'y' }))).toEqual({ label: 'İptal', tone: 'cancelled' });
-    expect(orderBadge(o('a', 'c', 1, { lockedAt: 'x' })).label).toBe('Tamamlandı');
+    expect(orderBadge(o('a', 'c', 1, { lockedAt: 'x' })).label).toBe('Onaylandı');
+    expect(orderBadge(o('a', 'c', 1, { lockedAt: 'x', completedAt: 'x' })).label).toBe('Tamamlandı');
   });
-  it('isOrderOpen: kilitsiz ve iptalsiz', () => {
+  it('isOrderOpen: tamamlanmamış ve iptalsiz (onaylanmış da açık)', () => {
     expect(isOrderOpen(o('a', 'c', 1))).toBe(true);
-    expect(isOrderOpen(o('a', 'c', 1, { lockedAt: 'x' }))).toBe(false);
+    expect(isOrderOpen(o('a', 'c', 1, { lockedAt: 'x' }))).toBe(true);
+    expect(isOrderOpen(o('a', 'c', 1, { lockedAt: 'x', completedAt: 'x' }))).toBe(false);
     expect(isOrderOpen(o('a', 'c', 1, { cancelledAt: 'y' }))).toBe(false);
   });
   it('geri alma: kilitliyse kilit kalır, değilse measuring', () => {
@@ -28,7 +30,7 @@ describe('orderBadge önceliği ve açık/iptal', () => {
 
 describe('customerStatusSummaries', () => {
   const orders = [
-    o('1', 'c1', 1, { lockedAt: 'x' }),
+    o('1', 'c1', 1, { lockedAt: 'x', completedAt: 'x' }),
     o('2', 'c1', 2),
     o('3', 'c1', 3, { cancelledAt: 'y' }),
     o('4', 'c2', 1, { cancelledAt: 'y' }),
@@ -62,14 +64,14 @@ describe('customerStatusSummaries', () => {
 describe('groupCustomers (Müşteri Gruplama §1)', () => {
   const customers = ['yeni', 'iptal', 'karisik', 'bitti', 'acik', 'bitti2'].map((id) => ({ id }));
   const summaries = customerStatusSummaries([
-    o('1', 'iptal', 1, { lockedAt: 'x' }),
+    o('1', 'iptal', 1, { lockedAt: 'x', completedAt: 'x' }),
     o('2', 'iptal', 2, { cancelledAt: 'y' }),
     o('3', 'karisik', 1), // eski iş açık
-    o('4', 'karisik', 2, { lockedAt: 'x' }), // yeni iş tamamlanmış
+    o('4', 'karisik', 2, { lockedAt: 'x', completedAt: 'x' }), // yeni iş tamamlanmış
     o('5', 'bitti', 1, { cancelledAt: 'y' }),
-    o('6', 'bitti', 2, { lockedAt: 'x' }),
+    o('6', 'bitti', 2, { lockedAt: 'x', completedAt: 'x' }),
     o('7', 'acik', 1),
-    o('8', 'bitti2', 1, { lockedAt: 'x' }),
+    o('8', 'bitti2', 1, { lockedAt: 'x', completedAt: 'x' }),
   ]);
   const ids = (list: readonly { key: string; customers: { id: string }[] }[]) =>
     list.map((group) => [group.key, group.customers.map((c) => c.id)]);
@@ -93,9 +95,9 @@ describe('groupCustomers (Müşteri Gruplama §1)', () => {
 
   it('işler: her iş tek grupta, sıra korunur, boş grup yok', () => {
     const jobs = [
-      { order: o('a', 'c', 4, { lockedAt: 'x' }) },
+      { order: o('a', 'c', 4, { lockedAt: 'x', completedAt: 'x' }) },
       { order: o('b', 'c', 3) },
-      { order: o('c', 'c', 2, { lockedAt: 'x', cancelledAt: 'y' }) },
+      { order: o('c', 'c', 2, { lockedAt: 'x', completedAt: 'x', cancelledAt: 'y' }) },
       { order: o('d', 'c', 1) },
     ];
     const shape = groupJobs(jobs).map((g) => [g.label, g.jobs.map((j) => j.order.id)]);

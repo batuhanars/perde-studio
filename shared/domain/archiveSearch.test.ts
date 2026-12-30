@@ -63,7 +63,7 @@ function order(id: string, customerId: string, number: number, orderDate: Date, 
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
-    cancelledAt: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
     contract: null,
     items: [],
     rooms,
@@ -300,10 +300,10 @@ describe('arşiv görünümü (A-e)', () => {
       view: 'archived' as const,
       customers: [customer('m1', 'Bir', '1', { archivedAt: at }), customer('m2', 'Iki', '2', { archivedAt: at }), customer('m3', 'Uc', '3')],
       orders: [
-        order('biten', 'm1', 1, new Date(2026, 9, 5), [], { archivedAt: at, lockedAt: at }),
+        order('biten', 'm1', 1, new Date(2026, 9, 5), [], { archivedAt: at, lockedAt: at, completedAt: at }),
         order('acik', 'm2', 2, new Date(2026, 9, 5), [], { archivedAt: at }),
         order('iptal', 'm3', 3, new Date(2026, 9, 5), [], { archivedAt: at, cancelledAt: at }),
-        order('aktif', 'm3', 4, new Date(2026, 9, 6), [], { lockedAt: at }),
+        order('aktif', 'm3', 4, new Date(2026, 9, 6), [], { lockedAt: at, completedAt: at }),
       ],
     };
     const ids = (status: 'open' | 'completed' | 'cancelled') => {

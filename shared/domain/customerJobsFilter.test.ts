@@ -27,7 +27,7 @@ function job(number: number, extra: Partial<Order> = {}): Order {
 const LOCKED = '2026-12-06T10:00:00.000Z';
 const JOBS = [
   job(12, { rooms: [room('Salon', 'f1')] }),
-  job(2, { lockedAt: LOCKED, rooms: [room('Yatak Odası')] }),
+  job(2, { lockedAt: LOCKED, completedAt: LOCKED, rooms: [room('Yatak Odası')] }),
   job(3, { lockedAt: LOCKED, cancelledAt: LOCKED }),
   job(4, { cancelledAt: LOCKED, rooms: [room('ÇOCUK ODASI')] }),
   job(5),

@@ -53,7 +53,7 @@ function order(number: number, orderDate: string, price: number | null, extra: P
     depositMethod: null,
     payments: [],
     lockedAt: null,
-    cancelledAt: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
     contract: null,
     items: [],
     rooms: [room([layer(`l${number}`, price === null ? null : 1, price)])],
@@ -61,7 +61,7 @@ function order(number: number, orderDate: string, price: number | null, extra: P
   } as Order;
 }
 
-const locked = (day: string) => ({ lockedAt: `${day}T09:00:00.000Z` });
+const locked = (day: string) => ({ lockedAt: `${day}T09:00:00.000Z`, completedAt: `${day}T09:00:00.000Z` });
 const payment = (id: string, paidOn: string, amount: number, method: 'cash' | 'transfer' | 'card' | null = 'cash') => ({ id, paidOn, amount, method });
 
 const CUSTOMERS = [

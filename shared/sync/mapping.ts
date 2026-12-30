@@ -83,6 +83,7 @@ const TIMESTAMP_COLUMNS: ReadonlySet<string> = new Set([
   'order_date',
   'locked_at',
   'cancelled_at',
+  'completed_at',
   'customer_signed_at',
   'seller_signed_at',
   'reopened_at',

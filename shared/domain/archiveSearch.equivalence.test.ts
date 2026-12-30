@@ -168,7 +168,7 @@ function orderOf(id: string, customerId: string, number: number, orderDate: stri
     deposit: null,
     depositMethod: null, payments: [],
     lockedAt: null,
-    cancelledAt: null,
+    cancelledAt: null, installationOn: null, completedAt: null, completionKind: null,
     contract: null,
     items: [],
     rooms,

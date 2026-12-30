@@ -1,6 +1,6 @@
 import { daysBetween } from './accounting';
 import { docLine } from './document';
-import { isOrderCancelled, isOrderLocked, isOrderOpen, type Order } from './order';
+import { isOrderCancelled, isOrderLocked, isOrderLockedOrCancelled, isOrderOpen, type Order } from './order';
 import type { OrderMoney, SummaryRow } from './orderSummary';
 import { supplySizeText } from './supplierSheet';
 
@@ -8,7 +8,7 @@ import { supplySizeText } from './supplierSheet';
 
 /** İş tamamlanabilir mi: açık, arşivsiz ve müşterisi arşivde değil. */
 export function canCompleteJob(order: Order, customerArchived: boolean): boolean {
-  return isOrderOpen(order) && order.archivedAt === null && !customerArchived;
+  return !isOrderLockedOrCancelled(order) && order.archivedAt === null && !customerArchived;
 }
 
 /** İşte ölçü ya da aksesuar var mı; boş işte telefonda tamamlama düğmesi çizilmez. */
@@ -27,7 +27,7 @@ export function paidPercent({ grandTotal, remaining }: Pick<OrderMoney, 'grandTo
   return Math.min(100, Math.max(0, ((grandTotal - remaining) / grandTotal) * 100));
 }
 
-/** Teslime kalan gün (geçtiyse eksi); tarih yoksa ya da iş açık değilse `null`. */
+/** Teslime kalan gün (geçtiyse eksi); tarih yoksa ya da iş bitmiş / iptal ise `null`. */
 export function deliveryDaysLeft(order: Order, today: string): number | null {
   if (order.deliveryDate === null || !isOrderOpen(order)) return null;
   return daysBetween(today, order.deliveryDate);

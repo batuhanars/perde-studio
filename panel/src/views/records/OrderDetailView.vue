@@ -4,7 +4,7 @@ import {
   cancelledLabel,
   formatOrderDate,
   formatOrderNumber,
-  isOrderOpen,
+  isOrderLockedOrCancelled,
   lockedLabel,
 } from '@shared/domain/order'
 import { formatDeliveryDate, summarySubtitle } from '@shared/domain/orderSummary'
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
               >
                 <Ruler aria-hidden="true" />
                 {{
-                  order.rooms.length === 0 && isOrderOpen(order)
+                  order.rooms.length === 0 && !isOrderLockedOrCancelled(order)
                     ? $t('light.measure.start')
                     : $t('records.order.openMeasure')
                 }}

@@ -1,6 +1,6 @@
 import type { DateRange } from './archiveSearch';
 import type { CustomerFilter } from './customer';
-import { isOrderCancelled, isOrderLocked, isOrderOpen, orderBadge, type Order, type OrderBadge } from './order';
+import { isOrderCancelled, isOrderCompleted, isOrderOpen, orderBadge, type Order, type OrderBadge } from './order';
 import { deliveryDateFromPicker } from './orderSummary';
 
 /**
@@ -18,7 +18,7 @@ export const CUSTOMER_STATUS_FILTERS: readonly { value: CustomerStatusFilter; la
   { value: 'cancelled', label: 'İptal' },
 ];
 
-export type CustomerOrderForStatus = Pick<Order, 'id' | 'customerId' | 'orderDate' | 'number' | 'status' | 'lockedAt' | 'cancelledAt' | 'rooms'>;
+export type CustomerOrderForStatus = Pick<Order, 'id' | 'customerId' | 'orderDate' | 'number' | 'status' | 'lockedAt' | 'completedAt' | 'cancelledAt' | 'rooms'>;
 
 export interface CustomerStatusSummary {
   /** Son sipariş: en yeni oluşturulan (gün yeniden eskiye, aynı günde numara büyük). */
@@ -65,11 +65,11 @@ export function matchesCustomerStatus(summary: CustomerStatusSummary | undefined
 }
 
 /** Tek işin durum çipine uyması (müşteri detayındaki iş süzmesi de bunu kullanır). */
-export function matchesOrderStatus(order: Partial<Pick<Order, 'cancelledAt'>> & Pick<Order, 'lockedAt'>, filter: CustomerStatusFilter): boolean {
+export function matchesOrderStatus(order: Partial<Pick<Order, 'cancelledAt'>> & Pick<Order, 'completedAt'>, filter: CustomerStatusFilter): boolean {
   if (filter === 'all') return true;
   if (filter === 'open') return isOrderOpen(order);
   if (filter === 'cancelled') return isOrderCancelled(order);
-  return isOrderLocked(order) && !isOrderCancelled(order);
+  return isOrderCompleted(order) && !isOrderCancelled(order);
 }
 
 /** Kartta son sipariş rozetinin yanındaki "+N açık" metni; N = 0 ise `null`. */

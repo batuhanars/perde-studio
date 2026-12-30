@@ -2,6 +2,7 @@ import { applyRowOps } from './applyRowOps';
 import type { Db, SqlValue } from '@shared/persistence/db';
 import type { RowOp } from './diff';
 import { loadAll } from './loadAll';
+import { completeLegacyLocks } from './legacyLocks';
 import { CURRENT_SCHEMA_VERSION, migrate, readUserVersion } from './migrations';
 import { TABLE_COLUMNS, TABLES_PARENT_FIRST, type TableName } from '@shared/persistence/rows';
 import { openNodeDb } from './testing/nodeDb';
@@ -92,9 +93,10 @@ function dumpOf(db: Db, table: TableName): Row[] {
 
 describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
   it('v26 gerçekçi veri -> v27: satır sayıları tablo tablo eşit, her değer aynı, order_id doğru', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(31);
+    expect(CURRENT_SCHEMA_VERSION).toBe(32);
     const expected = seedV27();
     const db = v26From(expected);
+    completeLegacyLocks(expected); // v32 eski kilit kuralı iki tarafta da
     expect(readUserVersion(db)).toBe(26);
     const mainCountsBefore = Object.fromEntries(
       TABLES_PARENT_FIRST.filter((table) => !(table in PRICE_TABLES) && table !== 'brands').map((table) => [table, countOf(db, table)]),
@@ -102,7 +104,7 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
     expect(TABLES_PARENT_FIRST).toHaveLength(23);
     for (const table of TABLES_PARENT_FIRST) {
       expect(countOf(db, table)).toBe(countOf(expected, table));
@@ -242,6 +244,7 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
     const native = seedV27();
     const migrated = v26From(native);
     migrate(migrated);
+    completeLegacyLocks(native);
 
     const expected = loadAll(native);
     const actual = loadAll(migrated);
@@ -258,7 +261,7 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
     expect(actual.fabrics[0]).toMatchObject({ unitPrice: 120.5, priceUpdatedAt: '2026-11-20T08:00:00.000Z', lastUsedAt: '2026-11-25T08:00:00.000Z' });
     expect(actual.productVariants[0].unitPrice).toBe(80);
     const locked = actual.orders.find((candidate) => candidate.id === IDS.order2)!;
-    expect(locked.lockedAt).toBe('2026-11-29T12:00:00.000Z');
+    expect(locked.lockedAt).toBeNull(); // eksik, sözleşmesiz eski kilit açılır (MT §8)
     expect(locked).toMatchObject({ discountPercent: 10, deposit: 1000, depositMethod: 'transfer' });
     // silinmiş satırlar yüklenmez
     expect(order.rooms[0].windows.map((win) => win.id)).toEqual([IDS.window]);
@@ -270,12 +273,12 @@ describe('migration v27 (Senkron K4b2): fiyat tabloları ve order_id', () => {
     migrate(db);
     const first = TABLES_PARENT_FIRST.map((table) => dumpOf(db, table));
     migrate(db);
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
     expect(TABLES_PARENT_FIRST.map((table) => dumpOf(db, table))).toStrictEqual(first);
 
     const empty = openNodeDb();
     migrate(empty);
-    expect(readUserVersion(empty)).toBe(31);
+    expect(readUserVersion(empty)).toBe(32);
     for (const table of TABLES_PARENT_FIRST) expect(countOf(empty, table)).toBe(0);
   });
 

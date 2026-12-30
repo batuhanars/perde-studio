@@ -65,14 +65,14 @@ function v18Db(file?: string): Db {
 
 describe('migration v19 (Teslim Revize V)', () => {
   it('sürüm 19; yeni ayar alanları null, tablo boş, mevcut satırlar ve FK sağlam', () => {
-    expect(CURRENT_SCHEMA_VERSION).toBe(31);
+    expect(CURRENT_SCHEMA_VERSION).toBe(32);
     const db = v18Db();
     const layersBefore = db.all<Row>('SELECT * FROM product_layers ORDER BY id');
     const addonsBefore = db.all<Row>('SELECT * FROM layer_addons ORDER BY id');
 
     migrate(db);
 
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
     expect(db.all<Row>("SELECT * FROM shop_settings WHERE id = 'shop'")[0]).toMatchObject({
       fabric_allowance_cm: 20,
       shop_name: 'Perde Evi',
@@ -103,7 +103,7 @@ describe('migration v19 (Teslim Revize V)', () => {
     migrate(db);
     const first = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(31);
+    expect(readUserVersion(db)).toBe(32);
     expect(dump(db)).toBe(first);
   });
 
@@ -184,7 +184,7 @@ describe('migration v19 (Teslim Revize V)', () => {
       const candidate = openNodeDb(file);
       try {
         expect(inspectBackup(candidate)).toMatchObject({ ok: true, customerCount: 1, orderCount: 1 });
-        expect(readUserVersion(candidate)).toBe(31);
+        expect(readUserVersion(candidate)).toBe(32);
         const text = dump(candidate);
         expect(text).not.toContain('gizli-model');
         expect(text).toContain('canli-model');

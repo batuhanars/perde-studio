@@ -44,7 +44,7 @@ function room(): Room {
 }
 
 function order(number: number, extra: Partial<Order>): Order {
-  return { ...newOrder({ id: `o${number}`, customerId: 'c1', number, orderDate: '2026-12-05T12:00:00' }), lockedAt: '2026-12-06T22:00:00.000Z', ...extra };
+  return { ...newOrder({ id: `o${number}`, customerId: 'c1', number, orderDate: '2026-12-05T12:00:00' }), lockedAt: '2026-12-06T22:00:00.000Z', completedAt: '2026-12-06T22:00:00.000Z', ...extra };
 }
 
 const ORDERS: Order[] = [

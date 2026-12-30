@@ -211,7 +211,8 @@ describe('sözleşme kalıcılığı (Sözleşme + İmza C2)', () => {
     restoreFromFile(live, path.join(tmpDir, 'v7.db'), T0);
     reloadFromDb();
 
-    expect(ms().orders[0].lockedAt).toBe(T0);
+    // Boş, sözleşmesiz eski kilitli iş v32'de açılır (MT §8).
+    expect(ms().orders[0].lockedAt).toBeNull();
     expect(ms().orders[0].contract).toBeNull();
     expect(cat().contractClauses).toHaveLength(1);
   });

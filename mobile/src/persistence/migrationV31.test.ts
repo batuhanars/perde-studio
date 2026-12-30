@@ -41,9 +41,9 @@ describe('migration v31 (Ürün Takibi)', () => {
        INSERT INTO order_items (id, order_id, sort_index, name, unit, updated_at) VALUES ('i', 'o', 0, 'K', 'adet', '${NOW}');`,
     );
     migrate(db);
-    expect(CURRENT_SCHEMA_VERSION).toBe(31);
-    expect(CLOUD_SCHEMA_VERSION).toBe(31);
-    expect(readUserVersion(db)).toBe(31);
+    expect(CURRENT_SCHEMA_VERSION).toBe(32);
+    expect(CLOUD_SCHEMA_VERSION).toBe(32);
+    expect(readUserVersion(db)).toBe(32);
     for (const table of TABLES) {
       expect(db.all<{ name: string }>(`PRAGMA table_info(${table})`).map((column) => column.name)).toContain('supply_ordered_at');
     }
@@ -69,13 +69,14 @@ describe('migration v31 (Ürün Takibi)', () => {
       const source = migrated();
       // Güncel kapıdan yazılan fixture'dan v31 sütunlarını kaldır: gerçek bir v30 dosyası.
       for (const table of TABLES) source.exec(`ALTER TABLE ${table} DROP COLUMN supply_ordered_at`);
+      for (const column of ['installation_on', 'completed_at', 'completion_kind']) source.exec(`ALTER TABLE orders DROP COLUMN ${column}`);
       source.exec('PRAGMA user_version = 30');
       writeBackupFile(source, file, NOW);
 
       const candidate = openNodeDb(file);
       open.push(candidate);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true });
-      expect(readUserVersion(candidate)).toBe(31);
+      expect(readUserVersion(candidate)).toBe(32);
       candidate.close();
       open.pop();
 
