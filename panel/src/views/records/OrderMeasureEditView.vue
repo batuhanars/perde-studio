@@ -606,7 +606,6 @@ onBeforeUnmount(() => {
                 :selected-window-id="selectedWindow?.id ?? null"
                 :selected-target="selectedTarget"
                 :read-only="editor.readOnly.value"
-                @add-window="addWindow"
                 @select-window="selectWindow"
                 @product-click="openQuickMenu"
                 @move-window="moveWindow"

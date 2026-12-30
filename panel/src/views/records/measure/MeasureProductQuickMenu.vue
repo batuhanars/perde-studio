@@ -146,8 +146,6 @@ function setSize(axis: 'width' | 'height', value: Measurement): void {
     setProductSizeInRooms(rooms, props.win.id, entry.id, axis, value, props.catalog),
   )
 }
-const chipValue = (chip: { value: Measurement; fromWindow: boolean }): Measurement =>
-  chip.fromWindow ? null : chip.value
 
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape') return
@@ -292,7 +290,8 @@ onMounted(() => root.value?.focus())
           }}
         </p>
         <MeasureNumberInput
-          :model-value="chipValue(chips.width)"
+          :model-value="chips.width.value"
+          :derived="chips.width.fromWindow"
           :label="`${title} ${chips.height === null ? $t('records.measureEdit.products.length') : $t('records.measureEdit.width')}`"
           suffix="cm"
           @commit="(value) => setSize('width', value)"
@@ -303,7 +302,8 @@ onMounted(() => root.value?.focus())
           {{ $t('records.measureEdit.products.height') }}
         </p>
         <MeasureNumberInput
-          :model-value="chipValue(chips.height)"
+          :model-value="chips.height.value"
+          :derived="chips.height.fromWindow"
           :label="`${title} ${$t('records.measureEdit.products.height')}`"
           suffix="cm"
           @commit="(value) => setSize('height', value)"

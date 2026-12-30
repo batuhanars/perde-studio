@@ -17,6 +17,8 @@ const props = defineProps<{
   mode?: 'measure' | 'money'
   /** `neutral`: boş değer kehribar `?` değil nötr (isteğe bağlı ölçü, tablet `sizeChipTone`). */
   tone?: 'amber' | 'neutral'
+  /** Değer yazılmadı, başka yerden geldi (pencere, öteki fon): soluk görünür, dokunulmadıkça yazılmaz. */
+  derived?: boolean
 }>()
 const emit = defineEmits<{ commit: [value: number | null] }>()
 
@@ -55,6 +57,17 @@ function commit(): void {
   invalid.value = false
   if (result.value !== props.modelValue) emit('commit', result.value)
   text.value = toText(result.value)
+  // Silinen kutu yine kaynaktan gelen değeri gösterir.
+  if (result.value === null) {
+    void nextTick(() => {
+      if (props.derived && text.value === '') text.value = toText(props.modelValue)
+    })
+  }
+}
+
+function onFocus(): void {
+  focused.value = true
+  if (props.derived) input.value?.select()
 }
 
 function onBlur(): void {
@@ -81,9 +94,10 @@ defineExpose({ focus: () => input.value?.focus() })
       :class="[
         invalid ? 'border-destructive text-destructive' : '',
         suffix ? 'pr-9' : '',
+        derived && !focused ? 'text-text-secondary' : '',
         !invalid && modelValue === null && tone !== 'neutral' ? 'bg-amber-50' : '',
       ]"
-      @focus="focused = true"
+      @focus="onFocus"
       @blur="onBlur"
       @keydown.enter.prevent="commit"
     />

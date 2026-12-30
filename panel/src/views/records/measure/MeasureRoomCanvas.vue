@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CircleHelp, Plus, X } from 'lucide-vue-next'
+import { CircleHelp, X } from 'lucide-vue-next'
 import type { ShopSettings } from '@shared/domain/catalog'
 import { formatMeasurement } from '@shared/domain/measurement'
 import {
@@ -36,7 +36,6 @@ const props = defineProps<{
   readOnly: boolean
 }>()
 const emit = defineEmits<{
-  addWindow: []
   selectWindow: [windowId: string]
   selectTarget: [target: MeasureTarget]
   commitWidth: [windowId: string, segmentId: string, value: number | null]
@@ -639,24 +638,6 @@ function targetLabel(
         @keydown="onEditKeydown"
         @blur="onEditBlur"
       />
-    </div>
-
-    <div
-      v-if="boxes.length === 0"
-      class="panzoom-exclude absolute inset-0 flex flex-col items-center justify-center gap-3"
-      data-testid="canvas-empty"
-    >
-      <p class="text-muted-foreground text-[15px] font-medium">
-        {{ $t('records.measureEdit.canvas.emptyRoom') }}
-      </p>
-      <Button
-        v-if="!readOnly"
-        variant="outline"
-        class="border-add-border bg-add-bg text-primary-hover hover:bg-accent h-[54px] gap-2 rounded-xl border-2 border-dashed px-8 text-[17px] font-bold"
-        @click="emit('addWindow')"
-      >
-        <Plus class="size-5" />{{ $t('records.measureEdit.structure.addWindow') }}
-      </Button>
     </div>
 
     <!-- Yakınlaştırma düğmeleri (tablet `ZoomControls`): dikey + / − / SIĞDIR, 52 px hücre. -->
