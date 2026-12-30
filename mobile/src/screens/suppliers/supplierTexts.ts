@@ -26,7 +26,7 @@ export const SUPPLIER_TEXT = {
   brandSearch: 'Marka ara',
   noBrands: 'Henüz marka yok. Markalar katalogda eklenir.',
   noBrandMatch: 'Bu aramayla eşleşen marka yok.',
-  moves: (brand: string, supplier: string) => `${brand} · Şu an: ${supplier}. Kaydedince buraya geçer.`,
+  moves: (brand: string, supplier: string) => `${brand} · Şu an: ${supplier} · Kaydedince buraya geçer`,
   sameName: (name: string) => `Bu adla tedarikçi var: ${name}.`,
   archive: 'Arşivle',
   restore: 'Arşivden Çıkar',
