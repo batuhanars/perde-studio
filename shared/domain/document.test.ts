@@ -231,7 +231,7 @@ describe('buildOrderDocument', () => {
     expect(quote.header.date).toBe('12.10.2026');
     expect(quote.delivery).toBe('—');
     expect(buildOrderDocument(build({ deliveryDate: '2026-11-05' }), 'quote').delivery).toBe('05.11.2026');
-    expect(quote.counts).toBe('3 oda · 5 pencere');
+    expect(quote.counts).toBe('2 oda · 3 pencere'); // basılmayan oda ve pencere sayılmaz
     expect(quote.header).not.toHaveProperty('orderNumber');
   });
 

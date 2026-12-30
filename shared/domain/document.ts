@@ -212,7 +212,7 @@ interface DocumentCommon {
   header: DocHeader;
   /** `GG.AA.YYYY` ya da "—". */
   delivery: string;
-  /** "N oda · N pencere" (siparişin tamamı). */
+  /** "N oda · N pencere": yalnız belgede basılanlar. */
   counts: string;
   /** Sipariş notu (A-e); boşsa `null` ve blok basılmaz. Model no basılmaz. */
   note: string | null;
@@ -496,7 +496,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
     };
   });
 
-  const windowCount = order.rooms.reduce((sum, room) => sum + room.windows.length, 0);
+  const windowCount = pricedRooms.reduce((sum, room) => sum + room.windows.length, 0);
   const common: DocumentCommon = {
     fileName: documentFileName(kind, input.customer?.name ?? null, input.sequence ?? 1, order.number),
     header: {
@@ -508,7 +508,7 @@ export function buildOrderDocument(input: OrderDocumentInput, kind: DocumentKind
       date: documentDate(order.lockedAt ?? input.at),
     },
     delivery: formatDeliveryDate(order.deliveryDate),
-    counts: `${order.rooms.length} oda · ${windowCount} pencere`,
+    counts: `${pricedRooms.length} oda · ${windowCount} pencere`,
     note: order.note,
   };
 
