@@ -3122,7 +3122,7 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Siparişe dahil olmayan ürün teklifte yok (satır, çizim); imzalanmış sözleşmeler olduğu gibi kalır
 - [x] Arşivde durum süzgeci ve grupları (panelde denendi)
 - [ ] Üçü tablette denenir (1.0.43 ile)
-- [ ] MT1: montaj ve tamamlandı, veri + kurallar + sunucu (`contracts/MONTAJ_VE_TAMAMLANDI_CONTRACT.md`)
+- [x] MT1: montaj ve tamamlandı, veri + kurallar + sunucu (`contracts/MONTAJ_VE_TAMAMLANDI_CONTRACT.md`)
 - [ ] MT2: montaj ve tamamlandı, panel
 - [ ] MT3: montaj ve tamamlandı, tablet + telefon
 - [ ] TD: tedarikçiler, panel (`contracts/TEDARIKCI_CONTRACT.md`)
