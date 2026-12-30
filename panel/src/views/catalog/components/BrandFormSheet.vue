@@ -163,13 +163,6 @@ async function save(): Promise<void> {
 </script>
 
 <template>
-  <SupplierFormSheet
-    v-model:open="newSupplierOpen"
-    :supplier="null"
-    :suppliers="suppliers"
-    :prefill="supplierPrefill"
-    @saved="(id) => (supplierChoice = id)"
-  />
   <Sheet :open="open" @update:open="(value) => emit('update:open', value)">
     <SheetContent
       side="right"
@@ -247,4 +240,12 @@ async function save(): Promise<void> {
       </form>
     </SheetContent>
   </Sheet>
+  <!-- Marka formundan sonra gelmeli: sonra yazılan pencere üstte açılır. -->
+  <SupplierFormSheet
+    v-model:open="newSupplierOpen"
+    :supplier="null"
+    :suppliers="suppliers"
+    :prefill="supplierPrefill"
+    @saved="(id) => (supplierChoice = id)"
+  />
 </template>
