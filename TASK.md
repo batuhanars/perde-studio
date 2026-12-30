@@ -3128,3 +3128,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] TD: tedarikçiler, panel (`contracts/TEDARIKCI_CONTRACT.md`)
 
 - [x] BO1: beklemede, kapora tarihi, fiyatsız işte para, raporda ön ödeme (`contracts/BEKLEMEDE_VE_ON_ODEME_CONTRACT.md`)
+- [ ] TM1: takvimde montaj işe yazılır, montaj saati, montaj satırında arama (`contracts/TAKVIM_MONTAJ_CONTRACT.md`)
