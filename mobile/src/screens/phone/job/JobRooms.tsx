@@ -84,7 +84,7 @@ export function JobRooms({ order, frozen }: { order: Order; frozen: boolean }) {
             {notIncluded.map((group) => (
               <ItemRow
                 key={group.layerId}
-                title={`${group.base.roomName} · ${group.base.label} · ${sizeText(group.base)}`}
+                title={`${group.base.label} · ${sizeText(group.base)}`}
                 detail={detailText(group.base)}
               />
             ))}

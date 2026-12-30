@@ -99,7 +99,7 @@ function detail(row: SummaryRow): string {
     <div class="divide-y border-b">
       <div v-for="group in notIncluded" :key="group.layerId" class="py-2.5">
         <p class="text-foreground font-semibold break-words">
-          {{ group.base.roomName }} · {{ group.base.label }} · {{ sizeText(group.base) }}
+          {{ group.base.label }} · {{ sizeText(group.base) }}
         </p>
         <p class="text-muted-foreground text-sm break-words">{{ detail(group.base) }}</p>
       </div>
