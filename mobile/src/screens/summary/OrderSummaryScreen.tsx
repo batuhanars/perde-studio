@@ -175,17 +175,18 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
       {reopenNotice !== null && <ReopenedNotice text={reopenNotice} strip />}
 
       {stacked ? (
-        <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>
+        <ScrollView keyboardShouldPersistTaps="handled" className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>
           <InstallationPanel order={order} card />
           {listSection}
           <MoneyCard order={order} />
         </ScrollView>
       ) : (
         <View className="min-h-0 flex-1 flex-row gap-4 px-5 pt-4">
-          <ScrollView className="min-w-0 flex-1" contentContainerStyle={{ paddingBottom: bottomPadding }}>
+          <ScrollView keyboardShouldPersistTaps="handled" className="min-w-0 flex-1" contentContainerStyle={{ paddingBottom: bottomPadding }}>
             {listSection}
           </ScrollView>
           <ScrollView
+            keyboardShouldPersistTaps="handled"
             style={{ width: cardWidth, flexGrow: 0, flexShrink: 0 }}
             contentContainerStyle={{ gap: 16, paddingBottom: bottomPadding }}
           >
