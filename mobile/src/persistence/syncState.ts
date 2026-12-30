@@ -103,6 +103,11 @@ export function readLiveCounts(db: Db): { customers: number; orders: number } {
   return { customers: count('customers'), orders: count('orders') };
 }
 
+/** Marka satırı henüz buluta gönderilmedi mi (tedarikçi bağı sunucuda marka ister). */
+export function isBrandPending(db: Db, brandId: string): boolean {
+  return db.all<{ one: number }>('SELECT 1 AS one FROM brands WHERE id = ? AND sync_pending = 1 LIMIT 1', [brandId]).length > 0;
+}
+
 /** Müşteri satırı henüz buluta gönderilmedi mi (randevu kaydı sunucuda müşteri ister). */
 export function isCustomerPending(db: Db, customerId: string): boolean {
   return db.all<{ one: number }>('SELECT 1 AS one FROM customers WHERE id = ? AND sync_pending = 1 LIMIT 1', [customerId]).length > 0;

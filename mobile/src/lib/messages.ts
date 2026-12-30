@@ -38,6 +38,11 @@ export const MESSAGES = {
   calendarDone: 'Yapıldı olarak işaretlendi.',
   calendarUndone: 'Yapılmadı olarak işaretlendi.',
   calendarDeleted: 'Takvim kaydı silindi.',
+  supplierAdded: 'Tedarikçi eklendi.',
+  supplierSaved: 'Tedarikçi kaydedildi.',
+  supplierArchived: 'Tedarikçi arşivlendi.',
+  supplierRestored: 'Tedarikçi arşivden çıkarıldı.',
+  supplierDeleted: 'Tedarikçi silindi.',
 } as const;
 
 /** `number`: `formatOrderNumber` çıktısı. */

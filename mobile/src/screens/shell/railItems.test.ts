@@ -5,6 +5,7 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customers')).toBe('customers');
     expect(activeRailItem('/calendar')).toBe('calendar');
     expect(activeRailItem('/catalog')).toBe('catalog');
+    expect(activeRailItem('/suppliers')).toBe('suppliers');
     expect(activeRailItem('/archive')).toBe('archive');
     expect(activeRailItem('/report')).toBe('report');
     expect(activeRailItem('/settings')).toBe('settings');
@@ -25,9 +26,9 @@ describe('activeRailItem', () => {
     expect(activeRailItem('/customersX')).toBeNull();
   });
 
-  it('sıra: Müşteriler · Takvim · Ürün Takibi · Katalog · Arşiv · Rapor · Ayarlar', () => {
-    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Takvim', 'Ürün Takibi', 'Katalog', 'Arşiv', 'Rapor', 'Ayarlar']);
-    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/calendar', '/supply', '/catalog', '/archive', '/report', '/settings']);
+  it('sıra: Müşteriler · Takvim · Ürün Takibi · Katalog · Tedarikçiler · Arşiv · Rapor · Ayarlar', () => {
+    expect(RAIL_ITEMS.map((item) => item.label)).toEqual(['Müşteriler', 'Takvim', 'Ürün Takibi', 'Katalog', 'Tedarikçiler', 'Arşiv', 'Rapor', 'Ayarlar']);
+    expect(RAIL_ITEMS.map((item) => item.href)).toEqual(['/customers', '/calendar', '/supply', '/catalog', '/suppliers', '/archive', '/report', '/settings']);
   });
 });
 

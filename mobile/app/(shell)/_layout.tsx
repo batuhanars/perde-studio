@@ -38,6 +38,7 @@ export default function ShellLayout() {
         <Stack.Screen name="calendar/index" options={{ animation: 'none' }} />
         <Stack.Screen name="supply/index" options={{ animation: 'none' }} />
         <Stack.Screen name="catalog/index" options={{ animation: 'none' }} />
+        <Stack.Screen name="suppliers/index" options={{ animation: 'none' }} />
         <Stack.Screen name="archive/index" options={{ animation: 'none' }} />
         <Stack.Screen name="report/index" options={{ animation: 'none' }} />
         <Stack.Screen name="settings/index" options={{ animation: 'none' }} />

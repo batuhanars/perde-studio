@@ -1,11 +1,15 @@
 import { getAppDb } from '../persistence/startPersistence';
-import { isCustomerPending } from '../persistence/syncState';
+import { isBrandPending, isCustomerPending } from '../persistence/syncState';
 import { syncWithTimeout as sync } from './syncWithTimeout';
 
-/** Sunucuya müşteri kimliğiyle yazmadan önce (randevu) kullanılan iki soru. */
+/** Sunucuya müşteri ya da marka kimliğiyle yazmadan önce (randevu, tedarikçi) kullanılan sorular. */
 
 export function isCustomerUnsent(customerId: string): boolean {
   return isCustomerPending(getAppDb(), customerId);
+}
+
+export function isBrandUnsent(brandId: string): boolean {
+  return isBrandPending(getAppDb(), brandId);
 }
 
 const WAIT_MS = 10_000;

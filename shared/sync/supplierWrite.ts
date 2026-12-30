@@ -3,7 +3,7 @@ import type { CloudRow, PulledPayload } from './mapping';
 import type { PushPayload } from './pushPayload';
 
 /**
- * Tedarikçi satırları (TD, yalnız web paneli). Tabletin yerel şemasında `suppliers` ve `brands.supplier_id` YOKTUR:
+ * Tedarikçi satırları (TD; web paneli ve tablet TT1). Tabletin yerel şemasında `suppliers` ve `brands.supplier_id` YOKTUR:
  * bu yüzden `toCloud` / `fromCloud` yolundan geçmez, bulut satırıyla doğrudan okunur ve yazılır.
  */
 

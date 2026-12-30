@@ -3130,4 +3130,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] BO1: beklemede, kapora tarihi, fiyatsız işte para, raporda ön ödeme (`contracts/BEKLEMEDE_VE_ON_ODEME_CONTRACT.md`)
 - [x] TM1: takvimde montaj işe yazılır, montaj saati, montaj satırında arama (`contracts/TAKVIM_MONTAJ_CONTRACT.md`)
 - [x] IM1: tablet ve telefonda işlem mesajı (`contracts/ISLEM_MESAJI_CONTRACT.md`)
-- [ ] TT1: tablette Tedarikçiler ekranı (`contracts/TABLET_TEDARIKCI_CONTRACT.md`)
+- [x] TT1: tablette Tedarikçiler ekranı (`contracts/TABLET_TEDARIKCI_CONTRACT.md`)

@@ -6,7 +6,7 @@ import type { Brand } from './brand';
 
 /**
  * Tedarikçi (TD): perdeci firma ve vergi bilgisini bir kez kaydeder, birden çok marka aynı tedarikçiye bağlanır.
- * Yönetim yalnız web panelinde; tablete inmez. Bağlı markanın `supplierName` / telefon / e-posta / adres alanlarını
+ * Yönetim web panelinde ve tablette (TT1); yerel şemaya ve senkrona girmez, sunucudan okunur. Bağlı markanın `supplierName` / telefon / e-posta / adres alanlarını
  * sunucu tedarikçiden aynalar. Vergi bilgisi hiçbir belgeye basılmaz. Saf: depo ve ağ yok.
  */
 export interface Supplier {
@@ -105,12 +105,16 @@ export function supplierRows(
     .map((supplier) => ({ supplier, brandCount: counts.get(supplier.id) ?? 0 }));
 }
 
-/** Ad, yetkili, telefon ya da vergi numarasında arama (`foldTurkish`). */
-export function filterSupplierRows(rows: readonly SupplierRow[], query: string): SupplierRow[] {
+/** Ad, yetkili, telefon ya da vergi numarasında arama (`foldTurkish`); `brandNames` verilirse bağlı marka adlarında da. */
+export function filterSupplierRows(
+  rows: readonly SupplierRow[],
+  query: string,
+  brandNames: (supplierId: string) => readonly string[] = () => [],
+): SupplierRow[] {
   const needle = foldTurkish(query.trim());
   if (needle === '') return [...rows];
   return rows.filter(({ supplier }) =>
-    [supplier.name, supplier.contactName, supplier.phone, supplier.taxNumber].some(
+    [supplier.name, supplier.contactName, supplier.phone, supplier.taxNumber, ...brandNames(supplier.id)].some(
       (value) => value !== null && foldTurkish(value).includes(needle),
     ),
   );

@@ -9,6 +9,7 @@ import { syncWithTimeout } from './syncWithTimeout';
 import { releaseBeforeSignOut } from './pushStore';
 import { useBackupStore } from './backupStore';
 import { useCalendarStore } from './calendarStore';
+import { useSupplierStore } from './supplierStore';
 import { useReportPinStore } from './reportPinStore';
 import type { SignOutBlock } from '../screens/settings/signOutTexts';
 
@@ -62,6 +63,7 @@ export async function performSignOut(): Promise<SignOutResult> {
   }
   useBackupStore.getState().setLastBackupAt(null);
   useCalendarStore.getState().clear(); // randevular müşteri verisidir
+  useSupplierStore.getState().clear();
   useSyncStore.setState({
     status: 'idle',
     errorMessage: null,
@@ -77,6 +79,7 @@ export async function performSignOut(): Promise<SignOutResult> {
   await releaseBeforeSignOut(); // oturum açıkken: eski hesabın bildirimi bu cihaza gelmesin
   await useAuthStore.getState().completeSignOut();
   useCalendarStore.getState().clear(); // oturum kapanana kadar gelen cevap da kalmasın
+  useSupplierStore.getState().clear();
   // PIN hesabındır, tabletin değil: sonraki hesap eskisinin PIN'ine takılmasın. Silinemezse çıkış yine tamamlanır.
   await useReportPinStore
     .getState()
