@@ -32,7 +32,7 @@ async function ask(): Promise<void> {
 </script>
 
 <template>
-  <div v-if="visible" class="space-y-2">
+  <div v-if="visible" class="mt-2 space-y-2">
     <Button class="w-full" :disabled="disabled" @click="ask">
       {{ working ? $t('records.order.complete.working') : $t('records.order.complete.button') }}
     </Button>

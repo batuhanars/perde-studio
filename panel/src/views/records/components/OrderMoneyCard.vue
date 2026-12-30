@@ -116,6 +116,7 @@ function editKind(key: string): SheetKind | null {
         </div>
       </li>
     </ul>
+    <slot />
 
     <OrderDiscountSheet
       :open="sheet === 'discount'"

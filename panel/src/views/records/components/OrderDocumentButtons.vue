@@ -39,7 +39,10 @@ const kinds = computed(() => documentKinds(props.order))
   <p v-if="!available" class="text-muted-foreground text-sm">
     {{ $t(cancelled ? 'records.document.cancelled' : 'records.document.empty') }}
   </p>
-  <section v-else :aria-label="$t('records.document.label')" class="space-y-2">
+  <Card v-else class="gap-3 p-4">
+    <h3 class="text-foreground text-sm font-bold tracking-wide uppercase">
+      {{ $t('records.document.label') }}
+    </h3>
     <div class="grid gap-2">
       <Button
         v-for="kind in kinds"
@@ -61,5 +64,5 @@ const kinds = computed(() => documentKinds(props.order))
       @close="pickerOpen = false"
     />
     <ShopNameMissingNotice v-if="!hasShopName" />
-  </section>
+  </Card>
 </template>

@@ -123,9 +123,16 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
         />
       </div>
       <div class="min-w-0 space-y-4">
-        <OrderInstallation :order="order" :state="state" :edit="edit" />
-        <OrderMoneyCard :order="order" :edit="edit" />
-        <OrderComplete :order="order" :state="state" :edit="edit" />
+        <!-- Sağ sütun tabletteki gibi kart kart; montaj bölümü çizilmezse kartı da görünmez. -->
+        <Card
+          class="p-4 empty:hidden [&_h2]:text-sm [&_h2]:tracking-wide [&_h2]:uppercase"
+          data-testid="installation-card"
+        >
+          <OrderInstallation :order="order" :state="state" :edit="edit" />
+        </Card>
+        <OrderMoneyCard :order="order" :edit="edit">
+          <OrderComplete :order="order" :state="state" :edit="edit" />
+        </OrderMoneyCard>
         <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" :state="state" />
       </div>
     </div>
