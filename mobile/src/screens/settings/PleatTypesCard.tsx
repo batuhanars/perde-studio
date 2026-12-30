@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
@@ -58,7 +60,7 @@ export function PleatTypesCard() {
   function confirmRemove(pleat: PleatType) {
     Alert.alert('Pile türü kaldırılsın mı?', `${pleat.name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Kaldır', style: 'destructive', onPress: () => archivePleatType(pleat.id) },
+      { text: 'Kaldır', style: 'destructive', onPress: () => withCatalogMessage('pleatTypes', MESSAGES.pleatDeleted, () => archivePleatType(pleat.id)) },
     ]);
   }
 

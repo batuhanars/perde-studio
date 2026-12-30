@@ -6,6 +6,7 @@ import { useKeyboardReveal } from '../../components/shared/useKeyboardReveal';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { TOUCH, withBottomInset } from '../../theme/layout';
+import { MessageHost } from '../../components/shared/MessageHost';
 
 interface BottomSheetProps {
   title: string;
@@ -53,6 +54,7 @@ export function BottomSheet({ title, onClose, children, fixed = false }: BottomS
             {children}
           </ScrollView>
         </View>
+        <MessageHost inModal />
       </View>
     </Modal>
   );

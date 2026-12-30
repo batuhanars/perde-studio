@@ -1,6 +1,8 @@
 import { Fragment, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { confirmCancelOrder, confirmUncancelOrder } from '../../components/shared/confirmOrderLock';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
@@ -283,7 +285,7 @@ export function MoneyCard({ order }: { order: Order }) {
           min={1}
           minMessage="1'den büyük olmalı"
           hint={discountHint}
-          onSubmit={(value) => setOrderDiscountDivisor(order.id, value)}
+          onSubmit={(value) => withOrderMessage(order.id, MESSAGES.discountSaved, () => setOrderDiscountDivisor(order.id, value))}
           onClose={() => setKeypad(null)}
         />
       )}

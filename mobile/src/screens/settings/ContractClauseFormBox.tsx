@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
@@ -39,7 +41,10 @@ export function ContractClauseFormBox({ visible, clause, number, onClose }: Cont
 
   function handleSave() {
     if (!canSave) return;
-    const saved = clause !== null ? updateContractClause(clause.id, text) : addContractClause(text) !== null;
+    const saved =
+      clause !== null
+        ? withCatalogMessage('contractClauses', MESSAGES.clauseSaved, () => updateContractClause(clause.id, text))
+        : withCatalogMessage('contractClauses', MESSAGES.clauseAdded, () => addContractClause(text)) !== null;
     if (saved) onClose();
   }
 

@@ -20,13 +20,7 @@ export const CALENDAR_TEXT = {
   delete: 'Sil',
   deleteTitle: 'Kayıt silinsin mi?',
   deleteDescription: 'Takvimden kalkar ve hatırlatması gelmez. Müşteri ve işleri etkilenmez.',
-  added: 'Takvime eklendi.',
-  saved: 'Takvim kaydı güncellendi.',
-  doneSaved: 'Yapıldı olarak işaretlendi.',
-  undoneSaved: 'Yapılmadı olarak işaretlendi.',
-  deleted: 'Takvim kaydı silindi.',
   // Yalnız tablette (dört tür; sözler panelle aynı).
-  installationSaved: 'Montaj tarihi kaydedildi.',
   newEntry: 'Yeni Kayıt',
   newCustomer: 'Yeni müşteri',
   changeCustomer: 'Değiştir',

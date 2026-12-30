@@ -1,6 +1,8 @@
 import { Alert } from 'react-native';
 
 import { fabricLabel, type Fabric } from '@shared/domain/catalog';
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { useCatalogStore } from '../../store/catalogStore';
 
 /**
@@ -17,7 +19,7 @@ export function confirmRemoveFabric(fabric: Fabric, onRemoved?: () => void) {
         text: 'Kaldır',
         style: 'destructive',
         onPress: () => {
-          useCatalogStore.getState().archiveFabric(fabric.id);
+          withCatalogMessage('fabrics', MESSAGES.productRemoved, () => useCatalogStore.getState().archiveFabric(fabric.id));
           onRemoved?.();
         },
       },

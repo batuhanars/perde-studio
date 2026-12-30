@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { MessageHost } from '../../../components/shared/MessageHost';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../../components/shared/NumericKeypad';
 import { AppText } from '../../../components/ui/AppText';
@@ -96,6 +97,7 @@ export function PricingModal({ win, layerId, layerLabel, roomName, onClose, onBa
   return (
     <Modal visible={layer !== null} transparent animationType="fade" onRequestClose={onClose}>
       {layer !== null && <PricingModalBody win={win} layer={layer} layerLabel={layerLabel} roomName={roomName} onClose={onClose} onBack={onBack} />}
+      <MessageHost inModal />
     </Modal>
   );
 }

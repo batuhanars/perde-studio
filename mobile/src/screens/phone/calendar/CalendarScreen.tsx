@@ -14,7 +14,6 @@ import { PhoneButton } from '../PhoneButton';
 import { PhoneHeader } from '../PhoneHeader';
 import { dayTitle } from '../today/todayText';
 import { AgendaSections } from './AgendaSections';
-import { CalendarNotice } from './CalendarNotice';
 import { CALENDAR_TEXT } from './calendarTexts';
 import { DeliveryList } from './DeliveryList';
 import { EntryModals, type EntryModal } from './EntryModals';
@@ -84,7 +83,6 @@ export function CalendarScreen() {
     <View className="flex-1 bg-surface">
       <PhoneHeader title="Takvim" />
       <WeekStrip selected={selected} today={today} isMarked={isMarked} onSelect={setSelected} />
-      <CalendarNotice />
       <ScrollView
         contentContainerStyle={{ gap: 8, padding: 16 }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}

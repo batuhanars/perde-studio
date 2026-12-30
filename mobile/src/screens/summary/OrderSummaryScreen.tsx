@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
 import { CancelledStrip } from '../../components/shared/CancelledStrip';
 import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
@@ -105,13 +107,13 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   function confirmRemove(item: OrderItem) {
     Alert.alert('Kalem silinsin mi?', `${item.name} işten kalkar.`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Sil', style: 'destructive', onPress: () => removeOrderItem(order.id, item.id) },
+      { text: 'Sil', style: 'destructive', onPress: () => withOrderMessage(order.id, MESSAGES.accessoryDeleted, () => removeOrderItem(order.id, item.id)) },
     ]);
   }
 
   const listSection = (
     <View className="gap-4">
-      {supplyCounts.total > 0 && <SupplyStrip counts={supplyCounts} onMarkAllOrdered={() => markAllOrdered(order.id)} />}
+      {supplyCounts.total > 0 && <SupplyStrip counts={supplyCounts} onMarkAllOrdered={() => withOrderMessage(order.id, MESSAGES.supplyOrdered, () => markAllOrdered(order.id))} />}
       {groups.length === 0 && notIncluded.length === 0 ? (
         <View className="items-center justify-center rounded-[14px] border border-line-softer bg-white p-6">
           <AppText variant="subtitle" className="text-center text-[15px]">

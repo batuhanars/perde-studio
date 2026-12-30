@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 import Pdf from 'react-native-pdf';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MessageHost } from './MessageHost';
 import { SHOWS_PHONE_LAYOUT } from '../../lib/deviceLayout';
 import { TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
@@ -98,6 +99,7 @@ export function DocumentPreviewModal({ uri, title, onShare, onPrint, onClose, ac
           />
         )}
       </View>
+      <MessageHost inModal />
     </Modal>
   );
 }

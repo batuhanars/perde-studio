@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Alert, Image, Pressable, TextInput, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
@@ -53,7 +55,7 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
   }, [visible]);
 
   function handleSave() {
-    setShopInfo({ name, address, phone, logo, taxOffice, taxNumber });
+    withCatalogMessage('settings', MESSAGES.shopSaved, () => setShopInfo({ name, address, phone, logo, taxOffice, taxNumber }));
     onClose();
   }
 

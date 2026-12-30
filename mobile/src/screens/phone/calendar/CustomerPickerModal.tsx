@@ -1,6 +1,8 @@
 import { Modal, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { MESSAGES } from '../../../lib/messages';
+import { withCustomerMessage } from '../../../store/actionMessages';
 import { BackButton } from '../../../components/shared/BackButton';
 import { AppText } from '../../../components/ui/AppText';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -33,7 +35,7 @@ export function CustomerPickerModal({
           onCreate={
             allowNew
               ? (input) => {
-                  const id = useCustomerStore.getState().addCustomer(input);
+                  const id = withCustomerMessage(MESSAGES.customerAdded, () => useCustomerStore.getState().addCustomer(input));
                   if (id !== null) onPick(id);
                   return id !== null;
                 }

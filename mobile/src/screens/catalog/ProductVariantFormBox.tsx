@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
@@ -57,8 +59,12 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
       return;
     }
     let savedId: string | null;
-    if (variant !== null) savedId = updateProductVariant(variant.id, name, priceText, unit) ? variant.id : null;
-    else savedId = addProductVariant(type, name, priceText, unit);
+    if (variant !== null) {
+      const update = () => updateProductVariant(variant.id, name, priceText, unit);
+      savedId = withCatalogMessage('productVariants', MESSAGES.variantSaved, update) ? variant.id : null;
+    } else {
+      savedId = withCatalogMessage('productVariants', MESSAGES.variantAdded, () => addProductVariant(type, name, priceText, unit));
+    }
     if (savedId === null) return;
     onSaved?.(savedId);
     onClose();

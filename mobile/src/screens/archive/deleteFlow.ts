@@ -6,6 +6,8 @@ import {
   orderDeleteMessage,
 } from '@shared/domain/deletion';
 import { formatOrderNumber } from '@shared/domain/order';
+import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
+import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { useCustomerStore } from '../../store/customerStore';
 import { deleteCustomer } from '../../store/deleteCustomer';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -24,7 +26,7 @@ export function requestDeleteCustomer(customerId: string, onDeleted?: () => void
   Alert.alert(`${customer.name} silinsin mi?`, message, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => {
-        if (deleteCustomer(customerId)) onDeleted?.();
+        if (withCustomerMessage(MESSAGES.customerDeleted, () => deleteCustomer(customerId))) onDeleted?.();
       },
     },
   ]);
@@ -38,7 +40,8 @@ export function requestDeleteOrder(orderId: string, onDeleted?: () => void): voi
   Alert.alert(`İş ${formatOrderNumber(order.number)} silinsin mi?`, orderDeleteMessage(order.contract), [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => {
-        if (useMeasurementStore.getState().deleteOrder(orderId)) onDeleted?.();
+        const remove = () => useMeasurementStore.getState().deleteOrder(orderId);
+        if (withOrderMessage(orderId, ORDER_MESSAGES.orderDeleted, remove)) onDeleted?.();
       },
     },
   ]);

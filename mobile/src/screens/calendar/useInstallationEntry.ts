@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
 import { installationEntryTime, installationJobs } from '@shared/domain/installation';
-import { useCalendarStore } from '../../store/calendarStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useEditHolder, useEditHoldStore } from '../../store/editHoldStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { CALENDAR_TEXT } from '../phone/calendar/calendarTexts';
+import { MESSAGES } from '../../lib/messages';
+import { withMessage } from '../../store/messageStore';
 
 interface InstallationEntryInput {
   customerId: string | null;
@@ -41,8 +41,11 @@ export function useInstallationEntry({ customerId, day, time, onSaved }: Install
 
   function save() {
     if (orderId === null || held) return;
-    useMeasurementStore.getState().setInstallationDay(orderId, day, entryTime);
-    useCalendarStore.getState().setNotice(CALENDAR_TEXT.installationSaved);
+    withMessage(
+      MESSAGES.installationSet,
+      () => useMeasurementStore.getState().orders.find((order) => order.id === orderId),
+      () => useMeasurementStore.getState().setInstallationDay(orderId, day, entryTime)
+    );
     onSaved(day);
   }
 

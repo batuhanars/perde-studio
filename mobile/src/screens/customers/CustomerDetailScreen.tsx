@@ -2,6 +2,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
+import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
+import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { AppText } from '../../components/ui/AppText';
 import { activeOrders } from '@shared/domain/order';
 import { archiveCustomerMessage, archiveOrderMessage } from '@shared/domain/recordActions';
@@ -105,7 +107,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
       {
         text: 'Arşivle',
         onPress: () => {
-          archiveCustomer(customer.id);
+          withCustomerMessage(MESSAGES.customerArchived, () => archiveCustomer(customer.id));
           router.back();
         },
       },
@@ -117,7 +119,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     if (order === undefined) return;
     Alert.alert('İş arşivlensin mi?', archiveOrderMessage(order.number), [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Arşivle', onPress: () => archiveOrders([order.id], new Date().toISOString()) },
+      { text: 'Arşivle', onPress: () => withOrderMessage(order.id, ORDER_MESSAGES.orderArchived, () => archiveOrders([order.id], new Date().toISOString())) },
     ]);
   }
 

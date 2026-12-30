@@ -5,6 +5,7 @@ import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
 import { AppText } from '../ui/AppText';
 import { MaterialIcons } from '../ui/Icon';
 import { useKeyboardReveal } from './useKeyboardReveal';
+import { MessageHost } from './MessageHost';
 
 interface FormModalProps {
   visible: boolean;
@@ -102,6 +103,7 @@ export function FormModal({ visible, title, onClose, onSave, error, canSave, chi
               </View>
             )}
           </View>
+          <MessageHost inModal />
         </View>
       )}
     </Modal>

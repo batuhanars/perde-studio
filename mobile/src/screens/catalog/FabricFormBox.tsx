@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
@@ -143,10 +145,10 @@ export function FabricFormBox({
     if (brandId === null) return;
     const input = { ...built.input, brand: brandName, brandId };
     if (fabric !== null) {
-      if (!updateFabric(fabric.id, input)) return;
+      if (!withCatalogMessage('fabrics', MESSAGES.productSaved, () => updateFabric(fabric.id, input))) return;
       onSaved?.(fabric.id);
     } else {
-      const id = addFabric(input);
+      const id = withCatalogMessage('fabrics', MESSAGES.productAdded, () => addFabric(input));
       if (id === null) return;
       onSaved?.(id);
     }

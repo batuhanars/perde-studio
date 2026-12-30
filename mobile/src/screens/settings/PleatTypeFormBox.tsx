@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { TextInput, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
@@ -51,8 +53,11 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
       return;
     }
     let savedId: string | null;
-    if (pleat !== null) savedId = updatePleatType(pleat.id, name, ratioText) ? pleat.id : null;
-    else savedId = addPleatType(name, ratioText);
+    if (pleat !== null) {
+      savedId = withCatalogMessage('pleatTypes', MESSAGES.pleatSaved, () => updatePleatType(pleat.id, name, ratioText)) ? pleat.id : null;
+    } else {
+      savedId = withCatalogMessage('pleatTypes', MESSAGES.pleatAdded, () => addPleatType(name, ratioText));
+    }
     if (savedId === null) return;
     onSaved?.(savedId);
     onClose();

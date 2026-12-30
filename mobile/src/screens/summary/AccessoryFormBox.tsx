@@ -1,3 +1,5 @@
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { LineItemFormBox } from '../../components/shared/LineItemFormBox';
 import type { OrderItem } from '@shared/domain/order';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -27,7 +29,11 @@ export function AccessoryFormBox({ visible, orderId, item, onClose }: AccessoryF
       initialKey={item?.id ?? null}
       category="accessory"
       pickTitle="Aksesuar Kataloğu"
-      onSave={(input) => (item !== null ? updateOrderItem(orderId, item.id, input) : addOrderItem(orderId, input))}
+      onSave={(input) =>
+        item !== null
+          ? withOrderMessage(orderId, MESSAGES.accessorySaved, () => updateOrderItem(orderId, item.id, input))
+          : withOrderMessage(orderId, MESSAGES.accessoryAdded, () => addOrderItem(orderId, input))
+      }
       onClose={onClose}
     />
   );

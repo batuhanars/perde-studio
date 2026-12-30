@@ -3,6 +3,8 @@ import { Alert, Pressable, View } from 'react-native';
 
 import type { Order } from '@shared/domain/order';
 import { orderMissingRows, type OrderMissingRow } from '@shared/domain/orderMissing';
+import { ORDER_MESSAGES } from '../../../lib/messages';
+import { withOrderMessage } from '../../../store/actionMessages';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -36,7 +38,7 @@ export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobComp
 
   function finish() {
     setListOpen(false);
-    useMeasurementStore.getState().lockOrder(order.id, new Date().toISOString());
+    withOrderMessage(order.id, ORDER_MESSAGES.orderCompleted, () => useMeasurementStore.getState().lockOrder(order.id, new Date().toISOString()));
     const locked = useMeasurementStore.getState().orders.find((candidate) => candidate.id === order.id)?.lockedAt;
     if (locked === null || locked === undefined) return; // yazım kapandıysa iş açık kalır
     if (useCatalogStore.getState().settings.shopName === null) Alert.alert('Firma adı eksik', SHOP_NAME_MISSING);

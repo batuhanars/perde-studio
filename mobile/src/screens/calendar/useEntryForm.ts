@@ -4,6 +4,8 @@ import { normalizeCalendarEntry, type CalendarEntry, type CalendarEntryInput } f
 import { newId } from '@shared/lib/id';
 import { useCalendarStore, type CalendarSaveError } from '../../store/calendarStore';
 import { CALENDAR_TEXT } from '../phone/calendar/calendarTexts';
+import { MESSAGES } from '../../lib/messages';
+import { showMessage } from '../../store/messageStore';
 
 interface EntryFormInput {
   /** `null` = yeni kayıt. */
@@ -42,7 +44,7 @@ export function useEntryForm({ entry, day, onSaved }: EntryFormInput) {
     setBusy(false);
     setFailure(result);
     if (result !== null) return;
-    useCalendarStore.getState().setNotice(entry === null ? CALENDAR_TEXT.added : CALENDAR_TEXT.saved);
+    showMessage(entry === null ? MESSAGES.calendarAdded : MESSAGES.calendarSaved);
     onSaved(clean.day);
   }
 

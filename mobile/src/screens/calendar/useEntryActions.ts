@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import type { CalendarEntry } from '@shared/domain/calendarEntry';
+import { MESSAGES } from '../../lib/messages';
 import { useCalendarStore, type CalendarSaveError } from '../../store/calendarStore';
+import { showMessage } from '../../store/messageStore';
 import { CALENDAR_TEXT } from '../phone/calendar/calendarTexts';
 
 /** Yapıldı / Geri Al ve onaylı Sil (telefon ve tablet). `onDone`: yazma başarılı. */
@@ -21,13 +23,13 @@ export function useEntryActions(entry: CalendarEntry, onDone: () => void) {
     setBusy(false);
     setFailure(result);
     if (result !== null) return;
-    useCalendarStore.getState().setNotice(success);
+    showMessage(success);
     onDone();
   }
 
   function toggleDone() {
     const done = entry.doneAt !== null;
-    void run(() => useCalendarStore.getState().setDone(entry.id, !done), done ? CALENDAR_TEXT.undoneSaved : CALENDAR_TEXT.doneSaved);
+    void run(() => useCalendarStore.getState().setDone(entry.id, !done), done ? MESSAGES.calendarUndone : MESSAGES.calendarDone);
   }
 
   function confirmDelete() {
@@ -36,7 +38,7 @@ export function useEntryActions(entry: CalendarEntry, onDone: () => void) {
       {
         text: CALENDAR_TEXT.delete,
         style: 'destructive',
-        onPress: () => void run(() => useCalendarStore.getState().remove(entry.id), CALENDAR_TEXT.deleted),
+        onPress: () => void run(() => useCalendarStore.getState().remove(entry.id), MESSAGES.calendarDeleted),
       },
     ]);
   }

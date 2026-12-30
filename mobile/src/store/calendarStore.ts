@@ -35,8 +35,6 @@ interface CalendarStore {
   days: CalendarDays;
   /** Son okumanın hatası; başarıda `null`. */
   error: 'network' | 'unknown' | null;
-  /** Son yazmanın başarı sözü (ekranda kısa süre durur). */
-  notice: string | null;
   /** Saklanan günleri belleğe alır (ağ yok). */
   load: () => void;
   /** Aralık verilmezse bugün ve sonraki 7 gün. */
@@ -44,7 +42,6 @@ interface CalendarStore {
   save: (id: string, input: CalendarEntryInput) => Promise<CalendarSaveError | null>;
   setDone: (id: string, done: boolean) => Promise<CalendarWriteError | null>;
   remove: (id: string) => Promise<CalendarWriteError | null>;
-  setNotice: (notice: string | null) => void;
   clear: () => void;
 }
 
@@ -126,7 +123,6 @@ export const useCalendarStore = create<CalendarStore>((set, get) => {
   return {
     days: {},
     error: null,
-    notice: null,
 
     load: () => {
       if (Object.keys(get().days).length === 0) set({ days: readStored() });
@@ -183,13 +179,12 @@ export const useCalendarStore = create<CalendarStore>((set, get) => {
       return failure;
     },
 
-    setNotice: (notice) => set({ notice }),
 
     clear: () => {
       generation += 1;
       floor = ++sequence;
       writtenBy.clear();
-      set({ days: {}, error: null, notice: null });
+      set({ days: {}, error: null });
       try {
         KvStore.removeItemSync(STORAGE_KEY);
       } catch (error) {

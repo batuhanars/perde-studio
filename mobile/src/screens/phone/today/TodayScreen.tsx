@@ -10,7 +10,6 @@ import { useReportPinStore } from '../../../store/reportPinStore';
 import { AccountSheet } from '../account/AccountSheet';
 import { AgendaSections } from '../calendar/AgendaSections';
 import { PendingInstallations, usePendingInstallations } from '../calendar/PendingInstallations';
-import { CalendarNotice } from '../calendar/CalendarNotice';
 import { CALENDAR_TEXT } from '../calendar/calendarTexts';
 import { EntryModals, type EntryModal } from '../calendar/EntryModals';
 import { useAgendaRows } from '../calendar/useAgendaRows';
@@ -78,7 +77,6 @@ export function TodayScreen() {
   return (
     <View className="flex-1 bg-surface">
       <PhoneHeader title="Bugün" subtitle={dayTitle(today)} />
-      <CalendarNotice />
 
       <ScrollView
         contentContainerStyle={{ gap: 8, padding: 16, paddingBottom: FAB_CLEARANCE }}

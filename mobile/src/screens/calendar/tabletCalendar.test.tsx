@@ -63,7 +63,7 @@ beforeEach(() => {
   useCustomerStore.setState({ customers: [] });
   useCatalogStore.setState({ brands: [] });
   useMeasurementStore.setState({ orders: [] });
-  useCalendarStore.setState({ days: { '2026-12-29': { fetchedAt: '2026-12-29T09:00:00Z', entries: [base] } }, error: null, notice: null });
+  useCalendarStore.setState({ days: { '2026-12-29': { fetchedAt: '2026-12-29T09:00:00Z', entries: [base] } }, error: null });
 });
 
 afterEach(() => {

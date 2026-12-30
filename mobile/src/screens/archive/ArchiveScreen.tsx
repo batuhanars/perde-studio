@@ -3,6 +3,8 @@ import { View } from 'react-native';
 
 import type { DateRange } from '@shared/domain/archiveSearch';
 import { isUnfilteredCustomerList, type CustomerStatusFilter } from '@shared/domain/customerStatus';
+import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
+import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { unarchiveCustomer, unarchiveOrder } from '../../store/restoreFromArchive';
 import { CustomerSearchBar } from '../customers/components/CustomerSearchBar';
 import { SearchResultsList } from '../customers/components/SearchResultsList';
@@ -14,8 +16,14 @@ import { requestDeleteCustomer, requestDeleteOrder } from './deleteFlow';
 function ignore(): void {}
 
 const ARCHIVE_ACTIONS = {
-  customers: { onRestore: unarchiveCustomer, onDelete: requestDeleteCustomer },
-  orders: { onRestore: unarchiveOrder, onDelete: requestDeleteOrder },
+  customers: {
+    onRestore: (id: string) => withCustomerMessage(MESSAGES.customerRestored, () => unarchiveCustomer(id)),
+    onDelete: requestDeleteCustomer,
+  },
+  orders: {
+    onRestore: (id: string) => withOrderMessage(id, ORDER_MESSAGES.orderRestored, () => unarchiveOrder(id)),
+    onDelete: requestDeleteOrder,
+  },
 };
 
 /**

@@ -3,6 +3,8 @@ import { Alert } from 'react-native';
 import { hasAnySignature } from '@shared/domain/contract';
 import { formatOrderNumber, isOrderCompleted, type CompletionKind, type Order } from '@shared/domain/order';
 import { orderWarningText } from '@shared/domain/orderSummary';
+import { ORDER_MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { useMeasurementStore } from '../../store/measurementStore';
 
 /**
@@ -10,7 +12,8 @@ import { useMeasurementStore } from '../../store/measurementStore';
  * (`orderWarningText`) sorar, "Yine de Onayla" ile onaylar.
  */
 export function confirmLockOrder(order: Order) {
-  const lock = () => useMeasurementStore.getState().lockOrder(order.id, new Date().toISOString());
+  const lock = () =>
+    withOrderMessage(order.id, ORDER_MESSAGES.orderCompleted, () => useMeasurementStore.getState().lockOrder(order.id, new Date().toISOString()));
   const warning = orderWarningText(order);
   if (warning === null) {
     lock();
@@ -42,7 +45,9 @@ const COMPLETION_TEXT: Record<CompletionKind, { title: string; body: string }> =
 
 /** `answered`: düğmenin kendisi cevapsa ("Evet, Yapıldı") yalnız eksik varken sorulur. */
 export function confirmCompletion(order: Order, kind: CompletionKind, answered: boolean) {
-  const complete = () => useMeasurementStore.getState().completeOrder(order.id, new Date().toISOString(), kind);
+  const text = kind === 'installed' ? ORDER_MESSAGES.jobCompleted : ORDER_MESSAGES.jobDelivered;
+  const complete = () =>
+    withOrderMessage(order.id, text, () => useMeasurementStore.getState().completeOrder(order.id, new Date().toISOString(), kind));
   const warning = orderWarningText(order);
   if (warning === null && answered) {
     complete();
@@ -57,7 +62,7 @@ export function confirmCompletion(order: Order, kind: CompletionKind, answered: 
 export function confirmReopenCompletion(orderId: string) {
   Alert.alert('Tamamlandı geri alınsın mı?', 'İş yeniden onaylandı durumuna döner.', [
     { text: 'Vazgeç', style: 'cancel' },
-    { text: 'Geri Al', onPress: () => useMeasurementStore.getState().reopenCompletion(orderId) },
+    { text: 'Geri Al', onPress: () => withOrderMessage(orderId, ORDER_MESSAGES.completionUndone, () => useMeasurementStore.getState().reopenCompletion(orderId)) },
   ]);
 }
 
@@ -70,7 +75,7 @@ export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
     'İptal edilen iş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.',
     [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'İptal Et', style: 'destructive', onPress: () => useMeasurementStore.getState().cancelOrder(order.id, new Date().toISOString()) },
+      { text: 'İptal Et', style: 'destructive', onPress: () => withOrderMessage(order.id, ORDER_MESSAGES.orderCancelled, () => useMeasurementStore.getState().cancelOrder(order.id, new Date().toISOString())) },
     ],
   );
 }
@@ -83,7 +88,7 @@ export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'locke
       : `İş yeniden "${isOrderCompleted(order) ? 'Tamamlandı' : 'Onaylandı'}" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.`;
   Alert.alert(`İş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
     { text: 'Vazgeç', style: 'cancel' },
-    { text: 'İptali Geri Al', onPress: () => useMeasurementStore.getState().uncancelOrder(order.id) },
+    { text: 'İptali Geri Al', onPress: () => withOrderMessage(order.id, ORDER_MESSAGES.orderUncancelled, () => useMeasurementStore.getState().uncancelOrder(order.id)) },
   ]);
 }
 
@@ -92,9 +97,12 @@ export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'locke
  * Aç" ile iki şeritteki "Düzenlemek için aç" aynı bu fonksiyonu çağırır.
  */
 export function confirmUnlockOrder(orderId: string) {
-  const unlock = () => useMeasurementStore.getState().unlockOrder(orderId);
+  const unlock = () =>
+    withOrderMessage(orderId, ORDER_MESSAGES.orderUnlocked, () => useMeasurementStore.getState().unlockOrder(orderId));
   const unlockKeepingContract = () =>
-    useMeasurementStore.getState().unlockOrder(orderId, { keepContract: true, at: new Date().toISOString() });
+    withOrderMessage(orderId, ORDER_MESSAGES.orderUnlocked, () =>
+      useMeasurementStore.getState().unlockOrder(orderId, { keepContract: true, at: new Date().toISOString() })
+    );
   const signed = hasAnySignature(useMeasurementStore.getState().orders.find((order) => order.id === orderId)?.contract);
   if (signed) {
     // İmzalı sözleşme var (S-g, P3): imzalar kalabilir (sözleşme imzalandığı haliyle durur) ya da silinip yeniden imzalatılır.

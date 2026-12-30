@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { liveClauses, type ContractClause } from '@shared/domain/contractClause';
@@ -84,7 +86,7 @@ export function useContractClauseList() {
   function confirmRemove(clause: ContractClause, number: number) {
     Alert.alert('Madde silinsin mi?', `Madde ${number} sözleşme metninden kalkar. Sonraki maddelerin numarası kayar.`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Sil', style: 'destructive', onPress: () => removeContractClause(clause.id) },
+      { text: 'Sil', style: 'destructive', onPress: () => withCatalogMessage('contractClauses', MESSAGES.clauseDeleted, () => removeContractClause(clause.id)) },
     ]);
   }
 

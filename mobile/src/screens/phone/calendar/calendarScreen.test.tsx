@@ -3,6 +3,7 @@ import { Dimensions } from 'react-native';
 
 import type { CalendarEntry } from '@shared/domain/calendarEntry';
 import { useCalendarStore } from '../../../store/calendarStore';
+import { useMessageStore } from '../../../store/messageStore';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { CalendarScreen } from './CalendarScreen';
@@ -67,7 +68,7 @@ beforeEach(() => {
   mockSave.mockReset();
   useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Yılmaz', phone: null, address: null, archivedAt: null } as never] });
   useMeasurementStore.setState({ orders: [] });
-  useCalendarStore.setState({ days: { '2026-12-29': { fetchedAt: '2026-12-29T09:00:00Z', entries: [entry] } }, error: null, notice: null });
+  useCalendarStore.setState({ days: { '2026-12-29': { fetchedAt: '2026-12-29T09:00:00Z', entries: [entry] } }, error: null });
 });
 
 afterEach(() => {
@@ -151,7 +152,7 @@ it('internet yoksa form kapanmaz; yeniden denemede aynı kimlik gider', async ()
   await press('Kaydet');
   expect(mockSave.mock.calls.map((call) => call[0])).toEqual(['yeni', 'yeni']);
   expect(onSaved).toHaveBeenCalledWith('2026-12-29');
-  expect(useCalendarStore.getState().notice).toBe('Takvim kaydı güncellendi.');
+  expect(useMessageStore.getState().message?.text).toBe('Takvim kaydı güncellendi.');
 });
 
 it('yeni formun kimliği yeniden denemede değişmez', async () => {

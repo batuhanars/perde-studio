@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { FormModal } from '../../components/shared/FormModal';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
@@ -46,7 +48,7 @@ export function DepositFormBox({ order, visible, onClose }: DepositFormBoxProps)
   }
 
   function handleSave() {
-    setOrderDeposit(order.id, amount, method, day ?? undefined);
+    withOrderMessage(order.id, MESSAGES.depositSaved, () => setOrderDeposit(order.id, amount, method, day ?? undefined));
     onClose();
   }
 

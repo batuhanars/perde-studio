@@ -1,6 +1,8 @@
 import { Alert } from 'react-native';
 
 import type { Customer } from '@shared/domain/customer';
+import { MESSAGES } from '../../../lib/messages';
+import { withCustomerMessage } from '../../../store/actionMessages';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 
@@ -11,7 +13,7 @@ export function startJob(customerId: string): string | null {
 }
 
 export function startJobForNewCustomer(input: { name: string; phone: string; address: string }): string | null {
-  const customerId = useCustomerStore.getState().addCustomer(input);
+  const customerId = withCustomerMessage(MESSAGES.customerAdded, () => useCustomerStore.getState().addCustomer(input));
   return customerId === null ? null : startJob(customerId);
 }
 

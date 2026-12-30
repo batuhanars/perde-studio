@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { MESSAGES } from '../../../lib/messages';
+import { withCustomerMessage } from '../../../store/actionMessages';
 import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
@@ -218,11 +220,11 @@ export function NewCustomerBox({ visible, onClose, customer = null, onSaved }: N
     // kuralı uyguluyor, ikinci katman UI'nin atlanabileceği bir çağrıya (ör.
     // test) karşı savunma.
     if (customer !== null) {
-      const ok = updateCustomer(customer.id, { name, phone, address });
+      const ok = withCustomerMessage(MESSAGES.customerSaved, () => updateCustomer(customer.id, { name, phone, address }));
       if (!ok) return;
       onSaved?.(customer.id);
     } else {
-      const id = addCustomer({ name, phone, address });
+      const id = withCustomerMessage(MESSAGES.customerAdded, () => addCustomer({ name, phone, address }));
       if (id === null) return;
       onSaved?.(id);
     }

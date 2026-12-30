@@ -7,7 +7,6 @@ import { AppText } from '../../components/ui/AppText';
 import { MaterialIcons } from '../../components/ui/Icon';
 import { useCalendarStore } from '../../store/calendarStore';
 import { clampWidth, LAYOUT, TOUCH } from '../../theme/layout';
-import { CalendarNotice } from '../phone/calendar/CalendarNotice';
 import { useAgendaRows } from '../phone/calendar/useAgendaRows';
 import { useCalendarWritable } from '../phone/calendar/useCalendarWritable';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
@@ -71,7 +70,6 @@ export function TabletCalendarScreen() {
   return (
     <View className="flex-1 bg-page">
       <ScreenTopBar title="Takvim" subtitle={`${monthTitle(view.month)} · ${view.deliveryCount} teslim, ${view.installationCount} montaj, ${view.entryCount} kayıt`} />
-      <CalendarNotice />
       <View className="min-h-0 flex-1 flex-row gap-4 p-4">
         <View className="min-w-0 flex-1 gap-3">
           <View className="flex-row items-center gap-2">

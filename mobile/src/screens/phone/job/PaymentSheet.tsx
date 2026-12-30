@@ -5,6 +5,8 @@ import { priceToText } from '@shared/domain/catalog';
 import { parseMoney } from '@shared/domain/measurement';
 import type { OrderPayment } from '@shared/domain/order';
 import { deliveryDateFromPicker } from '@shared/domain/orderSummary';
+import { MESSAGES } from '../../../lib/messages';
+import { withOrderMessage } from '../../../store/actionMessages';
 import { AppText } from '../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { DeliveryDateBox } from '../../summary/DeliveryDateBox';
@@ -35,8 +37,9 @@ export function PaymentSheet({ orderId, payment, onClose }: PaymentSheetProps) {
   function save() {
     if (!canSavePayment(draft) || draft.amount === null) return;
     const store = useMeasurementStore.getState();
-    if (payment === null) store.addOrderPayment(orderId, draft.amount, paidOn, method);
-    else store.updateOrderPayment(orderId, payment.id, { amount: draft.amount, paidOn, method });
+    const amount = draft.amount;
+    if (payment === null) withOrderMessage(orderId, MESSAGES.paymentAdded, () => store.addOrderPayment(orderId, amount, paidOn, method));
+    else withOrderMessage(orderId, MESSAGES.paymentSaved, () => store.updateOrderPayment(orderId, payment.id, { amount, paidOn, method }));
     onClose();
   }
 
@@ -47,7 +50,7 @@ export function PaymentSheet({ orderId, payment, onClose }: PaymentSheetProps) {
         text: 'Sil',
         style: 'destructive',
         onPress: () => {
-          useMeasurementStore.getState().removeOrderPayment(orderId, id);
+          withOrderMessage(orderId, MESSAGES.paymentDeleted, () => useMeasurementStore.getState().removeOrderPayment(orderId, id));
           onClose();
         },
       },

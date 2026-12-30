@@ -3,6 +3,8 @@ import { Pressable, TextInput, View } from 'react-native';
 
 import { canCompleteJob } from '@shared/domain/jobPage';
 import { HOLD_NOTE_MAX, HOLD_NOTE_PLACEHOLDER, isOrderOnHold, ON_HOLD_LABEL, type Order } from '@shared/domain/order';
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -50,8 +52,9 @@ export function HoldPanel({ order, part }: { order: Order; part: 'strip' | 'butt
 
   function save() {
     if (form === null) return;
-    if (form.editing) setHoldNote(order.id, form.note);
-    else holdOrder(order.id, new Date().toISOString(), form.note);
+    const { editing, note } = form;
+    if (editing) withOrderMessage(order.id, MESSAGES.holdNoteSaved, () => setHoldNote(order.id, note));
+    else withOrderMessage(order.id, MESSAGES.orderHeld, () => holdOrder(order.id, new Date().toISOString(), note));
     setForm(null);
   }
 
@@ -65,7 +68,7 @@ export function HoldPanel({ order, part }: { order: Order; part: 'strip' | 'butt
           {canAct && (
             <View className="flex-row flex-wrap gap-2">
               <StripButton label="Notu Değiştir" onPress={() => setForm({ editing: true, note: order.onHoldNote ?? '' })} />
-              <StripButton label="Devam Et" primary onPress={() => resumeOrder(order.id)} />
+              <StripButton label="Devam Et" primary onPress={() => withOrderMessage(order.id, MESSAGES.orderResumed, () => resumeOrder(order.id))} />
             </View>
           )}
         </View>

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
@@ -177,7 +179,7 @@ function FreeListRows({ productType }: { productType: ProductType }) {
   function confirmRemove(variant: ProductVariant) {
     Alert.alert('Tür kaldırılsın mı?', `${variant.name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
       { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Kaldır', style: 'destructive', onPress: () => archiveProductVariant(variant.id) },
+      { text: 'Kaldır', style: 'destructive', onPress: () => withCatalogMessage('productVariants', MESSAGES.variantDeleted, () => archiveProductVariant(variant.id)) },
     ]);
   }
 

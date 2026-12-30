@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withCatalogMessage } from '../../store/actionMessages';
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
 import { brandFabricCount, suspectBrandGroups, type Brand } from '@shared/domain/brand';
@@ -57,7 +59,7 @@ export function BrandMergeModal({ visible, onClose }: BrandMergeModalProps) {
 
   function handleMerge() {
     if (plan === null) return;
-    if (mergeBrands(plan.keep.id, plan.removedBrandIds) === null) return;
+    if (withCatalogMessage('brands', MESSAGES.brandsMerged, () => mergeBrands(plan.keep.id, plan.removedBrandIds)) === null) return;
     close();
   }
 

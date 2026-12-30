@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { FormModal } from '../../components/shared/FormModal';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
@@ -56,9 +58,11 @@ export function PaymentFormBox({ orderId, payment, creating = false, onClose }: 
     if (!canSavePayment(draft) || draft.amount === null) return;
     if (payment === null) {
       if (!creating) return;
-      addOrderPayment(orderId, draft.amount, draft.paidOn, draft.method);
+      const { amount, paidOn, method } = draft;
+      withOrderMessage(orderId, MESSAGES.paymentAdded, () => addOrderPayment(orderId, amount, paidOn, method));
     } else {
-      updateOrderPayment(orderId, payment.id, { amount: draft.amount, paidOn: draft.paidOn, method: draft.method });
+      const patch = { amount: draft.amount, paidOn: draft.paidOn, method: draft.method };
+      withOrderMessage(orderId, MESSAGES.paymentSaved, () => updateOrderPayment(orderId, payment.id, patch));
     }
     onClose();
   }
@@ -71,7 +75,7 @@ export function PaymentFormBox({ orderId, payment, creating = false, onClose }: 
         text: 'Sil',
         style: 'destructive',
         onPress: () => {
-          removeOrderPayment(orderId, payment.id);
+          withOrderMessage(orderId, MESSAGES.paymentDeleted, () => removeOrderPayment(orderId, payment.id));
           onClose();
         },
       },

@@ -4,6 +4,8 @@ import { View } from 'react-native';
 import { istanbulDayKey } from '@shared/domain/accountAccess';
 import { installationDayText, installationSection } from '@shared/domain/installation';
 import type { Order } from '@shared/domain/order';
+import { MESSAGES } from '../../lib/messages';
+import { withOrderMessage } from '../../store/actionMessages';
 import { TimeField } from '../../screens/calendar/TimeField';
 import { PhoneButton } from '../../screens/phone/PhoneButton';
 import { CALENDAR_TEXT } from '../../screens/phone/calendar/calendarTexts';
@@ -56,7 +58,8 @@ export function InstallationPanel({ order, card = false }: { order: Order; card?
   const change = () => setPicker({ day: order.installationOn, time: order.installationTime });
 
   function save({ day, time }: Picked) {
-    useMeasurementStore.getState().setInstallationDay(order.id, day, time);
+    const text = day === null ? MESSAGES.installationCleared : MESSAGES.installationSet;
+    withOrderMessage(order.id, text, () => useMeasurementStore.getState().setInstallationDay(order.id, day, time));
     setPicker(null);
   }
 
