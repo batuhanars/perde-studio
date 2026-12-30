@@ -21,6 +21,7 @@ const USAGE: Record<string, [number | null, number | null]> = {
   'mock-company-bitiyor': [1, 2],
   'mock-company-deneme': [4, null],
   'mock-company-bekleyen': [9, 9],
+  'mock-company-yeni': [2, null],
 }
 
 /** Bitiyor Dekor'da iki kişi, üç açık web oturumu; diğer firmalar boş. */

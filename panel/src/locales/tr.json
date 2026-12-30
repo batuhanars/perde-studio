@@ -777,8 +777,8 @@
       "endingCount": "Bitişi yaklaşan: {count}",
       "paying": "Ücretli firma",
       "unlimited": "Süresiz: {count}",
-      "approved": "Bu ay onaylanan ödeme",
-      "approvedCount": "{count} ödeme",
+      "weekly": "Bu hafta kullanan",
+      "weeklySignedIn": "Yalnız giren: {count}",
       "waiting": "Sizi bekleyenler",
       "wait": {
         "payments": "Onay bekleyen ödeme",
@@ -842,6 +842,14 @@
       "today": "Bugün",
       "yesterday": "Dün",
       "daysAgo": "{days} gün önce"
+    },
+    "activity": {
+      "title": "Firmalar ne durumda",
+      "empty": "Bu durumda firma yok.",
+      "using": { "label": "Kullanıyor", "hint": "İlk günden sonra da sipariş açtı" },
+      "trying": { "label": "Deniyor", "hint": "Yalnız kaydolduğu gün sipariş açtı" },
+      "not_started": { "label": "Başlamadı", "hint": "Hiç sipariş açmadı" },
+      "quiet": { "label": "Sessiz", "hint": "7 gündür girmedi" }
     },
     "followup": {
       "title": "Aramanız iyi olur",

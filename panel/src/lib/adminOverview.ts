@@ -1,8 +1,8 @@
-import type { AdminCompanyRow, AdminPaymentNotice } from '@/types/api'
-import { daysBetween, istanbulToday } from './dates'
+import type { AdminCompanyRow } from '@/types/api'
+import { daysBetween } from './dates'
 import { turkeyProvinces } from './turkeyProvinces'
 
-/** Yönetici Genel Bakış ekranının saf hesapları; veri `admin_companies` ve `admin_payment_notices` listelerinden gelir. */
+/** Yönetici Genel Bakış ekranının saf hesapları; veri `admin_companies` listesinden gelir. */
 
 /** Bitişe bu kadar gün kala firma "bitişi yaklaşan" sayılır. */
 export const ENDING_SOON_DAYS = 14
@@ -38,18 +38,6 @@ export function endingSoon(companies: readonly AdminCompanyRow[], today: string)
       return left <= ENDING_SOON_DAYS && left >= -ENDED_VISIBLE_DAYS
     })
     .sort((a, b) => a.subscriptionEndsOn.localeCompare(b.subscriptionEndsOn))
-}
-
-/** Bu ay (İstanbul takvimi) onaylanan ödemeler. */
-export function approvedInMonth(notices: readonly AdminPaymentNotice[], today: string) {
-  const month = today.slice(0, 7)
-  const approved = notices.filter(
-    (n) =>
-      n.status === 'approved' &&
-      n.decidedAt !== null &&
-      istanbulToday(new Date(n.decidedAt)).slice(0, 7) === month,
-  )
-  return { count: approved.length, amount: approved.reduce((sum, n) => sum + n.amountTry, 0) }
 }
 
 /** Şehir firma ayarında serbest metin: yazım farkı (büyük harf, şapka, boşluk) eşleşmeyi bozmasın. */

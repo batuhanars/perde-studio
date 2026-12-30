@@ -207,6 +207,16 @@ const COMPANIES: MockCompany[] = [
     { ordersCreated: 88, customers: 120, orders: 80 },
   ),
   company(
+    'mock-company-yeni',
+    'Yeni Perde',
+    'Van',
+    ['Umut Yeni', 'yeni@ornek.test', '05067778899'],
+    'PS-6120',
+    'trial',
+    28,
+    { createdAt: iso(2) },
+  ),
+  company(
     'mock-company-bora',
     'Bora Ev Tekstili',
     'Adana',

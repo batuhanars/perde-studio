@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import { Banknote, BadgeCheck, Building2, Hourglass } from 'lucide-vue-next'
-import type { PaymentStatus } from '@/types/api'
-import { approvedInMonth, companyCounts, endingSoon } from '@/lib/adminOverview'
+import { Activity, BadgeCheck, Building2, Hourglass } from 'lucide-vue-next'
+import { companyCounts, endingSoon } from '@/lib/adminOverview'
 import { api } from '@/lib/api'
 import { istanbulToday } from '@/lib/dates'
-import { formatMoney, formatNumber } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import { CAMPAIGN } from '@/lib/campaign'
-import { followups } from '@/lib/companyUsage'
+import { followups, weeklyUse } from '@/lib/companyUsage'
+import OverviewActivity from './components/OverviewActivity.vue'
 import OverviewCampaign from './components/OverviewCampaign.vue'
 import OverviewFollowups from './components/OverviewFollowups.vue'
 import OverviewCompanyList from './components/OverviewCompanyList.vue'
@@ -22,15 +22,13 @@ const companies = useQuery({
   queryKey: ['admin', 'companies', ''],
   queryFn: () => api.admin.companies(''),
 })
-const notices = useAdminNotices(ref<PaymentStatus | 'all'>('all'))
-
 const usage = useCompanyUsage()
 
 const today = istanbulToday()
 /** Test firmaları yalnız Firmalar listesinde görünür; bu ekranın hiçbir sayısına girmez. */
 const rows = computed(() => (companies.data.value ?? []).filter((c) => !c.isTest))
 const counts = computed(() => companyCounts(rows.value))
-const approved = computed(() => approvedInMonth(notices.data.value ?? [], today))
+const week = computed(() => weeklyUse(rows.value, usage.byCompany.value, today))
 const ending = computed(() => endingSoon(rows.value, today))
 const endingTrials = computed(
   () => ending.value.filter((c) => c.status === 'active' && c.planCode === 'trial').length,
@@ -43,7 +41,6 @@ const whole = (value: number) => formatNumber(Math.round(value))
 
 function retry(): void {
   void companies.refetch()
-  void notices.refetch()
   void usage.query.refetch()
 }
 </script>
@@ -54,8 +51,8 @@ function retry(): void {
 
     <QueryState
       skeleton="report"
-      :pending="companies.isPending.value || notices.isPending.value || usage.query.isPending.value"
-      :failed="companies.isError.value || notices.isError.value || usage.query.isError.value"
+      :pending="companies.isPending.value || usage.query.isPending.value"
+      :failed="companies.isError.value || usage.query.isError.value"
       :error-text="$t('admin.loadError')"
       @retry="retry"
     >
@@ -86,14 +83,16 @@ function retry(): void {
             <p>{{ $t('admin.overview.unlimited', { count: counts.unlimited }) }}</p>
           </StatCard>
           <StatCard
-            :label="$t('admin.overview.approved')"
-            :value="approved.amount"
-            :format="formatMoney"
-            :icon="Banknote"
+            :label="$t('admin.overview.weekly')"
+            :value="week.ordered"
+            :format="whole"
+            :icon="Activity"
           >
-            <p>{{ $t('admin.overview.approvedCount', { count: approved.count }) }}</p>
+            <p>{{ $t('admin.overview.weeklySignedIn', { count: week.onlySignedIn }) }}</p>
           </StatCard>
         </div>
+
+        <OverviewActivity :companies="rows" :today="today" />
 
         <OverviewCampaign v-if="CAMPAIGN" :campaign="CAMPAIGN" />
 
