@@ -1,5 +1,5 @@
 import type { Db } from '@shared/persistence/db';
-import { migrate } from '../persistence/migrations';
+import { CURRENT_SCHEMA_VERSION, migrate } from '../persistence/migrations';
 import { onPersisted, resetPersistenceForTests, startPersistence } from '../persistence/startPersistence';
 import { openNodeDb } from '../persistence/testing/nodeDb';
 import type { PushPayload, PushResponse } from '../remote/sync/engine';
@@ -71,6 +71,7 @@ it('canlı sinyalle çekilen veri yeni yazım, push ya da tur doğurmaz', async 
   jest.useFakeTimers();
   mockKv.set('perde.sync.initialSyncDone', '1');
   mockKv.set('perde.sync.cursor', '5');
+  mockKv.set('perde.sync.cursorSchema', String(CURRENT_SCHEMA_VERSION));
   const db: Db = openNodeDb();
   migrate(db);
   startPersistence({ openDb: () => db });

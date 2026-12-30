@@ -1,5 +1,5 @@
 import type { Db } from '@shared/persistence/db';
-import { migrate } from '../persistence/migrations';
+import { CURRENT_SCHEMA_VERSION, migrate } from '../persistence/migrations';
 import { openNodeDb } from '../persistence/testing/nodeDb';
 import { clearPending, FIXTURE, IDS, NOW, seedFixture } from '../persistence/testing/syncFixture';
 import { syncRailLine } from '../screens/sync/syncTexts';
@@ -102,6 +102,7 @@ function setAuth(phase: string, access: unknown = { kind: 'open' }): void {
 function markSynced(): void {
   mockKv.set('perde.sync.initialSyncDone', '1');
   mockKv.set('perde.sync.cursor', '5');
+  mockKv.set('perde.sync.cursorSchema', String(CURRENT_SCHEMA_VERSION));
 }
 
 /** Gönderimi hep kabul eden sunucu: yükteki her satır kabul. */
