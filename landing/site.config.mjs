@@ -42,7 +42,7 @@ export const site = {
     'Sınırsız sipariş',
     'Ölçüden otomatik pencere çizimi',
     "Teklif, imalat föyü ve sözleşme PDF'i",
-    'Tablet ve web panel',
+    'Tablet, telefon ve web panel',
     'Verileriniz bulutta yedekli',
   ],
   // Referanslar: logo gelince yalniz `logo` alani dolar (public/ altindaki yol, ornek '/refs/diamond.png').

@@ -101,16 +101,19 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
           </div>
           <p class="hero-note"><template v-if="site.campaign">{{ site.campaign.title }}. </template>Kart bilgisi istenmez. Android tablet ve telefonlarda çalışır.</p>
         </div>
-        <picture class="tablet">
-          <source media="(max-width: 699px)" srcset="/shots/tablet-yakin.webp" width="900" height="749" />
-          <img
-            src="/shots/tablet.webp"
-            width="1800"
-            height="1125"
-            alt="Ölçü ekranı: 360 cm genişliğinde pencere, üzerinde tül ve iki fon perde, sağda ürünler ve fiyatları."
-            fetchpriority="high"
-          />
-        </picture>
+        <div class="hero-devices">
+          <picture class="tablet">
+            <source media="(max-width: 699px)" srcset="/shots/tablet-yakin.webp" width="900" height="749" />
+            <img
+              src="/shots/tablet.webp"
+              width="1800"
+              height="1125"
+              alt="Ölçü ekranı: 360 cm genişliğinde pencere, üzerinde tül ve iki fon perde, sağda ürünler ve fiyatları."
+              fetchpriority="high"
+            />
+          </picture>
+          <img class="phone" src="/shots/telefon-is.webp" width="540" height="1212" alt="Aynı iş telefonda: Deniz Kaya, kalan tutar 8.225 TL, teklif ve föy düğmeleri." />
+        </div>
       </div>
     </section>
 
@@ -149,7 +152,28 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
       </div>
     </section>
 
-    <section id="belgeler" class="block">
+    <section id="cihazlar" class="block devices-block">
+      <div class="wrap">
+        <h2>Dükkânda, montajda, yolda.</h2>
+        <div class="devices">
+          <figure class="device-tablet">
+            <img src="/shots/tablet.webp" width="1800" height="1125" loading="lazy" alt="Tablette ölçü ekranı." />
+            <figcaption><h3>Tablet</h3><p>Müşterinin evinde ölçüyü alın.</p></figcaption>
+          </figure>
+          <figure class="device-phone">
+            <img src="/shots/telefon-takvim.webp" width="540" height="1212" loading="lazy" alt="Telefonda takvim: günün montajları ve ölçü randevuları." />
+            <figcaption><h3>Telefon</h3><p>Günün montajlarını cebinizden görün.</p></figcaption>
+          </figure>
+          <figure class="device-computer">
+            <img src="/shots/panel.webp" width="1440" height="900" loading="lazy" alt="Bilgisayarda panel: ciro, alınan ödeme ve aylara göre grafik." />
+            <figcaption><h3>Bilgisayar</h3><p>İşleri ve ödemeleri dükkândan takip edin.</p></figcaption>
+          </figure>
+        </div>
+        <p class="devices-note">iPhone ve iPad'de tarayıcıdan kullanılır.</p>
+      </div>
+    </section>
+
+    <section id="belgeler" class="block alt">
       <div class="wrap">
         <h2>Aynı ölçüden iki belge.</h2>
         <div class="docs">
@@ -172,7 +196,7 @@ const formatPrice = (amount: number) => '₺' + amount.toLocaleString('tr-TR')
       </div>
     </section>
 
-    <section id="paketler" class="block alt">
+    <section id="paketler" class="block">
       <div class="wrap">
         <h2>Paketler</h2>
         <div class="trial">

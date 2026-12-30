@@ -83,11 +83,16 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
 .btn-ghost:hover { background: #fff; border-color: #fff; color: var(--primary); }
 .tablet { display: block; min-width: 0; }
 .tablet img { width: 100%; border: 0.6rem solid #0b131d; border-radius: 1.3rem; box-shadow: 0 24px 50px rgba(4, 10, 18, 0.45); }
+/* Telefon tabletin sag alt kosesine biner. */
+.hero-devices { position: relative; min-width: 0; margin-bottom: 1.5rem; }
+.phone, .device-phone img { border: 0.35rem solid #0b131d; border-radius: 1.3rem; }
+.phone { position: absolute; right: -0.25rem; bottom: -2.25rem; width: 31%; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 18px 40px rgba(4, 10, 18, 0.55); }
+@media (min-width: 640px) { .phone { width: 21%; } }
 @media (min-width: 900px) {
   .hero { padding: 4rem 0 5rem; }
   .hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 2.5rem; }
   /* Tablet sag kenara dogru tasar; ekranin disina cikmaz. */
-  .tablet { margin-right: calc(-1 * clamp(0rem, (100vw - 70rem) / 2, 9rem)); }
+  .hero-devices { margin-right: calc(-1 * clamp(0rem, (100vw - 70rem) / 2, 9rem)); }
 }
 
 /* Kagittan tablete: masa rengi zemin */
@@ -113,6 +118,19 @@ h1, h2, h3 { font-family: var(--font-head); font-weight: 700; line-height: 1.15;
   .feature + .feature { margin-top: 5rem; }
 }
 @media (max-width: 767px) { .feature-calc > div { order: -1; } }
+
+/* Uc cihaz */
+.devices { display: grid; gap: 2.5rem; }
+.devices figure { margin: 0; min-width: 0; }
+.devices img { width: 100%; box-shadow: 0 14px 30px rgba(22, 48, 78, 0.18); }
+.device-tablet img { border: 0.45rem solid #0b131d; border-radius: 1rem; }
+.device-phone img { max-width: 13rem; }
+.device-computer img { border: 1px solid var(--line); border-top: 0.9rem solid #0b131d; border-radius: 0.6rem; }
+.devices figcaption h3 { font-size: 1.4rem; margin: 1.25rem 0 0.3rem; }
+.devices figcaption p { margin: 0; color: var(--text-secondary); }
+.devices-note { margin: 2rem 0 0; font-weight: 600; color: var(--primary); }
+@media (min-width: 768px) { .devices { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr) minmax(0, 1.5fr); gap: 2.25rem; align-items: end; } .devices figcaption { min-height: 6.5rem; } .devices-note { margin-top: 0.75rem; } }
+@media (min-width: 768px) and (max-width: 1099px) { .devices figcaption { min-height: 10rem; } }
 
 /* Belgeler */
 .docs { display: grid; gap: 2.5rem; }
