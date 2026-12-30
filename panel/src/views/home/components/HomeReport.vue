@@ -116,7 +116,7 @@ const installations = computed(() => {
   const data = state.value
   if (!data) return []
   const names = new Map(data.customers.map((c) => [c.id, c.name]))
-  return pendingInstallations(data.orders, today.value).map((order) => ({
+  return pendingInstallations(data.orders, data.customers, today.value).map((order) => ({
     key: order.id,
     to: orderTo(order.id),
     title: `${formatOrderNumber(order.number)} · ${names.get(order.customerId) ?? '—'}`,

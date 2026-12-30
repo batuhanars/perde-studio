@@ -123,7 +123,7 @@ const accessoriesSubtotal = computed(() => orderMoney(props.order).accessories)
         />
       </div>
       <div class="min-w-0 space-y-4">
-        <OrderInstallation :order="order" :edit="edit" />
+        <OrderInstallation :order="order" :state="state" :edit="edit" />
         <OrderMoneyCard :order="order" :edit="edit" />
         <OrderComplete :order="order" :state="state" :edit="edit" />
         <OrderDocumentButtons :order="order" :shop-name="state.settings.shopName" :state="state" />

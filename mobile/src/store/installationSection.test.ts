@@ -11,7 +11,7 @@ function order(extra: Record<string, unknown> = {}): Order {
     installationOn: null, rooms: [], items: [item('in_shop')], ...extra,
   } as unknown as Order;
 }
-const state = (extra: Record<string, unknown> = {}, canWrite = true) => installationSection(order(extra), TODAY, canWrite).state;
+const state = (extra: Record<string, unknown> = {}, canWrite = true) => installationSection(order(extra), TODAY, canWrite, false).state;
 
 describe('installationSection', () => {
   it('tarih yokken ürün durumuna bakar', () => {
@@ -31,11 +31,16 @@ describe('installationSection', () => {
   });
 
   it('salt okunur, arşivli ve iptal işte yazılamaz', () => {
-    expect(installationSection(order({ installationOn: TODAY }), TODAY, false)).toEqual({ state: 'readonly', writable: false });
+    expect(installationSection(order({ installationOn: TODAY }), TODAY, false, false)).toEqual({ state: 'readonly', writable: false });
     expect(state({ installationOn: TODAY, archivedAt: AT })).toBe('readonly');
     expect(state({ installationOn: TODAY, cancelledAt: AT })).toBe('none');
     expect(state({}, false)).toBe('none');
-    expect(installationSection(order({ completedAt: AT }), TODAY, false).writable).toBe(false);
+    expect(installationSection(order({ completedAt: AT }), TODAY, false, false).writable).toBe(false);
+  });
+
+  it('arşivdeki müşterinin işi tamamlanamaz', () => {
+    expect(installationSection(order({ installationOn: TODAY }), TODAY, true, true)).toEqual({ state: 'readonly', writable: false });
+    expect(installationSection(order(), TODAY, true, true)).toEqual({ state: 'none', writable: false });
   });
 });
 
@@ -46,6 +51,7 @@ it('bekleyen montajlar: günü gelmiş ve bitmemiş işler, eski gün üstte', (
     order({ number: 3, installationOn: '2026-12-11' }),
     order({ number: 4, installationOn: TODAY, completedAt: AT }),
     order({ number: 5, installationOn: TODAY, cancelledAt: AT }),
+    order({ number: 6, installationOn: TODAY, customerId: 'arsivde' }),
   ];
-  expect(pendingInstallations(jobs, TODAY).map((job) => job.number)).toEqual([2, 1]);
+  expect(pendingInstallations(jobs, [{ id: 'arsivde', archivedAt: AT }], TODAY).map((job) => job.number)).toEqual([2, 1]);
 });

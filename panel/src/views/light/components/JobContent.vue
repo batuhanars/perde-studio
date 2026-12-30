@@ -61,7 +61,7 @@ const canUnlock = computed(
       <JobMeasure :order="order" />
       <JobComplete :order="order" :state="state" :edit="edit" />
     </div>
-    <OrderInstallation :order="order" :edit="edit" />
+    <OrderInstallation :order="order" :state="state" :edit="edit" />
     <JobMoney :order="order" :edit="edit" :writable="writable" />
     <JobDocuments :order="order" :state="state" />
     <JobDelivery :order="order" :writable="writable" />

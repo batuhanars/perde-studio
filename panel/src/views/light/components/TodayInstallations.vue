@@ -13,7 +13,7 @@ const rows = computed(() => {
   const data = companyData.data.value
   if (!data) return []
   const names = new Map(data.customers.map((c) => [c.id, c.name]))
-  return pendingInstallations(data.orders, today.value).map((order) => ({
+  return pendingInstallations(data.orders, data.customers, today.value).map((order) => ({
     order,
     name: names.get(order.customerId) ?? '—',
   }))

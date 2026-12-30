@@ -17,7 +17,7 @@ export interface DeliveryJob {
 export interface DeliveryCalendar {
   /** `YYYY-MM-DD` → o günün işleri: önce tamamlanmamışlar, sonra iş numarası. */
   byDay: Record<string, DeliveryJob[]>;
-  /** Teslim tarihi girilmemiş (ya da bozuk) açık işler, yeniden eskiye. */
+  /** Teslim tarihi girilmemiş (ya da bozuk), montaj günü de olmayan açık işler, yeniden eskiye. */
   undated: DeliveryJob[];
   /** Montaj günü → o günün işleri; montajsız teslim edilen iş girmez. Sıra `byDay` ile aynı. */
   installationsByDay: Record<string, DeliveryJob[]>;
@@ -61,10 +61,12 @@ export function deliveryCalendar(
   };
   const rows = visible.map((order) => row(order, order.deliveryDate));
   const installations = visible.filter((order) => order.completionKind !== 'delivered').map((order) => row(order, order.installationOn));
+  // Montaj günü verilen iş takvimde zaten görünür.
+  const scheduled = new Set(installations.filter(({ day }) => day !== null).map(({ job }) => job.orderId));
   return {
     byDay: groupByDay(rows),
     undated: rows
-      .filter(({ day, job }) => day === null && job.state === 'open')
+      .filter(({ day, job }) => day === null && job.state === 'open' && !scheduled.has(job.orderId))
       .map((item) => item.job)
       .sort((a, b) => b.number - a.number),
     installationsByDay: groupByDay(installations),

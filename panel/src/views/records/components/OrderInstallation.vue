@@ -1,23 +1,28 @@
 <script setup lang="ts">
 import type { Order } from '@shared/domain/order'
 import { formatDeliveryDate } from '@shared/domain/orderSummary'
+import type { PersistedState } from '@shared/persistence/buildState'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
 import { useInstallation } from '@/composables/useInstallation'
 
 /** İş özetinin montaj bölümü (§5); tam ve sade görünüm aynısını kullanır. */
-const props = defineProps<{ order: Order; edit: ReturnType<typeof useOrderEdit> }>()
+const props = defineProps<{
+  order: Order
+  state: PersistedState
+  edit: ReturnType<typeof useOrderEdit>
+}>()
 
 const { section, disabled, pickerOpen, day, openPicker, closePicker, saveDay, complete, reopen } =
   useInstallation(() => props)
 
-const state = computed(() => section.value.state)
+const phase = computed(() => section.value.state)
 const writable = computed(() => section.value.writable)
 const dayText = computed(() => formatDeliveryDate(props.order.installationOn))
 /** Gün beklemeden bitirme yolları. */
-const early = computed(() => ['ready', 'unplanned', 'scheduled'].includes(state.value))
+const early = computed(() => ['ready', 'unplanned', 'scheduled'].includes(phase.value))
 const visible = computed(() => {
-  if (state.value === 'none') return false
-  return state.value !== 'completed' || writable.value || props.order.installationOn !== null
+  if (phase.value === 'none') return false
+  return phase.value !== 'completed' || writable.value || props.order.installationOn !== null
 })
 </script>
 
@@ -28,7 +33,7 @@ const visible = computed(() => {
     </h2>
 
     <div
-      v-if="state === 'ready'"
+      v-if="phase === 'ready'"
       class="border-alert-success-border bg-alert-success-bg space-y-3 rounded-lg border p-3"
     >
       <p class="text-alert-success text-sm font-semibold">
@@ -40,7 +45,7 @@ const visible = computed(() => {
     </div>
 
     <Button
-      v-else-if="state === 'unplanned'"
+      v-else-if="phase === 'unplanned'"
       variant="outline"
       class="h-11 w-full"
       :disabled="disabled"
@@ -50,7 +55,7 @@ const visible = computed(() => {
     </Button>
 
     <div
-      v-else-if="state === 'scheduled'"
+      v-else-if="phase === 'scheduled'"
       class="flex flex-wrap items-center justify-between gap-3"
     >
       <p class="text-foreground font-semibold tabular-nums">
@@ -67,7 +72,7 @@ const visible = computed(() => {
     </div>
 
     <div
-      v-else-if="state === 'due'"
+      v-else-if="phase === 'due'"
       class="border-alert-warning-border bg-alert-warning-bg space-y-3 rounded-lg border p-3"
     >
       <p class="text-alert-warning font-semibold">
@@ -90,10 +95,10 @@ const visible = computed(() => {
       {{ $t('records.order.installation.on', { date: dayText }) }}
     </p>
 
-    <div v-if="writable && (early || state === 'due')" class="grid gap-2 sm:grid-cols-2">
+    <div v-if="writable && (early || phase === 'due')" class="grid gap-2 sm:grid-cols-2">
       <Button
         v-if="early"
-        variant="ghost"
+        variant="outline"
         class="h-11 whitespace-normal"
         :disabled="disabled"
         @click="complete('installed', false)"
@@ -101,7 +106,7 @@ const visible = computed(() => {
         {{ $t('records.order.installation.done') }}
       </Button>
       <Button
-        variant="ghost"
+        variant="outline"
         class="h-11 whitespace-normal"
         :class="!early && 'sm:col-span-2'"
         :disabled="disabled"
@@ -112,7 +117,7 @@ const visible = computed(() => {
     </div>
 
     <Button
-      v-if="state === 'completed' && writable"
+      v-if="phase === 'completed' && writable"
       variant="outline"
       class="h-11 w-full"
       :disabled="disabled"
@@ -133,7 +138,7 @@ const visible = computed(() => {
           <Label for="installation-day">{{ $t('records.order.installation.day') }}</Label>
           <Input id="installation-day" v-model="day" type="date" class="h-11" />
           <Button
-            variant="ghost"
+            variant="outline"
             class="h-11 w-full whitespace-normal"
             :disabled="disabled"
             @click="saveDay(null)"

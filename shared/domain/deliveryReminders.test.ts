@@ -55,6 +55,12 @@ describe('buildDeliveryReminders: atlama kuralları', () => {
     expect(buildDeliveryReminders([order('o1', { archivedAt: '2026-11-01T00:00:00.000Z' })], customers, 3, NOW)).toEqual([]);
   });
 
+  it('tamamlanmış iş atlanır; montaj günü ileride olsa da açık işin hatırlatması kurulur', () => {
+    const done = order('a', { lockedAt: 'x', completedAt: 'x', completionKind: 'installed' });
+    expect(buildDeliveryReminders([done], customers, 1, NOW)).toEqual([]);
+    expect(buildDeliveryReminders([order('b', { installationOn: '2026-12-01' })], customers, 1, NOW)).toHaveLength(1);
+  });
+
   it('teslim tarihi boş ya da bozuk sipariş atlanır', () => {
     expect(buildDeliveryReminders([order('o1', { deliveryDate: null }), order('o2', { deliveryDate: '2026-02-31' }), order('o3', { deliveryDate: 'yarın' })], customers, 3, NOW)).toEqual([]);
   });

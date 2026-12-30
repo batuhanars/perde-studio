@@ -67,6 +67,11 @@ describe('deliveryCalendar', () => {
     ]);
   });
 
+  it('leaves jobs with a montage day out of the undated list', () => {
+    const jobs = [order(1, null, { installationOn: TODAY }), order(2, null)];
+    expect(deliveryCalendar(jobs, [], TODAY).undated.map((job) => job.number)).toEqual([2]);
+  });
+
   it('puts jobs on their montage day, except ones delivered without montage', () => {
     const jobs = [
       order(1, null, { installationOn: TODAY }),

@@ -8,6 +8,7 @@ import {
   type Order,
 } from '@shared/domain/order'
 import { orderWarningText } from '@shared/domain/orderSummary'
+import type { PersistedState } from '@shared/persistence/buildState'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
 
 /**
@@ -15,14 +16,20 @@ import type { useOrderEdit } from '@/composables/useOrderEdit'
  * onaylanmış işte alınmaz, yalnız değişen sütunlar yollanır.
  */
 export function useInstallation(
-  source: () => { order: Order; edit: ReturnType<typeof useOrderEdit> },
+  source: () => { order: Order; state: PersistedState; edit: ReturnType<typeof useOrderEdit> },
 ) {
   const today = useToday()
   const { canWrite } = useOwnerWrite()
   const { confirm } = useConfirm()
   const { t } = useI18n()
 
-  const section = computed(() => installationSection(source().order, today.value, canWrite.value))
+  const section = computed(() => {
+    const { order, state } = source()
+    const customerArchived = state.customers.some(
+      (c) => c.id === order.customerId && c.archivedAt !== null,
+    )
+    return installationSection(order, today.value, canWrite.value, customerArchived)
+  })
   const disabled = computed(() => source().edit.lockedByOther.value || source().edit.busy.value)
   const number = () => formatOrderNumber(source().order.number)
 
