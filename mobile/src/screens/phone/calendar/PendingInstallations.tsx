@@ -18,7 +18,7 @@ export interface PendingInstallationRow {
   day: string | null;
 }
 
-/** "Montaj yapıldı mı?" bekleyen işler, müşteri adıyla; eski gün üstte. */
+/** "Montaj bekleyen" işler, müşteri adıyla; eski gün üstte. */
 export function usePendingInstallations(today: string): PendingInstallationRow[] {
   const orders = useMeasurementStore((state) => state.orders);
   const customers = useCustomerStore((state) => state.customers);
@@ -44,7 +44,7 @@ interface PendingInstallationsProps {
 export function PendingInstallations({ scope, rows, onOpen }: PendingInstallationsProps) {
   if (rows.length === 0) return null;
   return (
-    <CollapsibleSection id={`${scope}.pendingInstallations`} title="Montaj yapıldı mı?" count={rows.length} urgent>
+    <CollapsibleSection id={`${scope}.pendingInstallations`} title="Montaj bekleyen" count={rows.length} urgent>
       <View>
         {rows.map((row) => (
           <Pressable

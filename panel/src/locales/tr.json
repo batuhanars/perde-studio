@@ -1653,7 +1653,7 @@
     "pieceCount": "{count} adet",
     "completedCount": "{count} tamamlanmış iş",
     "ongoing": "Devam eden işler",
-    "installation": "Montaj yapıldı mı?",
+    "installation": "Montaj bekleyen",
     "missingPrice": "{count} işte fiyat eksik",
     "toAccounting": "Muhasebeye git",
     "openJobs": "Açık İşler (bugün)",
