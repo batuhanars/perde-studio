@@ -24,7 +24,7 @@ import { useOnFocusAndResume } from './useOnFocusAndResume';
 import { mondayOf } from './week';
 import { WeekStrip } from './WeekStrip';
 
-/** Takvim sekmesi: hafta şeridi ve seçili günün teslimleri ile randevuları. */
+/** Takvim sekmesi: hafta şeridi ve seçili günün montajları, teslimleri ve randevuları. */
 export function CalendarScreen() {
   const router = useRouter();
   const writable = useCalendarWritable();
@@ -48,14 +48,17 @@ export function CalendarScreen() {
     }, [refreshWeek])
   );
 
-  const deliveries = useMemo(() => deliveryCalendar(orders, customers, today).byDay, [orders, customers, today]);
+  const { byDay: deliveries, installationsByDay } = useMemo(() => deliveryCalendar(orders, customers, today), [orders, customers, today]);
   const isMarked = useCallback(
-    (day: string) => (deliveries[day]?.length ?? 0) > 0 || (days[day]?.entries.length ?? 0) > 0,
-    [deliveries, days]
+    (day: string) =>
+      (deliveries[day]?.length ?? 0) > 0 || (installationsByDay[day]?.length ?? 0) > 0 || (days[day]?.entries.length ?? 0) > 0,
+    [deliveries, installationsByDay, days]
   );
   const entries = useMemo(() => dayAgenda(days, selected), [days, selected]);
   const rows = useAgendaRows(entries);
   const jobs = deliveries[selected] ?? [];
+  const installations = installationsByDay[selected] ?? [];
+  const openJob = (orderId: string) => router.push(`/orders/${orderId}/summary`);
 
   // Bildirimden gelen `?day=&entry=` (tablet takvimiyle aynı): gün seçilir, kayıt görününce açılır, parametre silinir.
   const params = useLocalSearchParams<{ day?: string; entry?: string }>();
@@ -101,9 +104,14 @@ export function CalendarScreen() {
             onRetry={() => void refreshWeek()}
           />
         )}
+        {installations.length > 0 && (
+          <CollapsibleSection id="calendar.installations" title="Montajlar" count={installations.length}>
+            <DeliveryList jobs={installations} onOpen={openJob} installation={{ due: selected <= today }} />
+          </CollapsibleSection>
+        )}
         {jobs.length > 0 && (
           <CollapsibleSection id="calendar.deliveries" title="Teslimler" count={jobs.length}>
-            <DeliveryList jobs={jobs} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
+            <DeliveryList jobs={jobs} onOpen={openJob} />
           </CollapsibleSection>
         )}
       </ScrollView>

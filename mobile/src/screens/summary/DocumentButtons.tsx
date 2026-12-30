@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
 import { ActionMenu } from '../../components/shared/ActionMenu';
+import { openWithMissingWarning } from '../../components/shared/confirmOrderLock';
 import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { useExportRunner } from '../../components/shared/useExportRunner';
@@ -11,7 +12,7 @@ import { AppText } from '../../components/ui/AppText';
 import { hasAnySignature } from '@shared/domain/contract';
 import { buildOrderDocument, documentTitle, type DocumentKind } from '@shared/domain/document';
 import { liveClauses } from '@shared/domain/contractClause';
-import { customerOrderSequence, type Order } from '@shared/domain/order';
+import { customerOrderSequence, isOrderLocked, type Order } from '@shared/domain/order';
 import { previewOrderDocument, printOrderDocument, shareOrderDocument } from '../../documents/exportDocument';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -25,7 +26,8 @@ const BUTTONS: { kind: DocumentKind; label: string }[] = [
 ];
 
 /**
- * Kilitli siparişin belge düğmeleri (PDF Belge B-b, B-c, B-f; Sözleşme + İmza S-e). Düğmeye
+ * İşin belge düğmeleri (PDF Belge B-b, B-c, B-f; Sözleşme + İmza S-e). Teklif ve föyler açık işte de açılır
+ * (eksik varsa önce uyarı); sözleşme onay ister, onaysız işte soluk ve açıklamalı. Düğmeye
  * dokununca `ActionMenu` "Paylaş" / "Yazdır" ile açılır. Firma adı boşsa menü
  * açılmaz, uyarı Ayarlar'a götürür. Hazırlanırken iki düğme de kilitlenir
  * (çift üretim yok); basılan düğmenin metni "Hazırlanıyor…" olur.
@@ -48,6 +50,7 @@ export function DocumentButtons({ order }: { order: Order }) {
   const [activeKind, setActiveKind] = useState<DocumentKind | null>(null);
   const { busy: running, run: runExport } = useExportRunner();
   const busy = running ? activeKind : null;
+  const approved = isOrderLocked(order);
   const refs = { quote: useRef<View>(null), production: useRef<View>(null) };
 
   /** Firma adı boşsa B-f uyarısı (üç belge için de aynı); `true` = devam edilebilir. */
@@ -79,7 +82,9 @@ export function DocumentButtons({ order }: { order: Order }) {
 
   function open(kind: DocumentKind) {
     if (running || !requireShopName()) return;
-    refs[kind].current?.measureInWindow((x, y, width, height) => setMenu({ kind, anchor: { x, y, width, height } }));
+    openWithMissingWarning(order, () =>
+      refs[kind].current?.measureInWindow((x, y, width, height) => setMenu({ kind, anchor: { x, y, width, height } }))
+    );
   }
 
   async function run(kind: DocumentKind, action: 'preview' | 'share' | 'print') {
@@ -114,10 +119,11 @@ export function DocumentButtons({ order }: { order: Order }) {
 
       <Pressable
         onPress={openContract}
-        disabled={running}
+        disabled={running || !approved}
         accessibilityLabel="Sözleşme"
+        accessibilityState={{ disabled: running || !approved }}
         className="flex-row items-center justify-center gap-1 rounded-xl border border-primary-border bg-white px-3"
-        style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running ? 0.5 : 1 }}
+        style={{ minHeight: TOUCH.buttonMin, flexGrow: 1, flexBasis: '45%', opacity: running || !approved ? 0.5 : 1 }}
       >
         {withIcons && <ActionIcon action="contract" size={16} className="text-primary" />}
         <AppText variant="body" className="font-sans-bold text-base text-primary-dark" numberOfLines={1}>
@@ -126,7 +132,7 @@ export function DocumentButtons({ order }: { order: Order }) {
       </Pressable>
 
       <Pressable
-        onPress={() => setSupplierOpen(true)}
+        onPress={() => openWithMissingWarning(order, () => setSupplierOpen(true))}
         disabled={running}
         accessibilityLabel="Sipariş Geç"
         className="flex-row items-center justify-center gap-1 rounded-xl border border-primary-border bg-white px-3"
@@ -137,6 +143,11 @@ export function DocumentButtons({ order }: { order: Order }) {
           Sipariş Geç
         </AppText>
       </Pressable>
+      {!approved && (
+        <AppText variant="subtitle" className="w-full text-center text-[13px] text-text-label">
+          Sözleşme için önce siparişi onaylayın.
+        </AppText>
+      )}
       <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />
 
       {menu !== null && (

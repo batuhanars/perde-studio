@@ -3,7 +3,7 @@ import type { StoreApi } from 'zustand';
 import type { SupplyMark } from '@shared/domain/supplyMarking';
 import type { SupplySkip } from '@shared/sync/supplyWrite';
 import type { ContractRole, ContractSnapshot } from '@shared/domain/contract';
-import type { Order, OrderItem, PaymentMethod } from '@shared/domain/order';
+import type { CompletionKind, Order, OrderItem, PaymentMethod } from '@shared/domain/order';
 import type { OrderItemInput, SupplyTarget } from '@shared/domain/orderMoney';
 import type { ComponentDetail, ComponentPick, LayerComponent } from '@shared/domain/layerComponents';
 import type { OptionsPatch } from '@shared/domain/productOptions';
@@ -528,6 +528,15 @@ export interface MeasurementStore {
    * (sipariş düzeyi), oda ve geçmiş eylemlerinin başı.
    */
   lockOrder: (orderId: string, now: string) => void;
+
+  /**
+   * Montaj bölümü (§5): onaylanmış işte de yazılır; iptal ve arşivli işte no-op. Tamamlamak açık işi aynı anda
+   * onaylar; geri almak onayı, sözleşmeyi ve montaj gününü bırakır.
+   */
+  completeOrder: (orderId: string, at: string, kind: CompletionKind) => void;
+  reopenCompletion: (orderId: string) => void;
+  /** `day` = `YYYY-MM-DD`; `null` tarihi kaldırır. */
+  setInstallationDay: (orderId: string, day: string | null) => void;
   /**
    * Siparişi iptal eder (Teslim Revize BE; `cancelledAt = at`, ISO). Zaten iptalse no-op. Kilitli sipariş de iptal
    * edilir; kilit, sözleşme ve imzalar yerinde kalır. İptal sipariş bundan sonra tamamen salt okunur (`uncancelOrder` hariç).

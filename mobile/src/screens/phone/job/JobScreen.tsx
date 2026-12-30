@@ -16,6 +16,7 @@ import type { OrderMissingRow } from '@shared/domain/orderMissing';
 import { BackButton } from '../../../components/shared/BackButton';
 import { confirmUnlockOrder } from '../../../components/shared/confirmOrderLock';
 import { EditHoldStrip } from '../../../components/shared/EditHoldStrip';
+import { InstallationPanel } from '../../../components/shared/InstallationPanel';
 import { AppText } from '../../../components/ui/AppText';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -109,6 +110,8 @@ export function JobScreen({ order }: { order: Order }) {
             <JobComplete order={order} held={held} onOpenMissing={openMissing} onCompleted={() => void documents.open('quote')} />
           )}
         </View>
+
+        <InstallationPanel order={order} />
 
         <JobMoney order={order} writable={writable} />
         <JobDocuments order={order} onOpen={(kind) => void documents.open(kind)} />

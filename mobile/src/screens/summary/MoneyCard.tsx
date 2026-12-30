@@ -6,10 +6,12 @@ import { confirmCancelOrder, confirmLockOrder, confirmUncancelOrder, confirmUnlo
 import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { ActionIcon } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
+import { canCompleteJob, documentsAvailable } from '@shared/domain/jobPage';
 import { isOrderCancelled, isOrderLocked, type Order, type OrderPayment } from '@shared/domain/order';
 import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
 import { formatMoney } from '@shared/domain/pricing';
 import { useAccountReadOnly } from '../../store/authStore';
+import { useCustomerStore } from '../../store/customerStore';
 import { useEditHolder } from '../../store/editHoldStore';
 import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
@@ -140,6 +142,9 @@ export function MoneyCard({ order }: { order: Order }) {
   // İptal sipariş tamamen salt okunur (Teslim Revize BE): kapora/ödeme/iskonto, belge ve kilit düğmeleri kapalı; yalnız İptali Geri Al.
   const accountReadOnly = accountOnlyReadOnly || editBlocked || cancelled;
   const locked = isOrderLocked(order);
+  const customerArchived = useCustomerStore((state) =>
+    state.customers.some((customer) => customer.id === order.customerId && customer.archivedAt !== null)
+  );
   const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const money = orderMoney(order);
 
@@ -242,7 +247,7 @@ export function MoneyCard({ order }: { order: Order }) {
         );
       })}
 
-      {locked && !cancelled && (
+      {documentsAvailable(order) && (
         <View className="mt-3">
           <DocumentButtons order={order} />
         </View>
@@ -259,15 +264,15 @@ export function MoneyCard({ order }: { order: Order }) {
             İşi Düzenlemeye Aç
           </AppText>
         </Pressable>
-      ) : (
+      ) : !canCompleteJob(order, customerArchived) ? null : (
         <Pressable
           onPress={() => confirmLockOrder(order)}
-          accessibilityLabel="İşi Kilitle"
+          accessibilityLabel="Siparişi Onayla"
           className="mt-3 items-center justify-center rounded-xl bg-primary"
           style={{ minHeight: TOUCH.buttonMin }}
         >
           <AppText variant="body" className="font-sans-bold text-base text-white">
-            İşi Kilitle
+            Siparişi Onayla
           </AppText>
         </Pressable>
       )}
@@ -282,11 +287,6 @@ export function MoneyCard({ order }: { order: Order }) {
             {cancelled ? 'İptali Geri Al' : 'İşi İptal Et'}
           </AppText>
         </Pressable>
-      )}
-      {!locked && !accountReadOnly && (
-        <AppText variant="subtitle" className="text-center text-[13px] text-text-label">
-          Belge için işi kilitleyin.
-        </AppText>
       )}
 
       {keypad !== null && (

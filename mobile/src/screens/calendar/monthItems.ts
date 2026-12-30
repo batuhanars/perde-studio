@@ -40,14 +40,21 @@ const ENTRY_STYLE: Record<CalendarEntryKind, Style> = {
   other: { icon: 'sticky-note-2', box: 'bg-surface-alt', ink: 'text-text' },
 };
 
-/** Bir günün hücre satırları: önce teslimler, sonra kayıtlar (verilen sırayla). */
+/** Bir günün hücre satırları: önce montajlar, sonra teslimler, sonra kayıtlar (verilen sırayla). */
 export function monthCellItems(
   jobs: readonly DeliveryJob[],
   entries: readonly CalendarEntry[],
   customerNames: ReadonlyMap<string, string>,
-  brandNames: ReadonlyMap<string, string>
+  brandNames: ReadonlyMap<string, string>,
+  installations: readonly DeliveryJob[] = []
 ): MonthCellItem[] {
   return [
+    ...installations.map((job) => ({
+      key: `montaj-${job.orderId}`,
+      ...(job.state === 'completed' ? DELIVERY_STYLE.completed : ENTRY_STYLE.install),
+      text: `Montaj · ${job.customerName ?? '—'}`,
+      done: false,
+    })),
     ...jobs.map((job) => ({
       key: job.orderId,
       ...DELIVERY_STYLE[job.state],

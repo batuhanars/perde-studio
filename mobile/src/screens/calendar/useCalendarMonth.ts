@@ -29,17 +29,17 @@ export function useCalendarMonth() {
     }, [refreshMonth])
   );
 
-  const deliveries = useMemo(() => deliveryCalendar(orders, customers, today).byDay, [orders, customers, today]);
+  const { byDay: deliveries, installationsByDay } = useMemo(() => deliveryCalendar(orders, customers, today), [orders, customers, today]);
   const itemsByDay = useMemo(() => {
     const customerNames = new Map(customers.map((customer) => [customer.id, customer.name]));
     const brandNames = new Map(brands.map((brand) => [brand.id, brand.name]));
     return Object.fromEntries(
       days.map((day): [string, MonthCellItem[]] => [
         day,
-        monthCellItems(deliveries[day] ?? [], dayAgenda(stored, day) ?? [], customerNames, brandNames),
+        monthCellItems(deliveries[day] ?? [], dayAgenda(stored, day) ?? [], customerNames, brandNames, installationsByDay[day]),
       ])
     );
-  }, [days, deliveries, stored, customers, brands]);
+  }, [days, deliveries, installationsByDay, stored, customers, brands]);
   const entries = useMemo(() => dayAgenda(stored, selected), [stored, selected]);
 
   const inMonth = (list: Readonly<Record<string, readonly unknown[]>>) =>
@@ -57,7 +57,9 @@ export function useCalendarMonth() {
     entries,
     fetchedAt: stored[selected]?.fetchedAt,
     jobs: deliveries[selected] ?? [],
+    installations: installationsByDay[selected] ?? [],
     deliveryCount: inMonth(deliveries),
+    installationCount: inMonth(installationsByDay),
     entryCount: days.filter((day) => day.startsWith(month)).reduce((sum, day) => sum + (stored[day]?.entries.length ?? 0), 0),
   };
 }

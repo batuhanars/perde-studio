@@ -141,22 +141,22 @@ it('adresi olmayan müşteride Yol Tarifi çizilmez', () => {
 it('eksik varsa önce liste açılır; satıra dokununca o ürün açılır, iş tamamlanmaz', () => {
   const { windowId, layerId } = seed(false);
   render();
-  press('İşi Tamamla ve Teklifi Gönder');
+  press('Siparişi Onayla ve Teklifi Gönder');
 
   expect(screenText()).toContain('Eksikler Var');
   press('Pencere 1, Salon, Ölçü eksik');
   expect(mockRouter.push).toHaveBeenLastCalledWith(`/orders/${job().id}/measurement?from=summary&window=${windowId}`);
-  press('İşi Tamamla ve Teklifi Gönder');
+  press('Siparişi Onayla ve Teklifi Gönder');
   press('Stor 1, Salon, Pencere 1, Ölçü ve fiyat eksik');
   expect(mockRouter.push).toHaveBeenLastCalledWith(`/orders/${job().id}/measurement?from=summary&product=${layerId}`);
   expect(job().lockedAt).toBeNull();
 });
 
-it('"Yine de Tamamla" eksik işi tamamlar ve teklif önizlemesini açar', async () => {
+it('"Yine de Onayla" eksik işi tamamlar ve teklif önizlemesini açar', async () => {
   seed(false);
   render();
-  press('İşi Tamamla ve Teklifi Gönder');
-  press('Yine de Tamamla');
+  press('Siparişi Onayla ve Teklifi Gönder');
+  press('Yine de Onayla');
   await flush();
 
   expect(job().lockedAt).not.toBeNull();
@@ -166,7 +166,7 @@ it('"Yine de Tamamla" eksik işi tamamlar ve teklif önizlemesini açar', async 
 it('eksiksiz iş listesiz tamamlanır, teklif tamamlanmış işten üretilir', async () => {
   seed();
   render();
-  press('İşi Tamamla ve Teklifi Gönder');
+  press('Siparişi Onayla ve Teklifi Gönder');
   await flush();
 
   expect(job().lockedAt).not.toBeNull();
@@ -177,7 +177,7 @@ it('firma adı yoksa iş tamamlanır ama teklif açılmaz, uyarı görünür', a
   seed();
   shop(null);
   render();
-  press('İşi Tamamla ve Teklifi Gönder');
+  press('Siparişi Onayla ve Teklifi Gönder');
   await flush();
 
   expect(job().lockedAt).not.toBeNull();
@@ -249,7 +249,7 @@ it('salt okunurda yazan düğmeler yoktur, belgeler açılır', async () => {
 
   expect(buttons('+ Ödeme Ekle')).toEqual([]);
   expect(buttons('İşi Düzenlemeye Aç')).toEqual([]);
-  expect(buttons('İşi Tamamla ve Teklifi Gönder')).toEqual([]);
+  expect(buttons('Siparişi Onayla ve Teklifi Gönder')).toEqual([]);
   expect(tree.root.findAll((node: Node) => node.props.accessibilityHint === 'Ödemeyi düzelt')).toEqual([]);
   expect(buttons('Teslim tarihi')[0].props.disabled).toBe(true);
   press('İmalat Föyü');
@@ -265,7 +265,7 @@ it('iptal edilen işte belge açıklaması ve kapalı düğmeler', () => {
 
   expect(screenText()).toContain('İptal edilen işin belgesi açılmaz.');
   expect(buttons('+ Ödeme Ekle')).toEqual([]);
-  expect(buttons('İşi Tamamla ve Teklifi Gönder')).toEqual([]);
+  expect(buttons('Siparişi Onayla ve Teklifi Gönder')).toEqual([]);
 });
 
 describe('ölçüden geri dönüş', () => {
@@ -304,3 +304,56 @@ describe('ölçüden geri dönüş', () => {
     expect(mockRouter.back).not.toHaveBeenCalled();
   });
 });
+
+it('eksik işte teklif açılmadan önce uyarılır; "Yine de Aç" önizlemeyi açar', async () => {
+  seed(false);
+  jest.mocked(exporter.previewOrderDocument).mockClear();
+  render();
+  press('Müşteri Teklifi');
+  expect(alertSpy()).toHaveBeenLastCalledWith('Eksikler var', expect.any(String), expect.anything());
+  expect(exporter.previewOrderDocument).not.toHaveBeenCalled();
+  answer('Yine de Aç');
+  await flush();
+  expect(screenText()).toContain('Önizleme: Müşteri Teklifi');
+});
+
+it('günü gelen montajda soru çıkar; "Evet, Yapıldı" işi tamamlar, geri alınabilir', () => {
+  seed();
+  lock();
+  ms().setInstallationDay(job().id, '2020-01-01');
+  render();
+
+  expect(screenText()).toContain('Montaj yapıldı mı?');
+  press('Evet, Yapıldı');
+  expect(job()).toMatchObject({ completionKind: 'installed' });
+
+  press('Tamamlandıyı Geri Al');
+  answer('Geri Al');
+  expect(job().completedAt).toBeNull();
+});
+
+it('"Hayır, Yapılmadı" pencereyi açar; kapatmak bir şey değiştirmez, "Tarih Henüz Belli Değil" günü kaldırır', () => {
+  seed();
+  lock();
+  ms().setInstallationDay(job().id, '2020-01-01');
+  render();
+
+  press('Hayır, Yapılmadı');
+  press('Kapat');
+  expect(job().installationOn).toBe('2020-01-01');
+
+  press('Hayır, Yapılmadı');
+  press('Tarih Henüz Belli Değil');
+  expect(job().installationOn).toBeNull();
+});
+
+it('arşivdeki müşterinin işi montaj bölümünden tamamlanamaz', () => {
+  seed();
+  ms().setInstallationDay(job().id, '2020-01-01');
+  useCustomerStore.setState((state) => ({ customers: state.customers.map((c) => ({ ...c, archivedAt: '2026-12-01T00:00:00.000Z' })) }));
+  render();
+
+  expect(buttons('Evet, Yapıldı')).toEqual([]);
+  expect(buttons('Montajsız Teslim Edildi')).toEqual([]);
+});
+

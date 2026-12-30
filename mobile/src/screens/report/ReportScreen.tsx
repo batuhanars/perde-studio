@@ -86,7 +86,7 @@ export function ReportScreen() {
     setPreset(next === null ? 'thisMonth' : 'custom');
   }
 
-  const { revenue, received, pending, open, topTypes } = report;
+  const { revenue, received, pending, ongoing, open, topTypes } = report;
 
   return (
     <View className="flex-1">
@@ -149,7 +149,12 @@ export function ReportScreen() {
 
         <MonthlyChart points={months} />
 
-        <View className="flex-row">
+        <View className="flex-row flex-wrap gap-4">
+          <Card title="Devam eden işler" subtitle="Bugün itibarıyla">
+            <Big>{String(ongoing.orderCount)}</Big>
+            <Line label="Kalan" value={formatMoney(ongoing.total)} />
+          </Card>
+
           <Card title="Açık İşler" subtitle="Bugün itibarıyla">
             <Big>{String(open.total)}</Big>
             <Line label="Taslak" value={String(open.draft)} />

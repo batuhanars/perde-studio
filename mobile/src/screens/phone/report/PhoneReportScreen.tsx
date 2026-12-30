@@ -33,7 +33,7 @@ function Card({ children }: { children: ReactNode }) {
   return <View className="rounded-[14px] border border-line bg-white p-3">{children}</View>;
 }
 
-/** Sade rapor (panelin telefon görünümü): dört rakam, son 6 ayın cirosu, ödeme türleri. Salt okunur. */
+/** Sade rapor (panelin telefon görünümü): beş rakam, son 6 ayın cirosu, ödeme türleri. Salt okunur. */
 export function PhoneReportScreen() {
   const orders = useMeasurementStore((state) => state.orders);
   const today = deliveryDateFromPicker(new Date());
@@ -71,6 +71,7 @@ export function PhoneReportScreen() {
           <Stat label="Alınan Ödeme" value={formatMoney(report.received.total)} />
           <Stat label="Açık Alacak (bugün)" value={formatMoney(report.pending.total)} />
           <Stat label="Açık İşler (bugün)" value={String(report.open.total)} />
+          <Stat label={`Devam eden işler (${report.ongoing.orderCount}), kalan`} value={formatMoney(report.ongoing.total)} />
         </View>
         {missing > 0 && <AppText className="font-sans-semibold text-[14px] text-eksik-dark">{`${missing} işte fiyat eksik`}</AppText>}
 

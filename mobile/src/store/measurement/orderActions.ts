@@ -1,6 +1,6 @@
 import { hasAnySignature, signOrderContract } from '@shared/domain/contract';
 import { isEditBlocked } from '../editHoldGate';
-import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, lockedOrder, unlockedOrder, type Order } from '@shared/domain/order';
+import { cancelledOrder, isOrderCancelled, isOrderLocked, newOrder, nextOrderNumber, uncancelledOrder, lockedOrder, unlockedOrder, completedOrder, reopenedCompletion, installationSet, type Order } from '@shared/domain/order';
 import {
   isValidPayment,
   normalizeItemInput,
@@ -101,6 +101,9 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'updateOrderItem'
   | 'removeOrderItem'
   | 'lockOrder'
+  | 'completeOrder'
+  | 'reopenCompletion'
+  | 'setInstallationDay'
   | 'cancelOrder'
   | 'uncancelOrder'
   | 'unlockOrder'
@@ -129,6 +132,11 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
       if (next === target) return {};
       return { orders: state.orders.map((order) => (order === target ? next : order)) };
     });
+  }
+
+  /** Montaj bölümü: kilit korumasının dışında; arşivli iş yazılmaz (iptal ve tutuş `patchOrder`da). */
+  function patchInstallation(orderId: string, change: (order: Order) => Order): void {
+    patchOrder(orderId, (order) => (order.archivedAt !== null ? order : change(order)), true);
   }
 
   /**
@@ -282,6 +290,10 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     lockOrder: (orderId, now) =>
       // Zaten kilitliyse tarih değişmez (no-op); kilit açılıp yeniden kilitlenince yeni an yazılır.
       patchOrder(orderId, (order) => lockedOrder(order, now), true),
+
+    completeOrder: (orderId, at, kind) => patchInstallation(orderId, (order) => completedOrder(order, at, kind)),
+    reopenCompletion: (orderId) => patchInstallation(orderId, reopenedCompletion),
+    setInstallationDay: (orderId, day) => patchInstallation(orderId, (order) => installationSet(order, day)),
 
     // Kilit açma kuralı (varsayılan: sözleşme silinir; `keepContract`: sözleşme kalır, `reopenedAt` yazılır) shared'da:
     // web paneli aynı `unlockedOrder`ı kullanır.

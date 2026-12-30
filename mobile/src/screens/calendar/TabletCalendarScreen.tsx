@@ -70,7 +70,7 @@ export function TabletCalendarScreen() {
 
   return (
     <View className="flex-1 bg-page">
-      <ScreenTopBar title="Takvim" subtitle={`${monthTitle(view.month)} · ${view.deliveryCount} teslim, ${view.entryCount} kayıt`} />
+      <ScreenTopBar title="Takvim" subtitle={`${monthTitle(view.month)} · ${view.deliveryCount} teslim, ${view.installationCount} montaj, ${view.entryCount} kayıt`} />
       <CalendarNotice />
       <View className="min-h-0 flex-1 flex-row gap-4 p-4">
         <View className="min-w-0 flex-1 gap-3">
@@ -85,7 +85,9 @@ export function TabletCalendarScreen() {
         <View style={{ width: clampWidth(width, LAYOUT.calendarDayPanel) }}>
           <DayPanel
             day={view.selected}
+            today={view.today}
             jobs={view.jobs}
+            installations={view.installations}
             rows={rows}
             error={error}
             fetchedAt={view.fetchedAt}

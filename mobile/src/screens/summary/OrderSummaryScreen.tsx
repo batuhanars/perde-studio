@@ -7,6 +7,7 @@ import { confirmUncancelOrder, confirmUnlockOrder } from '../../components/share
 import { CancelledStrip } from '../../components/shared/CancelledStrip';
 import { EditHoldStrip } from '../../components/shared/EditHoldStrip';
 import { LockedStrip } from '../../components/shared/LockedStrip';
+import { InstallationPanel } from '../../components/shared/InstallationPanel';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
@@ -44,10 +45,10 @@ type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; item: Or
  * kaydırılan) "TUTAR ÖZETİ" kartı. Ekran genişliği `SUMMARY_STACK_BELOW`
  * altına düşerse kart oda listesinin altına iner ve tek kaydırma alanı olur.
  *
- * Kilit (Sipariş Kilit L2): tutar kartında "Siparişi Kilitle" / "Siparişi
- * Düzenlemeye Aç" (`MoneyCard`). Kilitliyken kehribar şerit yerine yeşil
+ * Onay (Sipariş Kilit L2): tutar kartında "Siparişi Onayla" / "İşi
+ * Düzenlemeye Aç" (`MoneyCard`). Onaylıyken kehribar şerit yerine yeşil
  * `LockedStrip`, iskonto ve aksesuar düzenleme kapalı. Belge düğmeleri (Teklif, Föy,
- * Sözleşme) kilitliyken kartta (`DocumentButtons`).
+ * Sözleşme) içeriği olan işte kartta (`DocumentButtons`). Montaj bölümü kartın üstünde.
  */
 export function OrderSummaryScreen({ order }: { order: Order }) {
   const router = useRouter();
@@ -172,6 +173,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
 
       {stacked ? (
         <ScrollView className="flex-1" contentContainerClassName="gap-4 px-5 pt-4" contentContainerStyle={{ paddingBottom: bottomPadding }}>
+          <InstallationPanel order={order} card />
           {listSection}
           <MoneyCard order={order} />
         </ScrollView>
@@ -182,8 +184,9 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
           </ScrollView>
           <ScrollView
             style={{ width: cardWidth, flexGrow: 0, flexShrink: 0 }}
-            contentContainerStyle={{ paddingBottom: bottomPadding }}
+            contentContainerStyle={{ gap: 16, paddingBottom: bottomPadding }}
           >
+            <InstallationPanel order={order} card />
             <MoneyCard order={order} />
           </ScrollView>
         </View>

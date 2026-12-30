@@ -9,6 +9,7 @@ import { isOrderCancelled, isOrderLocked, type Order } from '@shared/domain/orde
 import { AppText } from '../../../components/ui/AppText';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { useCatalogStore } from '../../../store/catalogStore';
+import { openWithMissingWarning } from '../../../components/shared/confirmOrderLock';
 import { SupplierSheetFlow } from '../../summary/SupplierSheetFlow';
 import { ClausesSheet } from '../contract/ClausesSheet';
 import { JobLinkRow, JobSection } from './JobSection';
@@ -64,10 +65,10 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
     if (shopName === null) return <AppText variant="subtitle">{SHOP_NAME_MISSING}</AppText>;
     return (
       <>
-        <JobLinkRow icon="quote" label="Müşteri Teklifi" onPress={() => onOpen('quote')} />
-        <JobLinkRow icon="production" label="İmalat Föyü" onPress={() => onOpen('production')} />
+        <JobLinkRow icon="quote" label="Müşteri Teklifi" onPress={() => openWithMissingWarning(order, () => onOpen('quote'))} />
+        <JobLinkRow icon="production" label="İmalat Föyü" onPress={() => openWithMissingWarning(order, () => onOpen('production'))} />
         {isOrderLocked(order) && contractRow()}
-        <JobLinkRow icon="supplierOrder" label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => setSupplierOpen(true)} />
+        <JobLinkRow icon="supplierOrder" label="Sipariş Föyü" hint="Markaya sipariş geçmek için" onPress={() => openWithMissingWarning(order, () => setSupplierOpen(true))} />
         {clausesOpen && <ClausesSheet onClose={() => setClausesOpen(false)} onContinue={goToContract} />}
         <SupplierSheetFlow order={order} open={supplierOpen} onClose={() => setSupplierOpen(false)} />
       </>

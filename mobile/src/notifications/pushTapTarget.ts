@@ -11,7 +11,7 @@ export interface PushData {
 }
 
 export const NOTIFICATIONS_ROUTE = '/notifications';
-const ORDER_KINDS = ['delivery_due', 'items_missing', 'delivery_overdue'];
+const ORDER_KINDS = ['delivery_due', 'items_missing', 'delivery_overdue', 'installation_due'];
 const CALENDAR_KINDS = ['appointment_soon', 'agenda_today'];
 
 const text = (value: unknown): string | null => (typeof value === 'string' && value !== '' ? value : null);

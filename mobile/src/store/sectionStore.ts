@@ -2,7 +2,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { create } from 'zustand';
 
 /** Ekran + bölüm: Bugün'de kapatılan bölüm Takvim'i etkilemez. */
-export type SectionId = `${'today' | 'calendar'}.${'appointments' | 'arrivals' | 'other' | 'deliveries' | 'receivables'}`;
+export type SectionId = `${'today' | 'calendar'}.${'appointments' | 'arrivals' | 'other' | 'deliveries' | 'receivables' | 'installations' | 'pendingInstallations'}`;
 
 const STORAGE_KEY = 'perde.collapsedSections';
 

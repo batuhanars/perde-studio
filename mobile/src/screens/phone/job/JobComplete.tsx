@@ -18,7 +18,7 @@ interface JobCompleteProps {
   held: boolean;
   /** Eksik satırına dokununca o pencere ya da ürün açılır. */
   onOpenMissing: (row: OrderMissingRow) => void;
-  /** İş tamamlandı ve belge hazırlanabilir: teklif açılır. */
+  /** Sipariş onaylandı ve belge hazırlanabilir: teklif açılır. */
   onCompleted: () => void;
 }
 
@@ -29,7 +29,7 @@ function rowTexts({ place, label, sizes, prices }: OrderMissingRow) {
   return { title, where, missing };
 }
 
-/** İşi Tamamla ve Teklifi Gönder: eksik varsa önce yeriyle gösterilir, "Yine de Tamamla" vardır. */
+/** Siparişi Onayla ve Teklifi Gönder: eksik varsa önce yeriyle gösterilir, "Yine de Onayla" vardır. */
 export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobCompleteProps) {
   const [listOpen, setListOpen] = useState(false);
   const missing = orderMissingRows(order);
@@ -46,7 +46,8 @@ export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobComp
   return (
     <View className="gap-1.5">
       <PhoneButton
-        label="İşi Tamamla ve Teklifi Gönder"
+        label="Siparişi Onayla ve Teklifi Gönder"
+        wrap
         disabled={held}
         onPress={() => (missing.length > 0 ? setListOpen(true) : finish())}
       />
@@ -80,7 +81,7 @@ export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobComp
               );
             })}
           </View>
-          <PhoneButton label="Yine de Tamamla" disabled={held} onPress={finish} />
+          <PhoneButton label="Yine de Onayla" disabled={held} onPress={finish} />
         </BottomSheet>
       )}
     </View>

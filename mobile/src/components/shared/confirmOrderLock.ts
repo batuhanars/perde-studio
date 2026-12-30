@@ -1,14 +1,13 @@
 import { Alert } from 'react-native';
 
 import { hasAnySignature } from '@shared/domain/contract';
-import { formatOrderNumber, type Order } from '@shared/domain/order';
+import { formatOrderNumber, isOrderCompleted, type CompletionKind, type Order } from '@shared/domain/order';
 import { orderWarningText } from '@shared/domain/orderSummary';
 import { useMeasurementStore } from '../../store/measurementStore';
 
 /**
- * "Siparişi Kilitle" (Sipariş Kilit L-c). Eksik ölçü / fiyatı eksik satır
- * yoksa onaysız kilitler; varsa şeritteki metinle ("N ölçü eksik · …", aynı
- * `orderWarningText`) onay sorar, "Yine de Kilitle" ile kilitler.
+ * "Siparişi Onayla". Eksik ölçü / fiyatı eksik satır yoksa onaysız onaylar; varsa şeritteki metinle
+ * (`orderWarningText`) sorar, "Yine de Onayla" ile onaylar.
  */
 export function confirmLockOrder(order: Order) {
   const lock = () => useMeasurementStore.getState().lockOrder(order.id, new Date().toISOString());
@@ -17,9 +16,48 @@ export function confirmLockOrder(order: Order) {
     lock();
     return;
   }
-  Alert.alert('İş eksiklerle kilitlensin mi?', warning, [
+  Alert.alert('Sipariş eksiklerle onaylansın mı?', warning, [
     { text: 'Vazgeç', style: 'cancel' },
-    { text: 'Yine de Kilitle', onPress: lock },
+    { text: 'Yine de Onayla', onPress: lock },
+  ]);
+}
+
+/** Teklif ve föyler eksik işte de açılır; önce uyarılır. */
+export function openWithMissingWarning(order: Order, open: () => void) {
+  const warning = orderWarningText(order);
+  if (warning === null) {
+    open();
+    return;
+  }
+  Alert.alert('Eksikler var', warning, [
+    { text: 'Vazgeç', style: 'cancel' },
+    { text: 'Yine de Aç', onPress: open },
+  ]);
+}
+
+const COMPLETION_TEXT: Record<CompletionKind, { title: string; body: string }> = {
+  installed: { title: 'Montaj yapıldı mı?', body: 'İş tamamlandı olarak işaretlenir.' },
+  delivered: { title: 'İş montajsız teslim edildi mi?', body: 'İş montaj yapılmadan tamamlandı olarak işaretlenir.' },
+};
+
+/** `answered`: düğmenin kendisi cevapsa ("Evet, Yapıldı") yalnız eksik varken sorulur. */
+export function confirmCompletion(order: Order, kind: CompletionKind, answered: boolean) {
+  const complete = () => useMeasurementStore.getState().completeOrder(order.id, new Date().toISOString(), kind);
+  const warning = orderWarningText(order);
+  if (warning === null && answered) {
+    complete();
+    return;
+  }
+  Alert.alert(COMPLETION_TEXT[kind].title, warning ?? COMPLETION_TEXT[kind].body, [
+    { text: 'Vazgeç', style: 'cancel' },
+    { text: warning === null ? 'Tamamla' : 'Yine de Tamamla', onPress: complete },
+  ]);
+}
+
+export function confirmReopenCompletion(orderId: string) {
+  Alert.alert('Tamamlandı geri alınsın mı?', 'İş yeniden onaylandı durumuna döner.', [
+    { text: 'Vazgeç', style: 'cancel' },
+    { text: 'Geri Al', onPress: () => useMeasurementStore.getState().reopenCompletion(orderId) },
   ]);
 }
 
@@ -37,12 +75,12 @@ export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
   );
 }
 
-/** İptali geri alma: onaylı. Kilitliyse "Tamamlandı"ya, değilse "Ölçü alınıyor"a döner. */
-export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'lockedAt'>) {
+/** İptali geri alma: onaylı. İş iptalden önceki durumuna döner. */
+export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'lockedAt' | 'completedAt'>) {
   const body =
     order.lockedAt === null
       ? 'İş yeniden "Ölçü alınıyor" durumuna döner ve düzenlenebilir.'
-      : 'İş yeniden "Tamamlandı" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.';
+      : `İş yeniden "${isOrderCompleted(order) ? 'Tamamlandı' : 'Onaylandı'}" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.`;
   Alert.alert(`İş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'İptali Geri Al', onPress: () => useMeasurementStore.getState().uncancelOrder(order.id) },
@@ -71,7 +109,7 @@ export function confirmUnlockOrder(orderId: string) {
     );
     return;
   }
-  Alert.alert('İş düzenlemeye açılsın mı?', 'Kilit kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.', [
+  Alert.alert('İş düzenlemeye açılsın mı?', 'Sipariş onayı kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.', [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Düzenlemeye Aç', onPress: unlock },
   ]);

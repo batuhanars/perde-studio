@@ -13,7 +13,7 @@ it('yerel hatırlatma verisi anlık bildirim sayılmaz', () => {
 });
 
 it('iş bildirimi iş sayfasını açar; iş cihazda yoksa Bildirimler', () => {
-  for (const kind of ['delivery_due', 'items_missing', 'delivery_overdue']) {
+  for (const kind of ['delivery_due', 'items_missing', 'delivery_overdue', 'installation_due']) {
     expect(route({ id: 'n', kind, orderId: 'o1' })).toBe('/orders/o1/summary');
   }
   expect(route({ kind: 'delivery_due', orderId: 'o2' })).toBe('/notifications');

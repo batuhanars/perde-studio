@@ -18,7 +18,7 @@ interface TopBarProps {
    * yolu** (§5b: donanım geri tuşu yok).
    */
   onBack: () => void;
-  /** "Siparişi Tamamla": Sipariş Özeti ekranını açar (Sipariş Özeti Ö6). Durum değiştirmez. */
+  /** "Siparişi Onayla": Sipariş Özeti ekranını açar (Sipariş Özeti Ö6). Durum değiştirmez. */
   onComplete: () => void;
 }
 
@@ -41,13 +41,13 @@ interface TopBarProps {
  * (`app/orders/[id]/measurement.tsx`), kenardan kaydırma bu düğmenin yanında durur.
  *
  * **Sağ blok:** "N ölçü eksik" hapı (`MissingSummary`, seçili oda varken
- * görünür) + birincil "Siparişi Tamamla" düğmesi (Sipariş Özeti Ö6; siparişte
+ * görünür) + birincil "Siparişi Onayla" düğmesi (Sipariş Özeti Ö6; siparişte
  * hiç oda yokken de görünür). Düğme yalnız özeti açar, sipariş durumunu
- * değiştirmez (kilitleme özette). Kilitliyken (L2) aynı yere "Sipariş Özeti".
+ * değiştirmez (onaylama özette). Kilitliyken (L2) aynı yere "Sipariş Özeti".
  */
 export function TopBar({ onBack, onComplete }: TopBarProps) {
   const readOnly = useReadOnly();
-  const completeLabel = readOnly ? 'İş Özeti' : 'İşi Tamamla';
+  const completeLabel = readOnly ? 'İş Özeti' : 'Siparişi Onayla';
   // `.find()` eşleşen öğenin kendi referansını döner (ya da `null`) — yeni
   // dizi/obje üretmiyor, contract §7c-4'ün sonsuz render dersi burada da geçerli.
   const order = useMeasurementStore(

@@ -9,11 +9,14 @@ import { DeliveryList } from '../phone/calendar/DeliveryList';
 import type { AgendaRow } from '../phone/calendar/useAgendaRows';
 import { CollapsibleSection } from '../phone/CollapsibleSection';
 import { PhoneButton } from '../phone/PhoneButton';
+import { PendingInstallations, usePendingInstallations } from '../phone/calendar/PendingInstallations';
 import { dayTitle } from '../phone/today/todayText';
 
 interface DayPanelProps {
   day: string;
+  today: string;
   jobs: readonly DeliveryJob[];
+  installations: readonly DeliveryJob[];
   rows: AgendaRow[] | null;
   error: 'network' | 'unknown' | null;
   fetchedAt: string | undefined;
@@ -24,12 +27,19 @@ interface DayPanelProps {
   onRetry: () => void;
 }
 
-/** Seçili günün teslimleri ve kayıtları; altta Yeni Kayıt. Girişsiz derlemede yalnız teslimler. */
-export function DayPanel({ day, jobs, rows, error, fetchedAt, writable, onOpenOrder, onOpenEntry, onAdd, onRetry }: DayPanelProps) {
+/**
+ * Seçili günün montajları, teslimleri ve kayıtları; altta Yeni Kayıt. Bugünde en üstte cevap bekleyen montajlar
+ * (tabletin Bugün ekranı yok). Girişsiz derlemede kayıtlar yok.
+ */
+export function DayPanel({ day, today, jobs, installations, rows, error, fetchedAt, writable, onOpenOrder, onOpenEntry, onAdd, onRetry }: DayPanelProps) {
+  const waiting = usePendingInstallations(today);
+  // Bekleyenler üstte yazılıyor; bugünün montaj listesinde yinelenmez.
+  const listed = day === today ? installations.filter((job) => !waiting.some((row) => row.orderId === job.orderId)) : installations;
   return (
     <View className="flex-1 overflow-hidden rounded-[14px] border border-line bg-white">
       <ScrollView contentContainerStyle={{ gap: 8, padding: 16 }}>
         <AppText className="font-sans-bold text-[17px]">{dayTitle(day)}</AppText>
+        {day === today && <PendingInstallations scope="calendar" rows={waiting} onOpen={onOpenOrder} />}
         {AUTH_ENABLED && (
           <AgendaSections
             scope="calendar"
@@ -40,6 +50,11 @@ export function DayPanel({ day, jobs, rows, error, fetchedAt, writable, onOpenOr
             onOpen={onOpenEntry}
             onRetry={onRetry}
           />
+        )}
+        {listed.length > 0 && (
+          <CollapsibleSection id="calendar.installations" title="Montajlar" count={listed.length}>
+            <DeliveryList jobs={listed} onOpen={onOpenOrder} installation={{ due: day <= today }} />
+          </CollapsibleSection>
         )}
         {jobs.length > 0 && (
           <CollapsibleSection id="calendar.deliveries" title="Teslimler" count={jobs.length}>

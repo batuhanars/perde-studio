@@ -9,6 +9,7 @@ import { dayAgenda, useCalendarStore } from '../../../store/calendarStore';
 import { useReportPinStore } from '../../../store/reportPinStore';
 import { AccountSheet } from '../account/AccountSheet';
 import { AgendaSections } from '../calendar/AgendaSections';
+import { PendingInstallations, usePendingInstallations } from '../calendar/PendingInstallations';
 import { CalendarNotice } from '../calendar/CalendarNotice';
 import { CALENDAR_TEXT } from '../calendar/calendarTexts';
 import { EntryModals, type EntryModal } from '../calendar/EntryModals';
@@ -22,7 +23,7 @@ import { PushCard } from './PushCard';
 import { TodayJobs } from './TodayJobs';
 import { dayTitle } from './todayText';
 
-/** Telefonun açılış ekranı: bugünün randevuları, yaklaşan teslimler, alacaklar. */
+/** Telefonun açılış ekranı: cevap bekleyen montajlar, bugünün randevuları, yaklaşan teslimler, alacaklar. */
 export function TodayScreen() {
   const router = useRouter();
   const { entry: wanted } = useLocalSearchParams<{ entry?: string }>();
@@ -58,6 +59,7 @@ export function TodayScreen() {
 
   const entries = useMemo(() => dayAgenda(days, today), [days, today]);
   const rows = useAgendaRows(entries);
+  const waiting = usePendingInstallations(today);
 
   // Randevu bildiriminden gelindiyse (`?entry=`) o kaydın penceresi açılır.
   useEffect(() => {
@@ -84,6 +86,7 @@ export function TodayScreen() {
       >
         <PhoneSyncBar onDetails={() => setMenuOpen(true)} />
         <PushCard />
+        <PendingInstallations scope="today" rows={waiting} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
         {/* Girişsiz derlemede takvim yok (veri sunucuda). */}
         {AUTH_ENABLED && (
           <AgendaSections
