@@ -14,7 +14,15 @@ const MAX_RESULTS = 50;
 const LIST_HEIGHT = TOUCH.fieldHeight * 4;
 
 /** Tablet formunda müşteri: ara ve seç ya da yeni müşteri ekle. Arşivdekiler çıkmaz. */
-export function CustomerField({ value, onChange }: { value: string | null; onChange: (customerId: string | null) => void }) {
+export function CustomerField({
+  value,
+  onChange,
+  allowNew = true,
+}: {
+  value: string | null;
+  onChange: (customerId: string | null) => void;
+  allowNew?: boolean;
+}) {
   const customers = useCustomerStore((state) => state.customers);
   const selected = customers.find((customer) => customer.id === value);
   const [query, setQuery] = useState('');
@@ -68,7 +76,7 @@ export function CustomerField({ value, onChange }: { value: string | null; onCha
               </AppText>
             )}
           </ScrollView>
-          <PhoneButton label={CALENDAR_TEXT.newCustomer} tone="dashed" onPress={() => setAdding(true)} />
+          {allowNew && <PhoneButton label={CALENDAR_TEXT.newCustomer} tone="dashed" onPress={() => setAdding(true)} />}
         </>
       )}
       <NewCustomerBox visible={adding} onClose={() => setAdding(false)} onSaved={onChange} />

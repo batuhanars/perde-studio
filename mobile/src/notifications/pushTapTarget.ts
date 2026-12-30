@@ -26,7 +26,8 @@ export function pushDataFrom(data: unknown): PushData | null {
 }
 
 export function pushTapRoute(orders: readonly { id: string; archivedAt: string | null }[], data: PushData): string {
-  if (ORDER_KINDS.includes(data.kind)) return reminderTapRoute(orders, { orderId: data.orderId }) ?? NOTIFICATIONS_ROUTE;
+  // Montaj hatırlatması da `appointment_soon`dur ama işi vardır: iş açılır (TM1).
+  if (ORDER_KINDS.includes(data.kind) || (data.kind === 'appointment_soon' && data.orderId !== null)) return reminderTapRoute(orders, { orderId: data.orderId }) ?? NOTIFICATIONS_ROUTE;
   if (CALENDAR_KINDS.includes(data.kind) && /^\d{4}-\d{2}-\d{2}$/.test(data.refDate ?? '')) {
     const entry = data.kind === 'appointment_soon' && /^[\w-]+$/.test(data.refId ?? '') ? `&entry=${data.refId}` : '';
     return `/calendar?day=${data.refDate}${entry}`;

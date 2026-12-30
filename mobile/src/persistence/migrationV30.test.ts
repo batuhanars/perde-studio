@@ -29,6 +29,7 @@ function seedV29(db: Db = openNodeDb(), { keepColumns = false } = {}): Db {
   db.exec(MIGRATIONS[30]);
   db.exec(MIGRATIONS[31]);
   db.exec(MIGRATIONS[32]);
+  db.exec(MIGRATIONS[33]);
   seedFixture(db);
   const layer = FIXTURE.product_layers[0];
   const upserts: RowOp[] = [
@@ -60,7 +61,7 @@ function seedV29(db: Db = openNodeDb(), { keepColumns = false } = {}): Db {
   }
   if (!keepColumns) {
     for (const table of ['product_layers', 'layer_addons', 'order_items']) db.exec(`ALTER TABLE ${table} DROP COLUMN supply_ordered_at`);
-    for (const column of [...V32_COLUMNS, 'on_hold_at', 'on_hold_note', 'deposit_on']) db.exec(`ALTER TABLE orders DROP COLUMN ${column}`);
+    for (const column of [...V32_COLUMNS, 'on_hold_at', 'on_hold_note', 'deposit_on', 'installation_time']) db.exec(`ALTER TABLE orders DROP COLUMN ${column}`);
   }
   return db;
 }
@@ -72,7 +73,7 @@ const dump = (db: Db): Record<string, Row[]> =>
     TABLES_PARENT_FIRST.map((table) => [
       table,
       // v31 sütunu (hep NULL) bu testin konusu değil.
-      db.all<Row>(`SELECT * FROM ${table} ORDER BY id`).map(({ supply_ordered_at: _orderedAt, installation_on: _installation, completed_at: _completed, completion_kind: _kind, on_hold_at: _held, on_hold_note: _holdNote, deposit_on: _depositOn, ...row }) => row as Row),
+      db.all<Row>(`SELECT * FROM ${table} ORDER BY id`).map(({ supply_ordered_at: _orderedAt, installation_on: _installation, completed_at: _completed, completion_kind: _kind, on_hold_at: _held, on_hold_note: _holdNote, deposit_on: _depositOn, installation_time: _installationTime, ...row }) => row as Row),
     ]),
   );
 
@@ -108,8 +109,8 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
 
     migrate(db);
 
-    expect(CURRENT_SCHEMA_VERSION).toBe(33);
-    expect(readUserVersion(db)).toBe(33);
+    expect(CURRENT_SCHEMA_VERSION).toBe(34);
+    expect(readUserVersion(db)).toBe(34);
     expect(dump(db)).toStrictEqual(before);
     expect(loadAll(db)).toStrictEqual(loadedBefore);
     expect(db.all('PRAGMA foreign_key_check')).toEqual([]);
@@ -121,7 +122,7 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
     const before = schema(db);
     migrate(db);
     const after = schema(db);
-    expect(after.map((item) => ({ ...item, sql: item.sql?.split(", 'katlama'").join('').split(', supply_ordered_at TEXT').join('').split(', installation_on TEXT').join('').split(', completed_at TEXT').join('').split(", completion_kind TEXT CHECK (completion_kind IN ('installed', 'delivered'))").join('').split(', on_hold_at TEXT').join('').split(', on_hold_note TEXT').join('').split(', deposit_on TEXT').join('') ?? null }))).toStrictEqual(before.map((item) => ({ ...item })));
+    expect(after.map((item) => ({ ...item, sql: item.sql?.split(", 'katlama'").join('').split(', supply_ordered_at TEXT').join('').split(', installation_on TEXT').join('').split(', completed_at TEXT').join('').split(", completion_kind TEXT CHECK (completion_kind IN ('installed', 'delivered'))").join('').split(', on_hold_at TEXT').join('').split(', on_hold_note TEXT').join('').split(', deposit_on TEXT').join('').split(', installation_time TEXT').join('') ?? null }))).toStrictEqual(before.map((item) => ({ ...item })));
     expect(after.find((item) => item.name === 'product_layers')!.sql!.split("'katlama'")).toHaveLength(4);
     expect(db.all('SELECT name FROM sqlite_temp_master')).toEqual([]);
     for (const table of ['rustik_attachments', 'layer_addons', 'layer_prices']) {
@@ -146,7 +147,7 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
     expect(() => db.run('INSERT INTO layer_prices (id, order_id, updated_at) VALUES (?, ?, ?)', ['yok', IDS.order, NOW])).toThrow();
     const first = dump(db);
     migrate(db);
-    expect(readUserVersion(db)).toBe(33);
+    expect(readUserVersion(db)).toBe(34);
     expect(dump(db)).toStrictEqual(first);
   });
 
@@ -163,7 +164,7 @@ describe('migration v30 (Teslim Revize BM): katlama', () => {
       open.push(candidate);
       expect(readUserVersion(candidate)).toBe(29);
       expect(inspectBackup(candidate)).toMatchObject({ ok: true, snapshotAt: NOW });
-      expect(readUserVersion(candidate)).toBe(33);
+      expect(readUserVersion(candidate)).toBe(34);
       candidate.close();
       open.pop();
 

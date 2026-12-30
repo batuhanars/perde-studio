@@ -166,3 +166,53 @@ it('telefon formunda yalnız iki tür vardır', () => {
   expect(button('Ürün gelecek')).toBeUndefined();
   expect(button('Diğer')).toBeUndefined();
 });
+
+it.each([
+  ['tablet', CalendarEntryModal],
+  ['telefon', EntryFormSheet],
+])('%s: montaj takvim kaydı açmaz, işin montaj gününü yazar', async (_name, Form) => {
+  useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Örnek', phone: null, address: null, createdAt: '2026-12-01', archivedAt: null }] });
+  const orderId = useMeasurementStore.getState().createOrder('c1');
+  const onSaved = jest.fn();
+  show(<Form entry={null} day="2027-01-04" onClose={jest.fn()} onSaved={onSaved} />);
+  await press('Montaj');
+  if (button('Müşteri seç') !== undefined) await press('Müşteri seç');
+  await press('Ayşe Örnek');
+  expect(button('Yeni müşteri')).toBeUndefined();
+  expect(button('Yeni Müşteri')).toBeUndefined();
+  expect(text()).not.toContain('Not (isteğe bağlı)');
+  // Tek iş seçili gelir.
+  await press('Kaydet');
+  expect(useMeasurementStore.getState().orders.find((order) => order.id === orderId)).toMatchObject({ installationOn: '2027-01-04', installationTime: null });
+  expect(onSaved).toHaveBeenCalledWith('2027-01-04');
+  expect(mockSave).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['tablet', CalendarEntryModal],
+  ['telefon', EntryFormSheet],
+])('%s: açık işi olmayan müşteri "Diğer" olarak eklenir', async (_name, Form) => {
+  useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Örnek', phone: null, address: null, createdAt: '2026-12-01', archivedAt: null }] });
+  show(<Form entry={null} day="2027-01-04" onClose={jest.fn()} onSaved={jest.fn()} />);
+  await press('Montaj');
+  if (button('Müşteri seç') !== undefined) await press('Müşteri seç');
+  await press('Ayşe Örnek');
+  expect(text()).toContain('Bu müşterinin açık işi yok.');
+  await press('Diğer Olarak Ekle');
+  await press('Kaydet');
+  expect(mockSave.mock.calls[0][1]).toMatchObject({ kind: 'other', title: 'Montaj, Ayşe Örnek', day: '2027-01-04', customerId: null });
+});
+
+it('gün panelinde montaj saati ve arama düğmesiyle, randevuların üstünde', () => {
+  useCustomerStore.setState({ customers: [{ id: 'c1', name: 'Ayşe Örnek', phone: '0500 000 00 00', address: null, createdAt: '2026-12-01', archivedAt: null }] });
+  const orderId = useMeasurementStore.getState().createOrder('c1');
+  useMeasurementStore.getState().setInstallationDay(orderId, '2026-12-30', '14:00');
+  mockParams = { day: '2026-12-30' };
+  useCalendarStore.setState({ days: { '2026-12-30': { fetchedAt: '2026-12-29T09:00:00Z', entries: [] } } });
+  show(<TabletCalendarScreen />);
+  expect(button('Ayşe Örnek, ara')).toBeDefined();
+  expect(text()).toContain('14:00');
+  const shown = text();
+  expect(shown.indexOf('MONTAJLAR')).toBeGreaterThanOrEqual(0);
+  expect(shown.indexOf('MONTAJLAR')).toBeLessThan(shown.indexOf('RANDEVULAR'));
+});

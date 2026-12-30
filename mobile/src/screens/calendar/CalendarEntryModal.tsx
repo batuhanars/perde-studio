@@ -7,7 +7,9 @@ import {
   ENTRY_TITLE_MAX,
   isAppointment,
   type CalendarEntry,
+  type CalendarEntryKind,
 } from '@shared/domain/calendarEntry';
+import { installationOtherTitle } from '@shared/domain/installation';
 import { FormModal } from '../../components/shared/FormModal';
 import { AppText } from '../../components/ui/AppText';
 import { placeholder } from '../../lib/placeholder';
@@ -17,17 +19,22 @@ import { CALENDAR_ERROR_TEXT, CALENDAR_TEXT } from '../phone/calendar/calendarTe
 import { DeliveryDateBox } from '../summary/DeliveryDateBox';
 import { BrandField } from './BrandField';
 import { CustomerField } from './CustomerField';
+import { InstallationJobField } from './InstallationJobField';
 import { TimeField } from './TimeField';
 import { useEntryActions } from './useEntryActions';
 import { useEntryForm } from './useEntryForm';
+import { useInstallationEntry } from './useInstallationEntry';
 
 /** Ağ sözü tablette panelinkidir: "Ürün gelecek" ve "Diğer" randevu değildir. */
 const ERROR_TEXT = { ...CALENDAR_ERROR_TEXT, network: 'İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.' };
 
 const INPUT_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-[16.5px] text-text';
 
-/** İkişerli: dördü yan yana "Ürün gelecek" yazısını kesiyor. */
-const KIND_ROWS = [CALENDAR_ENTRY_KINDS.slice(0, 2), CALENDAR_ENTRY_KINDS.slice(2)];
+/** İkişerli: dördü yan yana "Ürün gelecek" yazısını kesiyor. Kayıtlı başka tür "Montaj"a çevrilemez (TM1). */
+function kindRows(entry: CalendarEntry | null): CalendarEntryKind[][] {
+  const kinds = CALENDAR_ENTRY_KINDS.filter((kind) => kind !== 'install' || entry === null || entry.kind === 'install');
+  return [kinds.slice(0, 2), kinds.slice(2)];
+}
 
 interface CalendarEntryModalProps {
   /** `null` = yeni kayıt. */
@@ -60,20 +67,24 @@ function ExistingActions({ entry, disabled, onDone }: { entry: CalendarEntry; di
 /** Tablette takvim kaydı ekle / düzenle: dört tür, alanlar panelinkiyle aynı. */
 export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEntryModalProps) {
   const { form, update, clean, busy, failure, submit } = useEntryForm({ entry, day, onSaved });
+  // Yeni montaj takvim kaydı olmaz: işin montaj günü yazılır.
+  const installing = entry === null && form.kind === 'install';
+  const installation = useInstallationEntry({ customerId: form.customerId, day: form.day, time: form.time, onSaved });
+  const customerName = installation.customer?.name ?? '';
 
   return (
     <FormModal
       visible
       title={entry === null ? CALENDAR_TEXT.newEntry : CALENDAR_TEXT.editTitle}
       onClose={() => !busy && onClose()}
-      onSave={() => void submit()}
-      error={failure === null ? null : ERROR_TEXT[failure]}
-      canSave={clean !== null && !busy}
+      onSave={() => (installing ? installation.save() : void submit())}
+      error={installing || failure === null ? null : ERROR_TEXT[failure]}
+      canSave={installing ? installation.canSave : clean !== null && !busy}
       saveLabel={busy ? CALENDAR_TEXT.saving : CALENDAR_TEXT.save}
     >
       <View className="gap-2">
         <AppText variant="label">{CALENDAR_TEXT.kind}</AppText>
-        {KIND_ROWS.map((row) => (
+        {kindRows(entry).map((row) => (
           <View key={row[0]} className="flex-row gap-2">
             {row.map((kind) => (
               <PhoneButton
@@ -87,9 +98,22 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
           </View>
         ))}
       </View>
+      {installing && (
+        <>
+          <CustomerField value={form.customerId} onChange={(customerId) => update({ customerId })} allowNew={false} />
+          {installation.customer !== undefined && (
+            <InstallationJobField
+              jobs={installation.jobs}
+              selected={installation.selected}
+              onSelect={installation.select}
+              onAddAsOther={() => update({ kind: 'other', title: installationOtherTitle(customerName), customerId: null })}
+            />
+          )}
+        </>
+      )}
       <DeliveryDateBox label={CALENDAR_TEXT.day} value={form.day} clearable={false} onChange={(stored) => stored !== null && update({ day: stored })} />
       <TimeField label={CALENDAR_TEXT.time} value={form.time} onChange={(time) => update({ time })} />
-      {isAppointment(form.kind) && <CustomerField value={form.customerId} onChange={(customerId) => update({ customerId })} />}
+      {!installing && isAppointment(form.kind) && <CustomerField value={form.customerId} onChange={(customerId) => update({ customerId })} />}
       {form.kind === 'arrival' && <BrandField value={form.brandId} onChange={(brandId) => update({ brandId })} />}
       {!isAppointment(form.kind) && (
         <View className="gap-1.5">
@@ -106,21 +130,23 @@ export function CalendarEntryModal({ entry, day, onClose, onSaved }: CalendarEnt
           />
         </View>
       )}
-      <View className="gap-1.5">
-        <AppText variant="label">{CALENDAR_TEXT.note}</AppText>
-        <TextInput
-          allowFontScaling={false}
-          value={form.note ?? ''}
-          onChangeText={(note) => update({ note })}
-          accessibilityLabel={CALENDAR_TEXT.note}
-          {...placeholder(CALENDAR_TEXT.notePlaceholder)}
-          maxLength={ENTRY_NOTE_MAX}
-          multiline
-          textAlignVertical="top"
-          className={`${INPUT_CLASS} py-2.5`}
-          style={{ minHeight: TOUCH.fieldHeight * 2 }}
-        />
-      </View>
+      {!installing && (
+        <View className="gap-1.5">
+          <AppText variant="label">{CALENDAR_TEXT.note}</AppText>
+          <TextInput
+            allowFontScaling={false}
+            value={form.note ?? ''}
+            onChangeText={(note) => update({ note })}
+            accessibilityLabel={CALENDAR_TEXT.note}
+            {...placeholder(CALENDAR_TEXT.notePlaceholder)}
+            maxLength={ENTRY_NOTE_MAX}
+            multiline
+            textAlignVertical="top"
+            className={`${INPUT_CLASS} py-2.5`}
+            style={{ minHeight: TOUCH.fieldHeight * 2 }}
+          />
+        </View>
+      )}
       {entry !== null && <ExistingActions entry={entry} disabled={busy} onDone={onClose} />}
     </FormModal>
   );

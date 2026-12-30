@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { calendarEntrySubject, type CalendarEntry, type CalendarEntryKind } from '@shared/domain/calendarEntry';
-import type { DeliveryJob, DeliveryState } from '@shared/domain/deliveryCalendar';
+import type { DeliveryJob, DeliveryState, InstallationRow } from '@shared/domain/deliveryCalendar';
 import { formatOrderNumber } from '@shared/domain/order';
 import type { MaterialIcons } from '../../components/ui/Icon';
 
@@ -46,13 +46,13 @@ export function monthCellItems(
   entries: readonly CalendarEntry[],
   customerNames: ReadonlyMap<string, string>,
   brandNames: ReadonlyMap<string, string>,
-  installations: readonly DeliveryJob[] = []
+  installations: readonly InstallationRow[] = []
 ): MonthCellItem[] {
   return [
     ...installations.map((job) => ({
       key: `montaj-${job.orderId}`,
       ...(job.state === 'completed' ? DELIVERY_STYLE.completed : ENTRY_STYLE.install),
-      text: `Montaj · ${job.customerName ?? '—'}`,
+      text: `${job.time === null ? '' : `${job.time} `}Montaj · ${job.customerName ?? '—'}`,
       done: false,
     })),
     ...jobs.map((job) => ({

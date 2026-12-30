@@ -8,7 +8,7 @@ const item = (supplyStatus: string) => ({ id: 'i', supplyStatus });
 function order(extra: Record<string, unknown> = {}): Order {
   return {
     number: 1, lockedAt: null, completedAt: null, completionKind: null, cancelledAt: null, archivedAt: null,
-    installationOn: null, rooms: [], items: [item('in_shop')], ...extra,
+    installationOn: null, installationTime: null, rooms: [], items: [item('in_shop')], ...extra,
   } as unknown as Order;
 }
 const state = (extra: Record<string, unknown> = {}, canWrite = true) => installationSection(order(extra), TODAY, canWrite, false).state;

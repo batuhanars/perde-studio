@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
-import { installationSection } from '@shared/domain/installation';
+import { installationDayText, installationSection } from '@shared/domain/installation';
 import type { Order } from '@shared/domain/order';
-import { formatDeliveryDate } from '@shared/domain/orderSummary';
+import { TimeField } from '../../screens/calendar/TimeField';
 import { PhoneButton } from '../../screens/phone/PhoneButton';
+import { CALENDAR_TEXT } from '../../screens/phone/calendar/calendarTexts';
 import { DeliveryDateBox } from '../../screens/summary/DeliveryDateBox';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -15,13 +16,23 @@ import { AppText } from '../ui/AppText';
 import { confirmCompletion, confirmReopenCompletion } from './confirmOrderLock';
 import { FormModal } from './FormModal';
 
+interface Picked {
+  day: string | null;
+  time: string | null;
+}
+
+/** Yeni gün seçilirken gün de saat de boş başlar. */
+const EMPTY: Picked = { day: null, time: null };
+
 /** Tarih penceresi: seçmeden kapatmak hiçbir şeyi değiştirmez. */
-function InstallationDayModal({ initial, onSave, onClose }: { initial: string | null; onSave: (day: string | null) => void; onClose: () => void }) {
-  const [day, setDay] = useState(initial);
+function InstallationDayModal({ initial, onSave, onClose }: { initial: Picked; onSave: (picked: Picked) => void; onClose: () => void }) {
+  const [day, setDay] = useState(initial.day);
+  const [time, setTime] = useState(initial.time);
   return (
-    <FormModal visible title="Montaj Tarihi" onClose={onClose} canSave={day !== null} onSave={() => onSave(day)}>
+    <FormModal visible title="Montaj Tarihi" onClose={onClose} canSave={day !== null} onSave={() => onSave({ day, time })}>
       <DeliveryDateBox label="Montaj günü" value={day} onChange={setDay} clearable={false} />
-      <PhoneButton label="Tarih Henüz Belli Değil" tone="outline" wrap onPress={() => onSave(null)} />
+      <TimeField label={CALENDAR_TEXT.time} value={time} onChange={setTime} />
+      <PhoneButton label="Tarih Henüz Belli Değil" tone="outline" wrap onPress={() => onSave(EMPTY)} />
     </FormModal>
   );
 }
@@ -33,18 +44,19 @@ export function InstallationPanel({ order, card = false }: { order: Order; card?
   const customerArchived = useCustomerStore((state) =>
     state.customers.some((customer) => customer.id === order.customerId && customer.archivedAt !== null)
   );
-  const [picker, setPicker] = useState<{ initial: string | null } | null>(null);
+  const [picker, setPicker] = useState<Picked | null>(null);
   const { state, writable } = installationSection(order, istanbulDayKey(Date.now()), !accountReadOnly, customerArchived);
 
   if (state === 'none' || (state === 'completed' && !writable && order.installationOn === null)) return null;
 
-  const dayText = formatDeliveryDate(order.installationOn);
+  const dayText = installationDayText(order);
   /** Gün beklemeden bitirme yolları. */
   const early = state === 'ready' || state === 'unplanned' || state === 'scheduled';
-  const pick = (initial: string | null) => setPicker({ initial });
+  const pickNew = () => setPicker(EMPTY);
+  const change = () => setPicker({ day: order.installationOn, time: order.installationTime });
 
-  function save(day: string | null) {
-    useMeasurementStore.getState().setInstallationDay(order.id, day);
+  function save({ day, time }: Picked) {
+    useMeasurementStore.getState().setInstallationDay(order.id, day, time);
     setPicker(null);
   }
 
@@ -55,16 +67,16 @@ export function InstallationPanel({ order, card = false }: { order: Order; card?
       </AppText>
 
       {state === 'ready' && (
-        <View className="gap-2.5 rounded-xl border border-primary-border bg-primary-light p-3">
-          <AppText className="font-sans-bold text-[15px] text-primary-dark">Bütün ürünler mağazada. Montaj tarihi belirleyin.</AppText>
-          <PhoneButton label="Montaj Tarihi Belirle" wrap disabled={held} onPress={() => pick(null)} />
+        <View className="gap-2.5 rounded-xl border border-ready-border bg-ready-bg p-3">
+          <AppText className="font-sans-bold text-[15px] text-ready-text">Bütün ürünler mağazada. Montaj tarihi belirleyin.</AppText>
+          <PhoneButton label="Montaj Tarihi Belirle" wrap disabled={held} onPress={pickNew} />
         </View>
       )}
-      {state === 'unplanned' && <PhoneButton label="Montaj Tarihi Belirle" tone="outline" wrap disabled={held} onPress={() => pick(null)} />}
+      {state === 'unplanned' && <PhoneButton label="Montaj Tarihi Belirle" tone="outline" wrap disabled={held} onPress={pickNew} />}
       {state === 'scheduled' && (
         <View className="flex-row flex-wrap items-center justify-between gap-2.5">
           <AppText className="font-sans-bold text-[16px]">{`Montaj: ${dayText}`}</AppText>
-          <PhoneButton label="Değiştir" tone="outline" disabled={held} onPress={() => pick(order.installationOn)} />
+          <PhoneButton label="Değiştir" tone="outline" disabled={held} onPress={change} />
         </View>
       )}
       {state === 'due' && (
@@ -74,7 +86,7 @@ export function InstallationPanel({ order, card = false }: { order: Order; card?
             <AppText className="font-sans-semibold text-[14px] text-eksik-text">{`Montaj: ${dayText}`}</AppText>
           </View>
           <PhoneButton label="Evet, Yapıldı" wrap disabled={held} onPress={() => confirmCompletion(order, 'installed', true)} />
-          <PhoneButton label="Hayır, Yapılmadı" tone="outline" wrap disabled={held} onPress={() => pick(null)} />
+          <PhoneButton label="Hayır, Yapılmadı" tone="outline" wrap disabled={held} onPress={pickNew} />
         </View>
       )}
       {(state === 'completed' || state === 'readonly') && order.installationOn !== null && (
@@ -97,7 +109,7 @@ export function InstallationPanel({ order, card = false }: { order: Order; card?
         <PhoneButton label="Tamamlandıyı Geri Al" tone="outline" wrap disabled={held} onPress={() => confirmReopenCompletion(order.id)} />
       )}
 
-      {picker !== null && <InstallationDayModal initial={picker.initial} onSave={save} onClose={() => setPicker(null)} />}
+      {picker !== null && <InstallationDayModal initial={picker} onSave={save} onClose={() => setPicker(null)} />}
     </View>
   );
 }

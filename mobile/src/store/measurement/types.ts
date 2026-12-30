@@ -540,7 +540,7 @@ export interface MeasurementStore {
   completeOrder: (orderId: string, at: string, kind: CompletionKind) => void;
   reopenCompletion: (orderId: string) => void;
   /** `day` = `YYYY-MM-DD`; `null` tarihi kaldırır. */
-  setInstallationDay: (orderId: string, day: string | null) => void;
+  setInstallationDay: (orderId: string, day: string | null, time: string | null) => void;
   /**
    * Siparişi iptal eder (Teslim Revize BE; `cancelledAt = at`, ISO). Zaten iptalse no-op. Kilitli sipariş de iptal
    * edilir; kilit, sözleşme ve imzalar yerinde kalır. İptal sipariş bundan sonra tamamen salt okunur (`uncancelOrder` hariç).

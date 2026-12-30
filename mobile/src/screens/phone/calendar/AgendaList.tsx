@@ -1,12 +1,11 @@
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { CALENDAR_ENTRY_KIND_LABELS } from '@shared/domain/calendarEntry';
-import { phoneCallUrl } from '@shared/domain/customer';
 import { AppText } from '../../../components/ui/AppText';
-import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
 import { formatSyncTime } from '../../sync/syncTexts';
 import { PhoneButton } from '../PhoneButton';
+import { CallButton } from './CallButton';
 import type { AgendaRow } from './useAgendaRows';
 
 export interface AgendaListProps {
@@ -41,19 +40,7 @@ function Row({ row, onOpen }: { row: AgendaRow; onOpen: (entryId: string) => voi
           )}
         </View>
       </Pressable>
-      {customer !== null && customer.phone !== null && (
-        <Pressable
-          onPress={() =>
-            Linking.openURL(phoneCallUrl(customer.phone!)).catch((error: unknown) => console.warn('Bağlantı açılamadı', error))
-          }
-          accessibilityRole="button"
-          accessibilityLabel={`${customer.name}, ara`}
-          className="items-center justify-center rounded-xl border-[1.5px] border-line-strong bg-white"
-          style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
-        >
-          <MaterialIcons name="call" size={20} className="text-primary" />
-        </Pressable>
-      )}
+      {customer !== null && customer.phone !== null && <CallButton name={customer.name} phone={customer.phone} />}
     </View>
   );
 }

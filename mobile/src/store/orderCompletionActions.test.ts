@@ -16,7 +16,7 @@ beforeEach(() => {
 afterAll(() => setReadOnlyMode(false));
 
 it('tamamlama açık işi aynı anda onaylar; geri alma onayı ve montaj gününü bırakır', () => {
-  ms().setInstallationDay(id, '2026-12-10');
+  ms().setInstallationDay(id, '2026-12-10', null);
   ms().completeOrder(id, AT, 'installed');
   expect(order()).toMatchObject({ lockedAt: AT, completedAt: AT, completionKind: 'installed' });
 
@@ -26,9 +26,9 @@ it('tamamlama açık işi aynı anda onaylar; geri alma onayı ve montaj günün
 
 it('onaylanmış işte montaj günü yazılır ve kaldırılır', () => {
   ms().lockOrder(id, AT);
-  ms().setInstallationDay(id, '2026-12-20');
+  ms().setInstallationDay(id, '2026-12-20', null);
   expect(order().installationOn).toBe('2026-12-20');
-  ms().setInstallationDay(id, null);
+  ms().setInstallationDay(id, null, null);
   expect(order().installationOn).toBeNull();
 });
 
@@ -40,7 +40,7 @@ it.each([
 ])('%s işte yazılmaz', (_name, block) => {
   block();
   const before = order();
-  ms().setInstallationDay(id, '2026-12-20');
+  ms().setInstallationDay(id, '2026-12-20', null);
   ms().completeOrder(id, AT, 'delivered');
   expect(order()).toBe(before);
 });

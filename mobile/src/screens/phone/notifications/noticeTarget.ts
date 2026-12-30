@@ -7,7 +7,7 @@ export type NoticeTarget = { kind: 'none' } | { kind: 'missing' } | { kind: 'tod
 
 /** Bildirime dokununca gidilecek yer. Randevu hatırlatması yalnız bugünküyse Bugün'ü açar. */
 export function noticeTarget(item: AppNotification, orders: readonly { id: string; archivedAt: string | null }[], today: string): NoticeTarget {
-  if (item.kind === 'appointment_soon' || item.kind === 'agenda_today') {
+  if (item.orderId === null && (item.kind === 'appointment_soon' || item.kind === 'agenda_today')) {
     if (istanbulDayKey(Date.parse(item.createdAt)) !== today) return { kind: 'none' };
     const entry = item.kind === 'appointment_soon' && item.refId !== null ? `?entry=${item.refId}` : '';
     return { kind: 'today', href: `${TODAY_HREF}${entry}` };

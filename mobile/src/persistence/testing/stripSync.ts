@@ -4,9 +4,9 @@
  */
 export function stripSync<T extends Record<string, unknown>>(
   rows: readonly T[],
-): Omit<T, 'sync_pending' | 'sync_rev' | 'sync_changed_at' | 'cancelled_at' | 'installation_on' | 'completed_at' | 'completion_kind' | 'on_hold_at' | 'on_hold_note' | 'deposit_on'>[] {
+): Omit<T, 'sync_pending' | 'sync_rev' | 'sync_changed_at' | 'cancelled_at' | 'installation_on' | 'completed_at' | 'completion_kind' | 'on_hold_at' | 'on_hold_note' | 'deposit_on' | 'installation_time'>[] {
   return rows.map((row) => {
-    const { sync_pending: _pending, sync_rev: _rev, sync_changed_at: _changedAt, cancelled_at: _cancelled, installation_on: _installation, completed_at: _completed, completion_kind: _kind, on_hold_at: _held, on_hold_note: _holdNote, deposit_on: _depositOn, ...rest } = row;
+    const { sync_pending: _pending, sync_rev: _rev, sync_changed_at: _changedAt, cancelled_at: _cancelled, installation_on: _installation, completed_at: _completed, completion_kind: _kind, on_hold_at: _held, on_hold_note: _holdNote, deposit_on: _depositOn, installation_time: _installationTime, ...rest } = row;
     return rest;
   });
 }

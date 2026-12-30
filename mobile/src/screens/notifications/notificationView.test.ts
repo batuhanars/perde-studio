@@ -50,3 +50,9 @@ it('randevu hatırlatması tablette takvimde kaydı, günün özeti günü açar
   expect(calendarNoticeHref({ ...soon, kind: 'agenda_today', refId: null })).toBe('/calendar?day=2026-12-29');
   expect(calendarNoticeHref(note('a', null))).toBeNull();
 });
+
+it('montaj hatırlatması takvime değil işe götürür', () => {
+  const soon: AppNotification = { ...note('m', null), kind: 'appointment_soon' };
+  expect(isMessageNotice(soon)).toBe(false);
+  expect(calendarNoticeHref(soon)).toBeNull();
+});

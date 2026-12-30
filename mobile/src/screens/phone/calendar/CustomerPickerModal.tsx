@@ -7,7 +7,16 @@ import { useCustomerStore } from '../../../store/customerStore';
 import { CustomerList } from '../newJob/CustomerList';
 
 /** Randevu formunda müşteri seçimi (tam ekran); yeni eklenen müşteri seçili döner. */
-export function CustomerPickerModal({ onPick, onClose }: { onPick: (customerId: string) => void; onClose: () => void }) {
+export function CustomerPickerModal({
+  allowNew = true,
+  onPick,
+  onClose,
+}: {
+  /** Montajda yeni müşterinin işi olmaz. */
+  allowNew?: boolean;
+  onPick: (customerId: string) => void;
+  onClose: () => void;
+}) {
   const { top } = useSafeAreaInsets();
   return (
     <Modal visible animationType="slide" onRequestClose={onClose}>
@@ -21,11 +30,15 @@ export function CustomerPickerModal({ onPick, onClose }: { onPick: (customerId: 
         <CustomerList
           onPick={(customer) => onPick(customer.id)}
           createLabel="Kaydet ve Seç"
-          onCreate={(input) => {
-            const id = useCustomerStore.getState().addCustomer(input);
-            if (id !== null) onPick(id);
-            return id !== null;
-          }}
+          onCreate={
+            allowNew
+              ? (input) => {
+                  const id = useCustomerStore.getState().addCustomer(input);
+                  if (id !== null) onPick(id);
+                  return id !== null;
+                }
+              : undefined
+          }
         />
       </View>
     </Modal>

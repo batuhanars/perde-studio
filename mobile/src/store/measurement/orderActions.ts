@@ -302,7 +302,7 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
 
     completeOrder: (orderId, at, kind) => patchInstallation(orderId, (order) => completedOrder(order, at, kind)),
     reopenCompletion: (orderId) => patchInstallation(orderId, reopenedCompletion),
-    setInstallationDay: (orderId, day) => patchInstallation(orderId, (order) => installationSet(order, day)),
+    setInstallationDay: (orderId, day, time) => patchInstallation(orderId, (order) => installationSet(order, day, time)),
 
     // Kilit açma kuralı (varsayılan: sözleşme silinir; `keepContract`: sözleşme kalır, `reopenedAt` yazılır) shared'da:
     // web paneli aynı `unlockedOrder`ı kullanır.

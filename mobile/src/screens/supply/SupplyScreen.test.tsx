@@ -120,7 +120,7 @@ describe('Sipariş Geç (SG3)', () => {
   });
   const job = (id: string, number: number, lockedAt: string | null, layers: unknown[]) =>
     ({
-      id, customerId: 'c1', number, status: 'measuring', orderDate: '2026-10-01T10:00:00.000Z', deliveryDate: null, archivedAt: null, cancelledAt: null, installationOn: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
+      id, customerId: 'c1', number, status: 'measuring', orderDate: '2026-10-01T10:00:00.000Z', deliveryDate: null, archivedAt: null, cancelledAt: null, installationOn: null, installationTime: null, completedAt: null, completionKind: null, onHoldAt: null, onHoldNote: null, depositOn: null,
       lockedAt, contract: null, items: [], payments: [],
       rooms: [{ id: `r-${id}`, sortIndex: 0, name: 'Salon', windows: [{ id: `w-${id}`, sortIndex: 0, widthSegments: [], leftHeight: 250, rightHeight: null, productLayers: layers, canvasPosition: { x: 0, y: 0 }, note: null }] }],
     }) as never;

@@ -26,6 +26,7 @@ export const CALENDAR_TEXT = {
   undoneSaved: 'Yapılmadı olarak işaretlendi.',
   deleted: 'Takvim kaydı silindi.',
   // Yalnız tablette (dört tür; sözler panelle aynı).
+  installationSaved: 'Montaj tarihi kaydedildi.',
   newEntry: 'Yeni Kayıt',
   newCustomer: 'Yeni müşteri',
   changeCustomer: 'Değiştir',

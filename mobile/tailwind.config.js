@@ -25,6 +25,8 @@ module.exports = {
           hint: '#A96A0B',
           dark: '#8A5606',
         },
+        // Montaja hazır iş (bütün ürünler mağazada): panelin `alert-success` değerleri.
+        ready: { bg: '#E8F5EE', border: '#2F8F5B', text: '#14532D' },
         // Ürün tipi rozetleri
         tul: { bg: '#FAEEF2', fg: '#9A3A5E' },
         fon: { bg: '#EEF0F9', fg: '#3E4A8A' },

@@ -103,7 +103,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       note: 'Deneme not',
       archived_at: null,
       locked_at: null,
-      cancelled_at: null, installation_on: null, completed_at: null, completion_kind: null, on_hold_at: null, on_hold_note: null, deposit_on: null,
+      cancelled_at: null, installation_on: null, installation_time: null, completed_at: null, completion_kind: null, on_hold_at: null, on_hold_note: null, deposit_on: null,
       payment_terms: 'Peşin',
     },
     {
@@ -117,7 +117,7 @@ export const FIXTURE: { [T in TableName]: TableRowMap[T][] } = {
       note: null,
       archived_at: null,
       locked_at: null,
-      cancelled_at: null, installation_on: null, completed_at: null, completion_kind: null, on_hold_at: null, on_hold_note: null, deposit_on: null,
+      cancelled_at: null, installation_on: null, installation_time: null, completed_at: null, completion_kind: null, on_hold_at: null, on_hold_note: null, deposit_on: null,
       payment_terms: null,
     },
   ],

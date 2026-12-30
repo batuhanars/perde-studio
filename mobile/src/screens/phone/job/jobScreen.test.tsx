@@ -320,7 +320,7 @@ it('eksik işte teklif açılmadan önce uyarılır; "Yine de Aç" önizlemeyi a
 it('günü gelen montajda soru çıkar; "Evet, Yapıldı" işi tamamlar, geri alınabilir', () => {
   seed();
   lock();
-  ms().setInstallationDay(job().id, '2020-01-01');
+  ms().setInstallationDay(job().id, '2020-01-01', null);
   render();
 
   expect(screenText()).toContain('Montaj yapıldı mı?');
@@ -335,7 +335,7 @@ it('günü gelen montajda soru çıkar; "Evet, Yapıldı" işi tamamlar, geri al
 it('"Hayır, Yapılmadı" pencereyi açar; kapatmak bir şey değiştirmez, "Tarih Henüz Belli Değil" günü kaldırır', () => {
   seed();
   lock();
-  ms().setInstallationDay(job().id, '2020-01-01');
+  ms().setInstallationDay(job().id, '2020-01-01', null);
   render();
 
   press('Hayır, Yapılmadı');
@@ -349,7 +349,7 @@ it('"Hayır, Yapılmadı" pencereyi açar; kapatmak bir şey değiştirmez, "Tar
 
 it('arşivdeki müşterinin işi montaj bölümünden tamamlanamaz', () => {
   seed();
-  ms().setInstallationDay(job().id, '2020-01-01');
+  ms().setInstallationDay(job().id, '2020-01-01', null);
   useCustomerStore.setState((state) => ({ customers: state.customers.map((c) => ({ ...c, archivedAt: '2026-12-01T00:00:00.000Z' })) }));
   render();
 

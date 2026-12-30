@@ -93,6 +93,11 @@ export function CalendarScreen() {
           <PhoneButton label={`+ ${CALENDAR_TEXT.add}`} tone="dashed" onPress={() => setModal({ view: 'form', entry: null, day: selected })} />
         )}
         <AppText className="pt-2 font-sans-bold text-[17px]">{dayTitle(selected)}</AppText>
+        {installations.length > 0 && (
+          <CollapsibleSection id="calendar.installations" title="Montajlar" count={installations.length}>
+            <DeliveryList jobs={installations} onOpen={openJob} installation={{ due: selected <= today }} />
+          </CollapsibleSection>
+        )}
         {AUTH_ENABLED && (
           <AgendaSections
             scope="calendar"
@@ -103,11 +108,6 @@ export function CalendarScreen() {
             onOpen={(id) => setModal({ view: 'detail', id })}
             onRetry={() => void refreshWeek()}
           />
-        )}
-        {installations.length > 0 && (
-          <CollapsibleSection id="calendar.installations" title="Montajlar" count={installations.length}>
-            <DeliveryList jobs={installations} onOpen={openJob} installation={{ due: selected <= today }} />
-          </CollapsibleSection>
         )}
         {jobs.length > 0 && (
           <CollapsibleSection id="calendar.deliveries" title="Teslimler" count={jobs.length}>

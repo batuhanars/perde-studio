@@ -32,3 +32,8 @@ it('bugünün randevu hatırlatması Bugün’ü açar; eskisi açmaz', () => {
   expect(noticeTarget(note({ kind: 'agenda_today', orderId: null }), orders, TODAY)).toEqual({ kind: 'today', href: '/today' });
   expect(noticeTarget(note({ kind: 'agenda_today', orderId: null, createdAt: '2026-12-28T06:00:00Z' }), orders, TODAY)).toEqual({ kind: 'none' });
 });
+
+it('montaj hatırlatması günü ne olursa olsun işi açar', () => {
+  const soon = note({ kind: 'appointment_soon', createdAt: '2026-12-28T06:00:00Z' });
+  expect(noticeTarget(soon, orders, TODAY)).toEqual({ kind: 'order', href: '/orders/o1/summary' });
+});

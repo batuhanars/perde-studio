@@ -12,9 +12,9 @@ import { NewCustomerSheet, type NewCustomerInput } from './NewCustomerSheet';
 
 interface CustomerListProps {
   onPick: (customer: Customer) => void;
-  /** Yeni müşteri kaydı; `false` dönerse form açık kalır. */
-  onCreate: (input: NewCustomerInput) => boolean;
-  createLabel: string;
+  /** Yeni müşteri kaydı; `false` dönerse form açık kalır. Verilmezse Yeni Müşteri yoktur. */
+  onCreate?: (input: NewCustomerInput) => boolean;
+  createLabel?: string;
   /** Satırın sağındaki ek bilgi. */
   trailing?: (customer: Customer) => ReactNode;
 }
@@ -41,7 +41,7 @@ export function CustomerList({ onPick, onCreate, createLabel, trailing }: Custom
     <View className="flex-1">
       <View className="gap-3 px-4 py-3">
         <SearchField query={query} onQueryChange={setQuery} placeholder="Müşteri adı veya telefon ara" />
-        <PhoneButton label="Yeni Müşteri" tone="outline" onPress={() => setAdding(true)} />
+        {onCreate !== undefined && <PhoneButton label="Yeni Müşteri" tone="outline" onPress={() => setAdding(true)} />}
       </View>
       <FlatList
         data={rows}
@@ -71,7 +71,7 @@ export function CustomerList({ onPick, onCreate, createLabel, trailing }: Custom
           </AppText>
         }
       />
-      {adding && (
+      {adding && onCreate !== undefined && createLabel !== undefined && (
         <NewCustomerSheet
           initialName={looksLikePhone ? '' : text}
           initialPhone={looksLikePhone ? text : ''}

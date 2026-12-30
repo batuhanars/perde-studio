@@ -33,3 +33,7 @@ it('destek cevabı ve duyuru Bildirimler ekranını açar', () => {
   expect(route({ kind: 'announcement' })).toBe('/notifications');
   expect(pushDataFrom({ id: 'n1', kind: 'announcement' })).toMatchObject({ id: 'n1' });
 });
+
+it('montaj hatırlatması (işi olan randevu) iş sayfasını açar', () => {
+  expect(route({ kind: 'appointment_soon', orderId: 'o1', refId: '', refDate: '2027-01-04' })).toBe('/orders/o1/summary');
+});

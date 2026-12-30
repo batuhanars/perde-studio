@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
-import type { DeliveryJob } from '@shared/domain/deliveryCalendar';
+import type { DeliveryJob, InstallationRow } from '@shared/domain/deliveryCalendar';
 import { AUTH_ENABLED } from '../../remote/config';
 import { AppText } from '../../components/ui/AppText';
 import { AgendaSections } from '../phone/calendar/AgendaSections';
@@ -16,7 +16,7 @@ interface DayPanelProps {
   day: string;
   today: string;
   jobs: readonly DeliveryJob[];
-  installations: readonly DeliveryJob[];
+  installations: readonly InstallationRow[];
   rows: AgendaRow[] | null;
   error: 'network' | 'unknown' | null;
   fetchedAt: string | undefined;
@@ -40,6 +40,11 @@ export function DayPanel({ day, today, jobs, installations, rows, error, fetched
       <ScrollView contentContainerStyle={{ gap: 8, padding: 16 }}>
         <AppText className="font-sans-bold text-[17px]">{dayTitle(day)}</AppText>
         {day === today && <PendingInstallations scope="calendar" rows={waiting} onOpen={onOpenOrder} />}
+        {listed.length > 0 && (
+          <CollapsibleSection id="calendar.installations" title="Montajlar" count={listed.length}>
+            <DeliveryList jobs={listed} onOpen={onOpenOrder} installation={{ due: day <= today }} />
+          </CollapsibleSection>
+        )}
         {AUTH_ENABLED && (
           <AgendaSections
             scope="calendar"
@@ -50,11 +55,6 @@ export function DayPanel({ day, today, jobs, installations, rows, error, fetched
             onOpen={onOpenEntry}
             onRetry={onRetry}
           />
-        )}
-        {listed.length > 0 && (
-          <CollapsibleSection id="calendar.installations" title="Montajlar" count={listed.length}>
-            <DeliveryList jobs={listed} onOpen={onOpenOrder} installation={{ due: day <= today }} />
-          </CollapsibleSection>
         )}
         {jobs.length > 0 && (
           <CollapsibleSection id="calendar.deliveries" title="Teslimler" count={jobs.length}>

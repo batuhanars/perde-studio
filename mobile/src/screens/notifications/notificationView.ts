@@ -20,12 +20,14 @@ export const NOTIFICATION_TEXT = {
 const MESSAGE_KINDS: readonly AppNotification['kind'][] = ['support_reply', 'announcement', 'agenda_today', 'appointment_soon'];
 
 export function isMessageNotice(item: AppNotification): boolean {
-  return MESSAGE_KINDS.includes(item.kind);
+  // Montaj hatırlatmasının işi vardır (TM1): iş bildirimi gibi açılır.
+  return MESSAGE_KINDS.includes(item.kind) && item.orderId === null;
 }
 
 /** Takvim hatırlatmasının tablette açtığı yer (kaydın günü bildirimin günüdür); başka türde `null`. */
 export function calendarNoticeHref(item: AppNotification): string | null {
   if (item.kind !== 'appointment_soon' && item.kind !== 'agenda_today') return null;
+  if (item.orderId !== null) return null;
   const day = istanbulDayKey(Date.parse(item.createdAt));
   const entry = item.kind === 'appointment_soon' && item.refId !== null ? `&entry=${item.refId}` : '';
   return `/calendar?day=${day}${entry}`;
