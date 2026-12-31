@@ -22,10 +22,14 @@ const A4_HEIGHT_PX = 842
 
 const PREVIEW_STYLE = `<style>@media screen{body{padding:${PAGE_MARGIN};min-height:${A4_HEIGHT_PX}px}}</style>`
 
+/**
+ * Belgede script çalışmaz; bunu sandbox değil bu kural sağlar. Sandbox'ta `allow-scripts` olmayınca Safari iframe içindeki
+ * `load` olaylarını hiç vermez: PDF 60 sn sonra hata verir, pencere çizimi PDF'e girmez.
+ */
+const NO_SCRIPT = `<meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; form-action 'none'">`
+
 const srcdoc = computed(() =>
-  props.html.includes('</head>')
-    ? props.html.replace('</head>', `${PREVIEW_STYLE}</head>`)
-    : props.html,
+  props.html.replace('<head>', `<head>${NO_SCRIPT}`).replace('</head>', `${PREVIEW_STYLE}</head>`),
 )
 
 const frame = ref<HTMLIFrameElement | null>(null)
@@ -85,7 +89,7 @@ defineExpose({ print, toPdf })
     <iframe
       ref="frame"
       :srcdoc="srcdoc"
-      sandbox="allow-same-origin allow-modals"
+      sandbox="allow-same-origin allow-modals allow-scripts"
       :title="title"
       scrolling="no"
       class="mx-auto block border-0 bg-white shadow-sm"

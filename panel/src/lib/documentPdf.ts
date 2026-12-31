@@ -1,5 +1,6 @@
 import { buildImagePdf, type PdfPageImage } from '@shared/documents/imagePdf'
 import { planPages, type KeepRange } from '@shared/documents/pdfPages'
+import { sketchToPng } from './sketchImage'
 import semi600 from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2?url'
 import semi600Ext from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-ext-600-normal.woff2?url'
 import semi700 from '@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2?url'
@@ -67,8 +68,12 @@ function loadSketchFontCss(): Promise<string> {
 const isFixed = (el: Element, view: Window): boolean =>
   view.getComputedStyle(el).position === 'fixed'
 
-/** Kopyayı hazırlar: büyük harfler Türkçe ("i" → "İ"), çizimlere yazı tipi, sabit alt yazı gizli. */
-function prepareClone(clone: Document, fontCss: string, hideFixed: boolean): void {
+/** Yazı içeren çizimler; asıl belgede ve kopyada aynı sırada. */
+const textSketches = (body: HTMLElement): SVGSVGElement[] =>
+  [...body.querySelectorAll('svg')].filter((svg) => svg.querySelector('text'))
+
+/** Kopyayı hazırlar: büyük harfler Türkçe ("i" → "İ"), çizimler hazır resimle değişir, sabit alt yazı gizli. */
+function prepareClone(clone: Document, sketches: readonly string[], hideFixed: boolean): void {
   const view = clone.defaultView
   if (!view) return
   for (const el of clone.body.querySelectorAll<HTMLElement>('*')) {
@@ -80,12 +85,15 @@ function prepareClone(clone: Document, fontCss: string, hideFixed: boolean): voi
         node.textContent = (node.textContent ?? '').toLocaleUpperCase('tr')
     }
   }
-  for (const svg of clone.body.querySelectorAll('svg')) {
-    if (!svg.querySelector('text')) continue
-    const style = clone.createElementNS('http://www.w3.org/2000/svg', 'style')
-    style.textContent = fontCss
-    svg.prepend(style)
-  }
+  textSketches(clone.body).forEach((svg, index) => {
+    const png = sketches[index]
+    if (!png) return
+    const { width, height } = svg.getBoundingClientRect()
+    const image = clone.createElement('img')
+    image.src = png
+    image.style.cssText = `display:${view.getComputedStyle(svg).display};width:${width}px;height:${height}px`
+    svg.replaceWith(image)
+  })
 }
 
 /** Belgenin kendi sayfa kuralları (`break-*`), bölünmemesi gereken satırlar ve son içeriğin altı (`end`). */
@@ -148,13 +156,16 @@ export async function renderDocumentPdf(
     source.fonts.ready,
   ])
   const { body } = source
+  const sketches = await Promise.all(
+    textSketches(body).map((svg) => sketchToPng(svg, fontCss, SCALE)),
+  )
   const capture = (element: HTMLElement, hideFixed: boolean, slice = {}) =>
     html2canvas(element, {
       scale: SCALE,
       backgroundColor: '#ffffff',
       logging: false,
       windowWidth: paper.width,
-      onclone: (clone: Document) => prepareClone(clone, fontCss, hideFixed),
+      onclone: (clone: Document) => prepareClone(clone, sketches, hideFixed),
       ...slice,
     })
 
