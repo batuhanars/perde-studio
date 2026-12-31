@@ -1,6 +1,6 @@
 import { validatePleatType } from '@shared/domain/catalog';
 import { parseNum } from '@shared/domain/measurement';
-import { MESSAGES } from '../../lib/messages';
+import { MESSAGES, PHONE_MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { useCatalogStore } from '../../store/catalogStore';
 
@@ -44,5 +44,5 @@ export const isAllowanceText = (text: string) => parseNum(text) !== null;
 export function saveAllowanceText(text: string): void {
   const value = parseNum(text);
   if (value === null) return;
-  withCatalogMessage('settings', MESSAGES.allowanceSaved, () => useCatalogStore.getState().setFabricAllowance(value));
+  withCatalogMessage('settings', PHONE_MESSAGES.allowanceSaved, () => useCatalogStore.getState().setFabricAllowance(value));
 }

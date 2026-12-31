@@ -26,8 +26,6 @@ export const MESSAGES = {
   variantAdded: 'Tür eklendi.',
   variantSaved: 'Tür kaydedildi.',
   variantDeleted: 'Tür kaldırıldı.',
-  allowanceSaved: 'Kumaş payı kaydedildi.',
-  quantityRulesSaved: 'Miktar kuralları kaydedildi.',
   clauseAdded: 'Sözleşme maddesi eklendi.',
   clauseSaved: 'Sözleşme maddesi kaydedildi.',
   clauseDeleted: 'Sözleşme maddesi silindi.',
@@ -45,6 +43,12 @@ export const MESSAGES = {
   supplierArchived: 'Tedarikçi arşivlendi.',
   supplierRestored: 'Tedarikçi arşivden çıkarıldı.',
   supplierDeleted: 'Tedarikçi silindi.',
+} as const;
+
+/** Yalnız telefonda gösterilenler; panelde karşılığı yok, bu yüzden söz eşitliği testinin dışında. */
+export const PHONE_MESSAGES = {
+  allowanceSaved: 'Kumaş payı kaydedildi.',
+  quantityRulesSaved: 'Miktar kuralları kaydedildi.',
 } as const;
 
 /** `number`: `formatOrderNumber` çıktısı. */

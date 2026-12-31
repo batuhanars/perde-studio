@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
-import { MESSAGES } from '../../../lib/messages';
+import { PHONE_MESSAGES } from '../../../lib/messages';
 import { withCatalogMessage } from '../../../store/actionMessages';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -14,7 +14,7 @@ import { parseRules, rulesExampleRows, type RulesDraft, type RuleValues } from '
 const text = (value: number | null) => (value === null ? '' : String(value).replace('.', ','));
 
 function saveRules(values: RuleValues) {
-  withCatalogMessage('settings', MESSAGES.quantityRulesSaved, () => {
+  withCatalogMessage('settings', PHONE_MESSAGES.quantityRulesSaved, () => {
     const store = useCatalogStore.getState();
     store.setMinPliseM2(values.minPliseM2);
     store.setMinMechanicalM2(values.minMechanicalM2);

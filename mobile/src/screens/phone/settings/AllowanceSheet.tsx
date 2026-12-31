@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { parseNum } from '@shared/domain/measurement';
 import { AppText } from '../../../components/ui/AppText';
-import { MESSAGES } from '../../../lib/messages';
+import { PHONE_MESSAGES } from '../../../lib/messages';
 import { withCatalogMessage } from '../../../store/actionMessages';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { BottomSheet } from '../BottomSheet';
@@ -18,7 +18,7 @@ export function AllowanceSheet({ onClose, onSaved }: { onClose: () => void; onSa
 
   function save() {
     if (!valid) return;
-    withCatalogMessage('settings', MESSAGES.allowanceSaved, () => useCatalogStore.getState().setFabricAllowance(value));
+    withCatalogMessage('settings', PHONE_MESSAGES.allowanceSaved, () => useCatalogStore.getState().setFabricAllowance(value));
     onSaved?.();
     onClose();
   }
