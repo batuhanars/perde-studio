@@ -33,11 +33,14 @@ const props = defineProps<{
   existing: readonly Fabric[]
   /** Marka listesi (combo ve model önerileri). */
   brands: readonly Brand[]
+  /** Kaldırma formun içinde (telefon); tam panelde satır menüsünde. */
+  removable?: boolean
 }>()
 const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [fabric: Fabric] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
+const removeFabric = useRemoveFabric()
 const { writeErrorText } = useWriteError()
 const { t } = useI18n()
 
@@ -142,6 +145,10 @@ async function save(): Promise<void> {
   emit('update:open', false)
   emit('saved', outcome.fabric)
 }
+
+async function remove(): Promise<void> {
+  if (props.fabric && (await removeFabric(props.fabric))) emit('update:open', false)
+}
 </script>
 
 <template>
@@ -233,6 +240,15 @@ async function save(): Promise<void> {
             <p v-if="priceError" class="text-destructive text-sm">{{ priceError }}</p>
           </div>
           <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>
+          <Button
+            v-if="removable && fabric"
+            type="button"
+            variant="destructive-outline"
+            class="w-full"
+            @click="remove"
+          >
+            {{ $t('catalog.remove.action') }}
+          </Button>
         </div>
 
         <SheetFooter class="flex-row justify-end gap-2 border-t p-6">

@@ -14,6 +14,7 @@ export function useSupplySelection({ companyData, filtered, mark }: Source) {
   const route = useRoute()
   const router = useRouter()
   const { t } = useI18n()
+  const { isLight } = usePanelView()
 
   // Seçim: süzgeçle görünmez olan satır seçili kalmaz.
   const selected = ref<ReadonlySet<string>>(new Set())
@@ -52,7 +53,7 @@ export function useSupplySelection({ companyData, filtered, mark }: Source) {
   /** Pasif düğmenin nedeni (`title` + ekran okuyucu); firma adı eksikse sayfadaki uyarı metni. */
   const blockedReason = (group: SupplyTrackingGroup): string | null =>
     shopNameMissing.value
-      ? t('records.document.shopNameMissing')
+      ? t(isLight.value ? 'light.settings.shopName.missing' : 'records.document.shopNameMissing')
       : supplySheetBlockedReason(group, selected.value, companyData.data.value?.orders ?? [])
 
   function openSheet(group: SupplyTrackingGroup): void {

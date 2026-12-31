@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Alttan açılan pencere (kayıt ayrıntısı, hesap menüsü). Kaydeden pencereler `OrderEditSheet` kullanır. */
+/** Alttan açılan pencere (kayıt ayrıntısı, kısa ayar formları). Kaydeden pencereler `OrderEditSheet` kullanır. */
 defineProps<{ open: boolean; title: string; description?: string }>()
 defineEmits<{ close: [] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => false)

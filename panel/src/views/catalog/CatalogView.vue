@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { notifySuccess } from '@/lib/notify'
 import { EllipsisVertical, Plus, Search } from 'lucide-vue-next'
 import {
   brandsOf,
@@ -15,10 +14,8 @@ import {
   type CatalogCategory,
   type Fabric,
 } from '@shared/domain/catalog'
-import { archiveFabricAt } from '@shared/domain/catalogWrite'
 import { formatOrderDate } from '@shared/domain/order'
 import { formatMoney } from '@shared/domain/pricing'
-import { fabricWriteEntries } from '@shared/sync/catalogWrite'
 import FabricFormSheet from './components/FabricFormSheet.vue'
 
 /**
@@ -29,9 +26,7 @@ import FabricFormSheet from './components/FabricFormSheet.vue'
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
 const { canWrite } = useOwnerWrite()
-const { confirm } = useConfirm()
-const write = useCompanyWrite()
-const { t } = useI18n()
+const remove = useRemoveFabric()
 
 const TAB_ITEMS = CATALOG_CATEGORIES.map(({ category, label }) => ({ value: category, label }))
 const category = useQueryTab<CatalogCategory>([
@@ -85,25 +80,6 @@ function openEdit(fabric: Fabric): void {
   if (!canWrite.value) return
   editing.value = fabric
   formOpen.value = true
-}
-
-async function remove(fabric: Fabric): Promise<void> {
-  const ok = await confirm({
-    title: t('catalog.remove.title'),
-    description: t('catalog.remove.description', { label: fabricLabel(fabric) }),
-    confirmLabel: t('catalog.remove.confirm'),
-    cancelLabel: t('catalog.remove.cancel'),
-    variant: 'destructive',
-  })
-  if (!ok) return
-  try {
-    await write.mutateAsync(
-      fabricWriteEntries(archiveFabricAt(fabric, new Date().toISOString()), fabric),
-    )
-    notifySuccess(t('feedback.productRemoved'))
-  } catch {
-    // hata bildirimle söylenir (`useCompanyWrite`)
-  }
 }
 </script>
 

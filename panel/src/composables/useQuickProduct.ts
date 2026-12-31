@@ -160,17 +160,23 @@ export function useQuickProduct(
     const { pleatTypes, settings } = catalog()
     const args = [layer.value, win.value, pleatTypes, settings] as const
     const suggested = suggestedQuantity(...args)
+    const missing = suggestedQuantityMissing(...args)
     return {
+      missing,
       unit: layerQuantityUnit(layer.value),
       suggested,
-      ...quantityBoxState(
-        layer.value.pricing,
-        suggestedQuantityMissing(...args),
-        suggested,
-        quantityFormula(...args),
-      ),
+      ...quantityBoxState(layer.value.pricing, missing, suggested, quantityFormula(...args)),
     }
   })
+
+  /** Pay girildikten sonra: elle yazılmamış miktarlar yeniden önerilir. */
+  function suggestAfterAllowance(): void {
+    change((rooms, w) =>
+      row.value.layers
+        .filter((part) => !part.pricing.quantityManual)
+        .reduce((next, part) => resetLayerQuantityInRooms(next, w, part.id, catalog()), rooms),
+    )
+  }
 
   const peerCount = computed(() =>
     readOnly() || !hasPricingToCopy(layer.value)
@@ -206,6 +212,7 @@ export function useQuickProduct(
     setFabric,
     setPleat,
     resetQuantity,
+    suggestAfterAllowance,
     quantity,
     peerCount,
     applyToPeers,

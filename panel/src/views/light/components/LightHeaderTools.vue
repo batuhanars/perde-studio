@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { Bell, Settings } from 'lucide-vue-next'
-import AccountMenu from './AccountMenu.vue'
 
-/** Sekme ekranlarının sağ üstü: zil (okunmamış sayısıyla) ve hesap menüsünü açan dişli. */
+/** Sekme ekranlarının sağ üstü: zil (okunmamış sayısıyla) ve Ayarlar'a giden dişli. */
 const { list } = useNotifications()
 const unread = computed(() => list.data.value?.unreadCount ?? 0)
-const menuOpen = ref(false)
 </script>
 
 <template>
@@ -26,14 +24,9 @@ const menuOpen = ref(false)
       </span>
     </RouterLink>
   </Button>
-  <Button
-    variant="outline"
-    size="icon"
-    class="size-11 shrink-0 rounded-xl"
-    :aria-label="$t('layout.profileMenu')"
-    @click="menuOpen = true"
-  >
-    <Settings class="size-5" aria-hidden="true" />
+  <Button as-child variant="outline" size="icon" class="size-11 shrink-0 rounded-xl">
+    <RouterLink :to="{ name: 'settings' }" :aria-label="$t('settings.title')">
+      <Settings class="size-5" aria-hidden="true" />
+    </RouterLink>
   </Button>
-  <AccountMenu :open="menuOpen" @close="menuOpen = false" />
 </template>

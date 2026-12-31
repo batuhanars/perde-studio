@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { notifySuccess } from '@/lib/notify'
 import { Plus } from 'lucide-vue-next'
 import {
   activeVariantsOf,
@@ -8,16 +7,9 @@ import {
   VARIANT_PRODUCT_TYPES,
   type ProductVariant,
 } from '@shared/domain/catalog'
-import {
-  archiveProductVariantAt,
-  editProductVariant,
-  writePliseKindPrice,
-} from '@shared/domain/catalogSettingsWrite'
 import { OPTION_LABELS, PLISE_KINDS, type PliseKind } from '@shared/domain/productOptions'
 import { productTypeLabel } from '@shared/domain/productTypes'
-import type { FabricUnit, ProductType } from '@shared/domain/types'
-import { newId } from '@shared/lib/id'
-import { variantWriteEntries } from '@shared/sync/catalogSettingsWrite'
+import type { ProductType } from '@shared/domain/types'
 import VariantFormSheet from './VariantFormSheet.vue'
 import VariantRow from './VariantRow.vue'
 
@@ -29,10 +21,7 @@ import VariantRow from './VariantRow.vue'
  */
 const props = defineProps<{ variants: readonly ProductVariant[] }>()
 const { canWrite } = useSettingsWrite()
-const { confirm } = useConfirm()
-const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
-const { t } = useI18n()
+const { saveFreeRow, savePliseRow, remove } = useVariantEdits(() => props.variants)
 
 const product = useQueryTab<ProductType>(['jaluzi', ...VARIANT_PRODUCT_TYPES], 'type')
 const formOpen = ref(false)
@@ -44,61 +33,8 @@ const freeList = computed(() =>
 )
 const isFreeList = computed(() => FREE_LIST_VARIANT_TYPES.includes(product.value))
 
-/** Mevcut türü günceller (jaluzi satırı): doğrula, değişiklik yoksa yazma, yoksa yalnız değişen sütunlar. */
-async function saveFreeRow(
-  variant: ProductVariant,
-  name: string,
-  priceText: string,
-  unit: FabricUnit,
-): Promise<string | null> {
-  const result = editProductVariant(variant, name, priceText, unit, props.variants)
-  if (!result.ok) return result.error
-  if (result.variant === variant) return null
-  return writeRows(variantWriteEntries(result.variant, variant))
-}
-
-/** Plise türü satırı: ilk birim/tutar girişinde oluşur (upsert), sonra güncellenir. */
-async function savePliseRow(
-  kind: PliseKind,
-  priceText: string,
-  unit: FabricUnit,
-): Promise<string | null> {
-  const result = writePliseKindPrice(kind, priceText, unit, props.variants, newId())
-  if (!result.ok) return result.error
-  if (result.change === 'none') return null
-  return writeRows(variantWriteEntries(result.variant, result.previous ?? undefined))
-}
-
-async function writeRows(
-  entries: ReturnType<typeof variantWriteEntries>,
-  message = t('feedback.variantSaved'),
-): Promise<string | null> {
-  try {
-    await write.mutateAsync(entries)
-    notifySuccess(message)
-    return null
-  } catch (error) {
-    return writeErrorText(error)
-  }
-}
-
 function pliseRow(kind: PliseKind): ProductVariant | undefined {
   return findPliseKindVariant(props.variants, kind)
-}
-
-async function remove(variant: ProductVariant): Promise<void> {
-  const ok = await confirm({
-    title: t('settings.variants.remove.title'),
-    description: t('settings.variants.remove.description', { name: variant.name }),
-    confirmLabel: t('settings.variants.remove.confirm'),
-    cancelLabel: t('settings.variants.remove.cancel'),
-    variant: 'destructive',
-  })
-  if (!ok) return
-  await writeRows(
-    variantWriteEntries(archiveProductVariantAt(variant, new Date().toISOString()), variant),
-    t('feedback.variantDeleted'),
-  )
 }
 </script>
 

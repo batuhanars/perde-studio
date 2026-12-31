@@ -6,7 +6,7 @@ import { createSignature } from '@shared/domain/signature'
 import type { PushEnvelope } from '@shared/sync/pushPayload'
 import { mockDropHold, mockOtherHolder } from './editHold'
 import { delay } from './delay'
-import { mockSessionRole } from './handlers'
+import { EMPTY_COMPANY_ID, mockSessionCompanyId, mockSessionRole } from './handlers'
 
 /** Sunucudaki gibi yalnız yöneticinin yazabildiği katalog tabloları (`sync_push` §3.4). */
 const OWNER_ONLY_TABLES: readonly (CloudTable | 'suppliers')[] = [
@@ -1031,7 +1031,10 @@ function mirrorSuppliers(payload: PulledPayload, unlinked: ReadonlySet<string>):
   }
 }
 
+let emptyCloud: PulledPayload | null = null
+
 function currentCloud(): PulledPayload {
+  if (mockSessionCompanyId() === EMPTY_COMPANY_ID) return (emptyCloud ??= toPayload({}))
   cloud ??= withSuppliers(
     withSupplyDates(toPayload(withSignedContract(withMontageSeed(withReportSeed(buildSeed()))))),
   )
@@ -1058,7 +1061,8 @@ function highestOrderNumber(payload: PulledPayload): number {
 }
 
 export async function mockCompanyDataPull(): Promise<PulledPayload> {
-  await delay()
+  // Yavaş ağ denemesi: `localStorage['panel-mock-slow']` kadar (ms) bekler.
+  await delay(Number(localStorage.getItem('panel-mock-slow')) || undefined)
   return structuredClone(currentCloud())
 }
 

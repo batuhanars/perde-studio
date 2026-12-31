@@ -11,3 +11,11 @@ export function useSettingsWrite() {
   const canWrite = computed(() => canWriteSettings(auth.status))
   return { canWrite }
 }
+
+/** Telefon sayfaları: salt okunur hesapta yazan düğme çizilmez (uygulamadaki gibi). */
+export function useLightSettingsWrite() {
+  const auth = useAuthStore()
+  const settings = useSettingsWrite()
+  const canWrite = computed(() => settings.canWrite.value && auth.usage?.status !== 'read_only')
+  return { canWrite }
+}

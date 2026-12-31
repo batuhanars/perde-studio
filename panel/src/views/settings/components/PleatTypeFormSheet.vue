@@ -15,8 +15,11 @@ const props = defineProps<{
   pleat?: PleatType | null
   /** Mükerrer denetimi için firmanın tüm pile türleri (arşivliler dahil, sıra için). */
   existing: readonly PleatType[]
+  /** Kaldırma formun içinde (telefon); tam panelde satır menüsünde. */
+  removable?: boolean
 }>()
-const emit = defineEmits<{ 'update:open': [value: boolean] }>()
+const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [pleat: PleatType] }>()
+const removePleat = useRemovePleatType()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
@@ -60,6 +63,11 @@ async function save(): Promise<void> {
   }
   notifySuccess(t(previous ? 'feedback.pleatSaved' : 'feedback.pleatAdded'))
   emit('update:open', false)
+  emit('saved', outcome.pleat)
+}
+
+async function remove(): Promise<void> {
+  if (props.pleat && (await removePleat(props.pleat))) emit('update:open', false)
 }
 </script>
 
@@ -102,6 +110,15 @@ async function save(): Promise<void> {
             />
           </div>
           <AlertMessage v-if="errorText" variant="error">{{ errorText }}</AlertMessage>
+          <Button
+            v-if="removable && pleat"
+            type="button"
+            variant="destructive-outline"
+            class="w-full"
+            @click="remove"
+          >
+            {{ $t('settings.pleat.remove.action') }}
+          </Button>
         </div>
 
         <SheetFooter class="flex-row justify-end gap-2 border-t p-6">

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ChevronLeft, Trash2 } from 'lucide-vue-next'
-import { formatPleatRatio } from '@shared/domain/catalog'
+import { ChevronLeft, Plus, Trash2 } from 'lucide-vue-next'
+import { formatPleatRatio, FREE_LIST_VARIANT_TYPES } from '@shared/domain/catalog'
 import {
   removeProductLayerInRooms,
   setLayerIncludedInRooms,
@@ -47,6 +47,9 @@ import LayerCalcCard from '@/views/records/measure/LayerCalcCard.vue'
 import MeasureNote from '@/views/records/measure/MeasureNote.vue'
 import OptionsRows from '@/views/records/measure/OptionsRows.vue'
 import RustikAttachments from '@/views/records/measure/RustikAttachments.vue'
+import PleatTypeFormSheet from '@/views/settings/components/PleatTypeFormSheet.vue'
+import VariantFormSheet from '@/views/settings/components/VariantFormSheet.vue'
+import AllowanceSheet from './AllowanceSheet.vue'
 import MeasureCatalog from './MeasureCatalog.vue'
 import MeasureField from './MeasureField.vue'
 import MeasureKeypad from './MeasureKeypad.vue'
@@ -182,6 +185,47 @@ function pickVariant(id: string): void {
   const next = layer.value.pricing.variantId === id ? null : id
   item.change((rooms, w, l) => setLayerVariantInRooms(rooms, w, l.id, next, props.catalog))
 }
+
+// --- Yerinde ayar ekleme: ölçü ekranından çıkılmaz, eklenen hemen seçilir ---
+
+const settingsWrite = useLightSettingsWrite()
+const canAdd = computed(() => settingsWrite.canWrite.value && !props.readOnly)
+const adding = ref<'pleat' | 'variant' | 'allowance' | null>(null)
+function add(kind: 'pleat' | 'variant' | 'allowance'): void {
+  keypad.close()
+  adding.value = kind
+}
+const canAddVariant = computed(
+  () => canAdd.value && FREE_LIST_VARIANT_TYPES.includes(layer.value.type),
+)
+
+/** Kayıttan sonra şirket verisi ekrana bir an geç düşer: seçim ve öneri veri gelince yapılır. */
+const addedPleat = ref<string | null>(null)
+const addedVariant = ref<string | null>(null)
+const allowanceAdded = ref(false)
+watch(
+  [pleats, variants, () => props.catalog.settings.fabricAllowanceCm, addedPleat, addedVariant],
+  () => {
+    if (pleats.value.some((pleat) => pleat.id === addedPleat.value)) {
+      pickPleat(addedPleat.value!)
+      addedPleat.value = null
+    }
+    if (variants.value.some((variant) => variant.id === addedVariant.value)) {
+      pickVariant(addedVariant.value!)
+      addedVariant.value = null
+      section.value = 'price'
+    }
+  },
+)
+watch(
+  [() => props.catalog.settings.fabricAllowanceCm, allowanceAdded],
+  ([allowance, added]) => {
+    if (!added || allowance === null) return
+    allowanceAdded.value = false
+    item.suggestAfterAllowance()
+  },
+  { flush: 'post' },
+)
 
 // --- Ek kalemler, seçenekler, diğer ---
 
@@ -385,9 +429,6 @@ const isActive = (field: string) => active.value?.field === field
           :open="section === 'variant'"
           @toggle="toggle('variant')"
         >
-          <p v-if="variants.length === 0" class="text-muted-foreground text-sm">
-            {{ $t('light.measure.item.noVariant') }}
-          </p>
           <div class="flex flex-wrap gap-2">
             <Button
               v-for="variant in variants"
@@ -401,6 +442,14 @@ const isActive = (field: string) => active.value?.field === field
               {{ variant.name }}
             </Button>
           </div>
+          <Button
+            v-if="canAddVariant"
+            variant="outline"
+            class="h-12 w-full border-dashed"
+            @click="add('variant')"
+          >
+            <Plus aria-hidden="true" />{{ $t('settings.variants.add') }}
+          </Button>
         </MeasureSection>
 
         <MeasureSection
@@ -411,7 +460,7 @@ const isActive = (field: string) => active.value?.field === field
           @toggle="toggle('pleat')"
         >
           <p v-if="pleats.length === 0" class="text-muted-foreground text-sm">
-            {{ $t('light.measure.item.noPleat') }}
+            {{ $t(canAdd ? 'light.measure.item.noPleat' : 'light.measure.item.noPleatManual') }}
           </p>
           <div class="flex flex-wrap gap-2">
             <Button
@@ -427,6 +476,14 @@ const isActive = (field: string) => active.value?.field === field
               <span class="opacity-75">{{ formatPleatRatio(pleat.ratio) }}</span>
             </Button>
           </div>
+          <Button
+            v-if="canAdd"
+            variant="outline"
+            class="h-12 w-full border-dashed"
+            @click="add('pleat')"
+          >
+            <Plus aria-hidden="true" />{{ $t('settings.pleat.add') }}
+          </Button>
         </MeasureSection>
 
         <MeasureSection
@@ -470,9 +527,22 @@ const isActive = (field: string) => active.value?.field === field
               @open="item.openField('price')"
             />
           </div>
-          <p v-if="quantity.hint" class="text-muted-foreground text-sm">{{ quantity.hint }}</p>
+          <template v-if="quantity.missing === 'allowance'">
+            <p class="text-muted-foreground text-sm">
+              {{ $t('light.measure.item.noAllowance') }}
+            </p>
+            <Button
+              v-if="canAdd"
+              variant="outline"
+              class="h-12 w-full border-dashed"
+              @click="add('allowance')"
+            >
+              {{ $t('light.measure.item.enterAllowance') }}
+            </Button>
+          </template>
+          <p v-else-if="quantity.hint" class="text-muted-foreground text-sm">{{ quantity.hint }}</p>
           <Button
-            v-if="quantity.showReset && !readOnly"
+            v-if="quantity.showReset && !readOnly && quantity.missing !== 'allowance'"
             variant="secondary"
             class="h-11"
             @click="(keypad.close(), item.resetQuantity())"
@@ -631,6 +701,26 @@ const isActive = (field: string) => active.value?.field === field
           </p>
         </div>
       </div>
+
+      <PleatTypeFormSheet
+        :open="adding === 'pleat'"
+        :existing="catalog.pleatTypes"
+        @update:open="adding = null"
+        @saved="(pleat) => (addedPleat = pleat.id)"
+      />
+      <VariantFormSheet
+        :open="adding === 'variant'"
+        :product-type="layer.type"
+        :existing="catalog.productVariants"
+        @update:open="adding = null"
+        @saved="(variant) => (addedVariant = variant.id)"
+      />
+      <AllowanceSheet
+        v-if="adding === 'allowance'"
+        :settings="catalog.settings"
+        @close="adding = null"
+        @saved="allowanceAdded = true"
+      />
 
       <MeasureKeypad
         v-if="active"

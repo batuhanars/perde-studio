@@ -1,9 +1,6 @@
 <script setup lang="ts">
-import { notifySuccess } from '@/lib/notify'
 import { EllipsisVertical, Plus } from 'lucide-vue-next'
 import { formatPleatRatio, pleatTypesNewestFirst, type PleatType } from '@shared/domain/catalog'
-import { archivePleatTypeAt } from '@shared/domain/catalogSettingsWrite'
-import { pleatTypeWriteEntries } from '@shared/sync/catalogSettingsWrite'
 import PleatTypeFormSheet from './PleatTypeFormSheet.vue'
 
 /**
@@ -12,9 +9,7 @@ import PleatTypeFormSheet from './PleatTypeFormSheet.vue'
  */
 const props = defineProps<{ pleatTypes: readonly PleatType[] }>()
 const { canWrite } = useSettingsWrite()
-const { confirm } = useConfirm()
-const write = useCompanyWrite()
-const { t } = useI18n()
+const remove = useRemovePleatType()
 
 const formOpen = ref(false)
 const editing = ref<PleatType | null>(null)
@@ -31,25 +26,6 @@ function openNew(): void {
 function openEdit(pleat: PleatType): void {
   editing.value = pleat
   formOpen.value = true
-}
-
-async function remove(pleat: PleatType): Promise<void> {
-  const ok = await confirm({
-    title: t('settings.pleat.remove.title'),
-    description: t('settings.pleat.remove.description', { name: pleat.name }),
-    confirmLabel: t('settings.pleat.remove.confirm'),
-    cancelLabel: t('settings.pleat.remove.cancel'),
-    variant: 'destructive',
-  })
-  if (!ok) return
-  try {
-    await write.mutateAsync(
-      pleatTypeWriteEntries(archivePleatTypeAt(pleat, new Date().toISOString()), pleat),
-    )
-    notifySuccess(t('feedback.pleatDeleted'))
-  } catch {
-    // hata bildirimle söylenir (`useCompanyWrite`)
-  }
 }
 </script>
 

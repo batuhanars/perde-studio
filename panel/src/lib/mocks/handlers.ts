@@ -23,6 +23,9 @@ function daysFromNow(days: number): string {
   return d.toISOString().slice(0, 10)
 }
 
+/** Boş firma hesabının firması. */
+export const EMPTY_COMPANY_ID = 'mock-company-bos'
+
 const ACCOUNTS: Record<string, MockAccount> = {
   'demo@perdestudio.test': {
     password: 'demo1234',
@@ -54,6 +57,16 @@ const ACCOUNTS: Record<string, MockAccount> = {
     },
     usage: buildUsage('trial', 3, daysFromNow(-40)),
   },
+  // Hiç kaydı, ayarı ve kataloğu olmayan firma (ilk kurulum denemesi): `mocks/companyData.ts` boş bulut verir.
+  'bos@perdestudio.test': paidAccount(
+    'mock-user-bos',
+    'bos@perdestudio.test',
+    'Deniz Boş',
+    EMPTY_COMPANY_ID,
+    'Boş Perde',
+    23,
+    'paid',
+  ),
   'bitiyor@perdestudio.test': paidAccount(
     'mock-user-5',
     'bitiyor@perdestudio.test',
@@ -235,6 +248,12 @@ function findAccount(email: string): MockAccount | null {
     status: signupStatus(signup),
     usage: signup.companyCreated ? signupUsage() : null,
   }
+}
+
+/** Oturumdaki mock hesabın firması; oturum yoksa `null`. */
+export function mockSessionCompanyId(): string | null {
+  const email = readSessionEmail()
+  return email === null ? null : (findAccount(email)?.status?.companyId ?? null)
 }
 
 /** Oturumdaki mock hesabın rolü (sunucudaki `app.is_owner()` karşılığı); oturum yoksa `null`. */

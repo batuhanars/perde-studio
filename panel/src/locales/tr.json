@@ -2308,8 +2308,7 @@
         "empty": "Girilmedi",
         "noAddon": "Yok",
         "addonCount": "{n} kalem",
-        "noPleat": "Ayarlar'da pile türü yok. Miktarı kendiniz yazabilirsiniz.",
-        "noVariant": "Ayarlar'da tür yok.",
+        "noPleat": "Henüz pile türünüz yok. Bir kez ekleyin, her işte hazır gelsin.",
         "quantity": "Miktar ({unit})",
         "unitPrice": "Birim fiyat (TL)",
         "quantityShort": "Miktar",
@@ -2328,7 +2327,10 @@
         "included": "İşe dahil",
         "amount": "Tutar",
         "ok": "Tamam",
-        "part": "Bölme"
+        "part": "Bölme",
+        "noPleatManual": "Henüz pile türü yok. Miktarı kendiniz yazabilirsiniz.",
+        "noAllowance": "Kumaş payı girilmemiş, bu yüzden miktar hesaplanamıyor.",
+        "enterAllowance": "Kumaş Payını Gir"
       },
       "catalog": {
         "fabricTitle": "Kumaş Seç",
@@ -2371,6 +2373,67 @@
       "today": "Bugün",
       "pickDate": "{week}, tarih seç",
       "marked": "{day}, kayıt var"
+    },
+    "settings": {
+      "business": "İşletme",
+      "app": "Uygulama",
+      "account": "Hesap",
+      "shop": "Firma Bilgileri",
+      "save": "Kaydet",
+      "darkTheme": "Koyu tema",
+      "on": "Açık",
+      "off": "Kapalı",
+      "blocked": "İzin kapalı",
+      "products": "{n} ürün",
+      "emptyValue": "Boş",
+      "missing": "Eksik",
+      "clauses": "{n} madde",
+      "kinds": "{n} tür",
+      "notEntered": "Girilmedi",
+      "shopName": {
+        "missing": "Firma adı girilmemiş.",
+        "link": "Firma Bilgilerini Gir"
+      },
+      "catalog": {
+        "empty": "Bu grupta kayıt yok.",
+        "emptyHint": "Tek tek ekleyebilir ya da ölçü alırken ekleyebilirsiniz.",
+        "noMatch": "Bu aramaya uyan kayıt yok."
+      },
+      "rates": {
+        "title": "Pile, Pay ve Türler",
+        "pleats": "Pile türleri",
+        "ratio": "{ratio} kat",
+        "noPleat": "Henüz pile türü yok. Tül ve fonda kumaş miktarı pileden hesaplanır.",
+        "calculation": "Hesaplama",
+        "allowanceSub": "Her tül ve fona eklenir",
+        "variantsSub": "Jaluzi ve plisede tür farkı",
+        "rulesSub": "Hesaplanan miktara uygulanır",
+        "hasRule": "Var",
+        "noRule": "Yok"
+      },
+      "allowance": {
+        "short": "Kumaş payı",
+        "title": "Kumaş Payı",
+        "label": "Kesimde eklenen pay (cm)",
+        "note": "Pay bırakmıyorsanız 0 yazın."
+      },
+      "variants": {
+        "short": "Perde türleri",
+        "title": "Perde Türleri",
+        "note": "Tür seçilince bu tutar katalog fiyatının üstüne eklenir. Boş bırakılan tür ücretsizdir.",
+        "empty": "Henüz jaluzi türü yok. Kullandığınız türleri kendi adlarıyla ekleyin."
+      },
+      "rules": {
+        "short": "En az m² ve yuvarlama",
+        "title": "En Az m² ve Yuvarlama",
+        "intro": "Boş bıraktığınız kural uygulanmaz. Miktarı her üründe elle değiştirebilirsiniz.",
+        "minPlise": "Plisede en az (m²)",
+        "minMechanical": "Diğer mekaniklerde en az (m²)",
+        "mechanicalNote": "Stor, dikey stor, zebra, jaluzi ve tül stor.",
+        "roundStep": "Yuvarlama adımı (mt / m²)",
+        "stepNote": "Kumaş dahil hesaplanan her miktarı bu adımın katına yukarı yuvarlar.",
+        "example": "Örnek"
+      }
     }
   },
   "secondStep": {

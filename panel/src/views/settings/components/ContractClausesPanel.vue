@@ -11,8 +11,9 @@ import ContractClauseFormSheet from './ContractClauseFormSheet.vue'
  * listeden türer), "+ Madde Ekle", satırda düzenle / sil. Sil = arşiv, onaylı; sıra değiştirme yok. İmzalı
  * sözleşmeler anlık kopyayla saklandığı için madde değişikliği onları etkilemez.
  */
-const props = defineProps<{ clauses: readonly ContractClause[] }>()
-const { canWrite } = useSettingsWrite()
+const props = defineProps<{ clauses: readonly ContractClause[]; readOnly?: boolean }>()
+const settingsWrite = useSettingsWrite()
+const canWrite = computed(() => settingsWrite.canWrite.value && props.readOnly !== true)
 const { confirm } = useConfirm()
 const write = useCompanyWrite()
 const { t } = useI18n()

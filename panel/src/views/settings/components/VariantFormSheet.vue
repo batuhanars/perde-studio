@@ -17,7 +17,7 @@ const props = defineProps<{
   /** Mükerrer denetimi ve sıra için firmanın tüm türleri (arşivliler dahil). */
   existing: readonly ProductVariant[]
 }>()
-const emit = defineEmits<{ 'update:open': [value: boolean] }>()
+const emit = defineEmits<{ 'update:open': [value: boolean]; saved: [variant: ProductVariant] }>()
 const { onFocusOutside, onPointerDownOutside } = useSheetOpenGuard(() => props.open)
 
 const write = useCompanyWrite()
@@ -67,6 +67,7 @@ async function save(): Promise<void> {
   }
   notifySuccess(t('feedback.variantAdded'))
   emit('update:open', false)
+  emit('saved', outcome.variant)
 }
 </script>
 

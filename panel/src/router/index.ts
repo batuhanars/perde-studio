@@ -26,6 +26,14 @@ const documentViews = {
   light: lazyView(() => import('@/views/light/JobDocumentView.vue')),
 }
 
+const settingsViews = {
+  full: lazyView(() => import('@/views/settings/SettingsView.vue')),
+  light: lazyView(() => import('@/views/light/SettingsView.vue')),
+}
+const catalogViews = {
+  full: lazyView(() => import('@/views/catalog/CatalogView.vue')),
+  light: lazyView(() => import('@/views/light/CatalogView.vue')),
+}
 const supplyViews = {
   full: lazyView(() => import('@/views/supply/SupplyView.vue')),
   light: lazyView(() => import('@/views/light/SupplyView.vue')),
@@ -42,6 +50,27 @@ const orderSupplierSheetViews = {
 /** Yalnız sade görünümde olan adresler; tam görünümde karşılığına gider. */
 const lightOnly = (fullName: string) => () =>
   usePanelView().isLight.value ? true : { name: fullName }
+
+/** Ayarlar'ın telefondaki alt sayfaları; tam panelde hepsi Ayarlar'ın sekmelerindedir. */
+const settingsPages = [
+  { path: 'shop', component: () => import('@/views/light/settings/ShopView.vue') },
+  { path: 'rates', component: () => import('@/views/light/settings/RatesView.vue') },
+  { path: 'variants', component: () => import('@/views/light/settings/VariantsView.vue') },
+  { path: 'rules', component: () => import('@/views/light/settings/RulesView.vue') },
+  { path: 'contract', component: () => import('@/views/light/settings/ContractView.vue') },
+].map(({ path, component }) => ({
+  path: `settings/${path}`,
+  name: `settings-${path}`,
+  component,
+  beforeEnter: lightOnly('settings'),
+  meta: {
+    requiresAuth: true,
+    companyOnly: true,
+    titleKey: 'nav.settings',
+    light: 'bare' as const,
+    navName: 'settings',
+  },
+}))
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -269,8 +298,14 @@ const router = createRouter({
         {
           path: 'catalog',
           name: 'catalog',
-          component: () => import('@/views/catalog/CatalogView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.catalog' },
+          component: switchedView(catalogViews),
+          meta: {
+            light: 'bare',
+            views: catalogViews,
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.catalog',
+          },
         },
         {
           path: 'brands',
@@ -281,12 +316,19 @@ const router = createRouter({
         {
           path: 'settings',
           name: 'settings',
-          component: () => import('@/views/settings/SettingsView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.settings' },
+          component: switchedView(settingsViews),
+          meta: {
+            light: 'bare',
+            views: settingsViews,
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.settings',
+          },
           // Bildirim tercihleri Hesabım'a taşındı; eski bağlantılar oraya iner.
           beforeEnter: (to) =>
             to.query.tab === 'notifications' ? { name: 'account', hash: '#notifications' } : true,
         },
+        ...settingsPages,
         {
           path: 'account',
           name: 'account',

@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import { notifySuccess } from '@/lib/notify'
 import type { ShopSettings } from '@shared/domain/catalog'
-import { nextFabricAllowance, nextQuantityRule } from '@shared/domain/catalogSettingsWrite'
-import { formatMeasurement, parseNum } from '@shared/domain/measurement'
-import { settingsWriteEntries } from '@shared/sync/settingsWrite'
-
-type NumberSettingKey =
-  'fabricAllowanceCm' | 'minPliseM2' | 'minMechanicalM2' | 'quantityRoundStep' | 'ribbonSpacingCm'
+import type { NumberSettingKey } from '@/composables/useNumberSetting'
 
 /**
  * Sayı ayarı alanı (Web D10b §3.4): tabletin tuş takımı alanının karşılığı. Giriş metin + `parseNum` (virgül); boş
@@ -24,64 +18,16 @@ const props = defineProps<{
   invalidText: string
   /** En az bu kadar ondalık gösterilir (yuvarlama adımı: 0,1 → "0,10"); fazlası kırpılmaz. */
   minDecimals?: number
+  /** Ayar yazabilen hesapta da kapalı tutar (telefonda salt okunur abonelik). */
+  readOnly?: boolean
 }>()
-const { canWrite } = useSettingsWrite()
-const write = useCompanyWrite()
-const { writeErrorText } = useWriteError()
+const settingsWrite = useSettingsWrite()
+const canWrite = computed(() => settingsWrite.canWrite.value && props.readOnly !== true)
 const { t } = useI18n()
-
-const draft = ref('')
-const invalid = ref(false)
-
-/** Değeri virgüllü yazar, en az `minDecimals` ondalıkla; daha uzun ondalık olduğu gibi kalır. */
-function textOf(value: number | null): string {
-  if (value === null) return ''
-  const text = formatMeasurement(value)
-  const minDecimals = props.minDecimals ?? 0
-  const [whole, fraction = ''] = text.split(',')
-  return fraction.length >= minDecimals || minDecimals === 0
-    ? text
-    : `${whole},${fraction.padEnd(minDecimals, '0')}`
-}
-
-// Kayıtlı değer değişince (kaydetme, yenileme) alan onunla eşlenir.
-watch(
-  () => props.settings[props.settingKey],
-  (value) => {
-    draft.value = textOf(value)
-  },
-  { immediate: true },
-)
-
-const errorText = computed(() => (write.error.value ? writeErrorText(write.error.value) : null))
+const { draft, invalid, errorText, pending, commit: save } = useNumberSetting(props)
 
 async function commit(): Promise<void> {
-  if (!canWrite.value || write.isPending.value) return
-  const text = draft.value.trim()
-  // Boş alan kuralı kaldırır (`null`); dolu ama ayrıştırılamayan metin (negatif, harf) geçersizdir, boşa düşmez.
-  const parsed = text === '' ? null : parseNum(text)
-  const current = props.settings[props.settingKey]
-  const result =
-    parsed === null && text !== ''
-      ? ({ ok: false } as const)
-      : props.settingKey === 'fabricAllowanceCm'
-        ? nextFabricAllowance(current, parsed)
-        : nextQuantityRule(current, parsed)
-  if (!result.ok) {
-    invalid.value = true
-    return
-  }
-  invalid.value = false
-  draft.value = textOf(result.value)
-  if (!result.changed) return
-  try {
-    await write.mutateAsync(
-      settingsWriteEntries({ ...props.settings, [props.settingKey]: result.value }, props.settings),
-    )
-    notifySuccess(t('feedback.settingsSaved'))
-  } catch {
-    // hata altta gösterilir; girilen değer durur
-  }
+  if (canWrite.value) await save()
 }
 </script>
 
@@ -103,7 +49,7 @@ async function commit(): Promise<void> {
         @keydown.enter.prevent="commit"
       />
       <span class="text-muted-foreground text-sm font-medium">{{ unit }}</span>
-      <span v-if="write.isPending.value" class="text-muted-foreground text-sm">
+      <span v-if="pending" class="text-muted-foreground text-sm">
         {{ t('settings.allowance.saving') }}
       </span>
     </div>

@@ -58,6 +58,8 @@ function selectUnit(next: FabricUnit): void {
   unitDraft.value = next
   commit(next)
 }
+
+defineExpose({ commit: () => commit() })
 </script>
 
 <template>

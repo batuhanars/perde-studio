@@ -262,6 +262,7 @@ declare global {
   const useKeyModifier: typeof import('@vueuse/core').useKeyModifier
   const useKeypad: typeof import('./composables/useKeypad').useKeypad
   const useLastChanged: typeof import('@vueuse/core').useLastChanged
+  const useLightSettingsWrite: typeof import('./composables/useSettingsWrite').useLightSettingsWrite
   const useLink: typeof import('vue-router').useLink
   const useLiveSignals: typeof import('./composables/useLiveSignals').useLiveSignals
   const useLocalStorage: typeof import('@vueuse/core').useLocalStorage
@@ -285,6 +286,7 @@ declare global {
   const useNotificationOpen: typeof import('./composables/useNotificationOpen').useNotificationOpen
   const useNotifications: typeof import('./composables/useNotifications').useNotifications
   const useNow: typeof import('@vueuse/core').useNow
+  const useNumberSetting: typeof import('./composables/useNumberSetting').useNumberSetting
   const useObjectUrl: typeof import('@vueuse/core').useObjectUrl
   const useOffsetPagination: typeof import('@vueuse/core').useOffsetPagination
   const useOnline: typeof import('@vueuse/core').useOnline
@@ -327,6 +329,8 @@ declare global {
   const useRafFn: typeof import('@vueuse/core').useRafFn
   const useRecordActions: typeof import('./composables/useRecordActions').useRecordActions
   const useRefHistory: typeof import('@vueuse/core').useRefHistory
+  const useRemoveFabric: typeof import('./composables/useRemoveFabric').useRemoveFabric
+  const useRemovePleatType: typeof import('./composables/useRemovePleatType').useRemovePleatType
   const useReportDelta: typeof import('./composables/useReportDelta').useReportDelta
   const useReportRange: typeof import('./composables/useReportRange').useReportRange
   const useResizeObserver: typeof import('@vueuse/core').useResizeObserver
@@ -392,6 +396,7 @@ declare global {
   const useUsersList: typeof import('./composables/useUsersList').useUsersList
   const useVModel: typeof import('@vueuse/core').useVModel
   const useVModels: typeof import('@vueuse/core').useVModels
+  const useVariantEdits: typeof import('./composables/useVariantEdits').useVariantEdits
   const useVibrate: typeof import('@vueuse/core').useVibrate
   const useVirtualList: typeof import('@vueuse/core').useVirtualList
   const useWaitingSupportCount: typeof import('./composables/useSupport').useWaitingSupportCount
@@ -445,6 +450,9 @@ declare global {
   // @ts-ignore
   export type { EditorPhase, SelectionBinding, MeasureEditorOptions } from './composables/useMeasureEditor'
   import('./composables/useMeasureEditor')
+  // @ts-ignore
+  export type { NumberSettingKey } from './composables/useNumberSetting'
+  import('./composables/useNumberSetting')
   // @ts-ignore
   export type { PanelView } from './composables/usePanelView'
   import('./composables/usePanelView')
@@ -727,6 +735,7 @@ declare module 'vue' {
     readonly useKeyModifier: UnwrapRef<typeof import('@vueuse/core')['useKeyModifier']>
     readonly useKeypad: UnwrapRef<typeof import('./composables/useKeypad')['useKeypad']>
     readonly useLastChanged: UnwrapRef<typeof import('@vueuse/core')['useLastChanged']>
+    readonly useLightSettingsWrite: UnwrapRef<typeof import('./composables/useSettingsWrite')['useLightSettingsWrite']>
     readonly useLink: UnwrapRef<typeof import('vue-router')['useLink']>
     readonly useLiveSignals: UnwrapRef<typeof import('./composables/useLiveSignals')['useLiveSignals']>
     readonly useLocalStorage: UnwrapRef<typeof import('@vueuse/core')['useLocalStorage']>
@@ -749,6 +758,7 @@ declare module 'vue' {
     readonly useNotificationOpen: UnwrapRef<typeof import('./composables/useNotificationOpen')['useNotificationOpen']>
     readonly useNotifications: UnwrapRef<typeof import('./composables/useNotifications')['useNotifications']>
     readonly useNow: UnwrapRef<typeof import('@vueuse/core')['useNow']>
+    readonly useNumberSetting: UnwrapRef<typeof import('./composables/useNumberSetting')['useNumberSetting']>
     readonly useObjectUrl: UnwrapRef<typeof import('@vueuse/core')['useObjectUrl']>
     readonly useOffsetPagination: UnwrapRef<typeof import('@vueuse/core')['useOffsetPagination']>
     readonly useOnline: UnwrapRef<typeof import('@vueuse/core')['useOnline']>
@@ -791,6 +801,8 @@ declare module 'vue' {
     readonly useRafFn: UnwrapRef<typeof import('@vueuse/core')['useRafFn']>
     readonly useRecordActions: UnwrapRef<typeof import('./composables/useRecordActions')['useRecordActions']>
     readonly useRefHistory: UnwrapRef<typeof import('@vueuse/core')['useRefHistory']>
+    readonly useRemoveFabric: UnwrapRef<typeof import('./composables/useRemoveFabric')['useRemoveFabric']>
+    readonly useRemovePleatType: UnwrapRef<typeof import('./composables/useRemovePleatType')['useRemovePleatType']>
     readonly useReportDelta: UnwrapRef<typeof import('./composables/useReportDelta')['useReportDelta']>
     readonly useReportRange: UnwrapRef<typeof import('./composables/useReportRange')['useReportRange']>
     readonly useResizeObserver: UnwrapRef<typeof import('@vueuse/core')['useResizeObserver']>
@@ -855,6 +867,7 @@ declare module 'vue' {
     readonly useUserMedia: UnwrapRef<typeof import('@vueuse/core')['useUserMedia']>
     readonly useVModel: UnwrapRef<typeof import('@vueuse/core')['useVModel']>
     readonly useVModels: UnwrapRef<typeof import('@vueuse/core')['useVModels']>
+    readonly useVariantEdits: UnwrapRef<typeof import('./composables/useVariantEdits')['useVariantEdits']>
     readonly useVibrate: UnwrapRef<typeof import('@vueuse/core')['useVibrate']>
     readonly useVirtualList: UnwrapRef<typeof import('@vueuse/core')['useVirtualList']>
     readonly useWaitingSupportCount: UnwrapRef<typeof import('./composables/useSupport')['useWaitingSupportCount']>
