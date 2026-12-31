@@ -346,6 +346,7 @@ declare global {
   const useSecondStepCode: typeof import('./composables/useSecondStepCode').useSecondStepCode
   const useSessionStorage: typeof import('@vueuse/core').useSessionStorage
   const useSettingsWrite: typeof import('./composables/useSettingsWrite').useSettingsWrite
+  const useSetup: typeof import('./composables/useSetup').useSetup
   const useShare: typeof import('@vueuse/core').useShare
   const useSheetOpenGuard: typeof import('./composables/useSheetOpenGuard').useSheetOpenGuard
   const useShopLogo: typeof import('./composables/useShopLogo').useShopLogo
@@ -818,6 +819,7 @@ declare module 'vue' {
     readonly useSecondStepCode: UnwrapRef<typeof import('./composables/useSecondStepCode')['useSecondStepCode']>
     readonly useSessionStorage: UnwrapRef<typeof import('@vueuse/core')['useSessionStorage']>
     readonly useSettingsWrite: UnwrapRef<typeof import('./composables/useSettingsWrite')['useSettingsWrite']>
+    readonly useSetup: UnwrapRef<typeof import('./composables/useSetup')['useSetup']>
     readonly useShare: UnwrapRef<typeof import('@vueuse/core')['useShare']>
     readonly useSheetOpenGuard: UnwrapRef<typeof import('./composables/useSheetOpenGuard')['useSheetOpenGuard']>
     readonly useShopLogo: UnwrapRef<typeof import('./composables/useShopLogo')['useShopLogo']>

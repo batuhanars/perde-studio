@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { formatMeasurement } from '@shared/domain/measurement';
 import { AppText } from '../../components/ui/AppText';
-import { EXAMPLE_WIDTH_CM } from './setupExample';
+import { EXAMPLE_WIDTH_CM } from '@shared/domain/setupExample';
 
 /** Kıvrım sayısı sınırlı: büyük katsayı ekranı yormaz. */
 const FOLDS_PER_RATIO = 4;

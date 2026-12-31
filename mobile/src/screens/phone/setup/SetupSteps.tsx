@@ -5,7 +5,7 @@ import { formatMeasurement, parseNum } from '@shared/domain/measurement';
 import { AppText } from '../../../components/ui/AppText';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { AllowanceField, PleatFields, ProductFields } from '../../setup/SetupFields';
-import { firstPleat } from '../../setup/setupExample';
+import { firstPleat } from '@shared/domain/setupExample';
 import { CurtainPicture, FabricBars } from '../../setup/SetupPictures';
 import type { useSetupFlow } from '../../setup/useSetupFlow';
 

@@ -1,7 +1,7 @@
 import { defaultShopSettings, type Fabric, type PleatType } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { setReadOnlyMode } from '../../store/writeGate';
-import { exampleBill } from './setupExample';
+import { exampleBill } from '@shared/domain/setupExample';
 import {
   EMPTY_SETUP_RECORD,
   isSetupDecidable,
@@ -9,7 +9,7 @@ import {
   shouldOpenSetup,
   startCardState,
   type SetupData,
-} from './setupState';
+} from '@shared/domain/setupState';
 import { canContinuePleat, EMPTY_PLEAT_DRAFT, previousStep, saveAllowanceText, savePleatDraft } from './setupSteps';
 import { useSetupStore } from './setupStore';
 

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { buildFabricInput } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { saveFabric } from '../catalog/saveFabric';
-import { firstProduct } from './setupExample';
+import { firstProduct } from '@shared/domain/setupExample';
 import {
   canContinuePleat,
   EMPTY_PLEAT_DRAFT,

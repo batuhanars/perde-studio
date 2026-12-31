@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fabricEntries } from '@/lib/fabricEntries'
 import { notifySuccess } from '@/lib/notify'
 import {
   buildFabricInput,
@@ -12,12 +13,7 @@ import {
   type Fabric,
 } from '@shared/domain/catalog'
 import { findExistingBrand, modelSuggestions, type Brand } from '@shared/domain/brand'
-import { createBrandNamed, resolveBrandChoice } from '@shared/domain/brandWrite'
-import { createFabric, editFabric } from '@shared/domain/catalogWrite'
 import type { FabricUnit } from '@shared/domain/types'
-import { newId } from '@shared/lib/id'
-import { brandWriteEntries } from '@shared/sync/brandWrite'
-import { fabricWriteEntries } from '@shared/sync/catalogWrite'
 import BrandCombo from './BrandCombo.vue'
 
 /**
@@ -115,29 +111,15 @@ const errorText = computed(
 async function save(): Promise<void> {
   const result = built.value
   if (!result.ok || write.isPending.value) return
-  const at = new Date().toISOString()
   const previous = props.fabric ?? undefined
-  // Marka kararı: mevcut markaya bağla (ad onunkiyle yazılır) ya da aynı yazımda yeni marka satırı aç (BC §2.5).
-  const choice = resolveBrandChoice(props.brands, result.input.brand, null)
-  if (choice === null) return
-  const created =
-    choice.kind === 'new' ? createBrandNamed(choice.name, props.brands, at, newId()) : null
-  if (created !== null && !created.ok) return
-  const brandRow = choice.kind === 'existing' ? choice.brand : created!.ok ? created!.brand : null
-  if (brandRow === null) return
-  const input = { ...result.input, brand: brandRow.name, brandId: brandRow.id }
-  const outcome = previous
-    ? editFabric(previous, input, props.existing, at)
-    : createFabric(input, props.existing, at, newId())
+  const outcome = fabricEntries(result.input, props.brands, props.existing, previous)
+  if (outcome === null) return
   if (!outcome.ok) {
     ruleError.value = t(`catalog.errors.${outcome.reason}`)
     return
   }
   try {
-    const entries = fabricWriteEntries(outcome.fabric, previous)
-    await write.mutateAsync(
-      created?.ok ? [...brandWriteEntries(created.brand), ...entries] : entries,
-    )
+    await write.mutateAsync(outcome.entries)
   } catch {
     return // hata formda gösterilir, girilenler durur
   }

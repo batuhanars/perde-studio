@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import { EMPTY_SETUP_RECORD, type SetupRecord } from './setupState';
+import { EMPTY_SETUP_RECORD, type SetupRecord } from '@shared/domain/setupState';
 
 /**
  * Kurulum kaydı, üye başına, yalnız bu cihazda (bildirim seçimi deseni). Üyeye bağlı olduğundan Çıkış Yap'tan

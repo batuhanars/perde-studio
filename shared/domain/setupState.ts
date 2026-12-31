@@ -1,7 +1,7 @@
-import { activeFabrics, type Fabric, type PleatType } from '@shared/domain/catalog';
+import { activeFabrics, type Fabric, type PleatType } from './catalog';
 
 /**
- * İlk kurulum ve "Başlangıç" kartının koşulları (saf, testli). Cihazdan bağımsız: telefon yalnız görünümü çizer.
+ * İlk kurulum ve "Başlangıç" kartının koşulları (saf, testli). Cihazdan bağımsız: uygulama ve panel yalnız görünümü çizer.
  */
 
 /** Bu cihazda bu üyeye ait kayıt. */

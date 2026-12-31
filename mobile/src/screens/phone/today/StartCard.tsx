@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
-import type { StartCardState } from '../../setup/setupState';
+import type { StartCardState } from '@shared/domain/setupState';
 import { PhoneButton } from '../PhoneButton';
 
 /** "Başlangıç" kartı: ilk üç iş; biten satır soluklaşır, üçü bitince kapatılır. */

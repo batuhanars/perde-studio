@@ -2139,6 +2139,80 @@
     "openMeasure": "Ölçüyü Aç"
   },
   "light": {
+    "setup": {
+      "curtain": "Tül önizlemesi",
+      "window": "Pencere",
+      "cloth": "Kumaş",
+      "later": "Sonra",
+      "next": "Devam",
+      "saving": "Kaydediliyor…",
+      "notNow": "Şimdi Değil",
+      "start": "Başla",
+      "goToday": "Bugün'e Git",
+      "firstJob": "İlk İşi Aç",
+      "progress": "Üç adımdan {n}.",
+      "welcome": {
+        "title": "Hoş geldiniz",
+        "named": "Hoş geldiniz, {name}",
+        "text": "Ölçüyü siz girin, kumaş miktarını ve tutarı uygulama hesaplasın. Bunun için üç kısa sorumuz var.",
+        "pleat": "Pile katsayınız",
+        "allowance": "Kumaş payınız",
+        "product": "En çok sattığınız bir ürün"
+      },
+      "pleat": {
+        "title": "Tülde kaç kat kumaş kullanıyorsunuz?",
+        "name": "Pile adı",
+        "text": "Pencere genişliğinin kaç katı kumaş kestiğinizi yazın. Kullandığınız her pile için ayrı ad verebilirsiniz.",
+        "ratio": "Katsayı",
+        "times": "{ratio} kat",
+        "addAnother": "Bir Pile Daha Ekle"
+      },
+      "allowance": {
+        "title": "Kesimde ne kadar pay bırakıyorsunuz?",
+        "text": "Kenar dikişi ve kesim için eklediğiniz toplam kumaş. Her tül ve fona bir kez eklenir. Pay bırakmıyorsanız 0 yazın.",
+        "label": "Kumaş payı"
+      },
+      "product": {
+        "title": "En çok sattığınız bir ürünü ekleyin",
+        "text": "Kataloğun tamamını şimdi girmeniz gerekmez. Yeni ürünleri ölçü alırken de ekleyebilirsiniz, bir kez eklenen ürün hep listede kalır.",
+        "group": "Grup",
+        "fabric": "Kumaş",
+        "mechanical": "Mekanik",
+        "brand": "Marka",
+        "model": "Model",
+        "color": "Renk (isteğe bağlı)",
+        "colorExample": "Örn. Ekru",
+        "price": "Birim fiyat (TL / {unit})"
+      },
+      "done": {
+        "ready": "Hazırsınız",
+        "canStart": "Başlayabilirsiniz",
+        "fabric": "{width} cm genişliğinde bir pencerede hesabınız böyle çıkar:",
+        "mechanical": "{width} × {height} cm bir pencerede hesabınız böyle çıkar:",
+        "total": "Tutar",
+        "editable": "Miktarı ve fiyatı her üründe elle değiştirebilirsiniz.",
+        "missing": "Soru işaretli bilgiler ölçü sırasında sorulur. Ayarlar’dan da girebilirsiniz."
+      },
+      "card": {
+        "title": "Başlangıç: {done} / 3",
+        "done": "tamam",
+        "price": {
+          "label": "Pile ve kumaş payı",
+          "text": "Kumaş miktarı kendiliğinden çıkar"
+        },
+        "catalog": {
+          "label": "Kataloğa ilk ürün",
+          "text": "Fiyat her seferinde yeniden yazılmaz"
+        },
+        "job": {
+          "label": "İlk iş ve ölçü",
+          "text": "Müşteriyi ve pencereyi girin"
+        },
+        "doneTitle": "Kurulum tamam",
+        "doneText": "Katalog ve fiyat ayarları sağ üstteki dişlide, Ayarlar'da.",
+        "close": "Kapat"
+      }
+    },
     "back": "Geri",
     "fullPanel": "Tam Panel",
     "lightView": "Sade Görünüm",

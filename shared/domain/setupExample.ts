@@ -1,7 +1,7 @@
-import { activeFabrics, fabricLabel, fabricUnitLabel, type Fabric, type PleatType, type ShopSettings } from '@shared/domain/catalog';
-import { formatMeasurement } from '@shared/domain/measurement';
-import { formatMoney, formatQuantity, lineTotal, suggestedQuantity } from '@shared/domain/pricing';
-import type { ProductLayer } from '@shared/domain/types';
+import { activeFabrics, fabricLabel, fabricUnitLabel, type Fabric, type PleatType, type ShopSettings } from './catalog';
+import { formatMeasurement } from './measurement';
+import { formatMoney, formatQuantity, lineTotal, suggestedQuantity } from './pricing';
+import type { ProductLayer } from './types';
 
 /** Kurulumun son sayfasındaki örnek hesap: perdecinin kendi sayılarıyla bir pencere. Eksik bilgi `?`. */
 

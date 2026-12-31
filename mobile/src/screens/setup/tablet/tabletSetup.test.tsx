@@ -5,7 +5,7 @@ import { useCatalogStore } from '../../../store/catalogStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { setReadOnlyMode } from '../../../store/writeGate';
 import { CustomersScreen } from '../../customers/CustomersScreen';
-import { exampleBill } from '../setupExample';
+import { exampleBill } from '@shared/domain/setupExample';
 import { exampleDraft } from '../setupSteps';
 import { useSetupStore } from '../setupStore';
 import { TabletSetupScreen } from './TabletSetupScreen';

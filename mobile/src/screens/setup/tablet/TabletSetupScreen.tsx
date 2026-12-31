@@ -8,7 +8,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { clampWidth, KEYBOARD_GROWTH_ALLOWANCE, LAYOUT, TOUCH, withBottomInset } from '../../../theme/layout';
 import { PhoneButton } from '../../phone/PhoneButton';
-import { exampleBill } from '../setupExample';
+import { exampleBill } from '@shared/domain/setupExample';
 import { exampleDraft } from '../setupSteps';
 import { useSetupStore } from '../setupStore';
 import { useSetupFlow } from '../useSetupFlow';

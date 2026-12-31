@@ -5,13 +5,12 @@ import HomeExpiryNotice from '@/views/home/components/HomeExpiryNotice.vue'
 import HomeInactiveBanner from '@/views/home/components/HomeInactiveBanner.vue'
 import HomeStateNotice from '@/views/home/components/HomeStateNotice.vue'
 
-/** Ana sayfadaki uyarılar (aynı bileşenler) + bekleyen ödeme ve ilk müşteriye kadar başlangıç adımları. */
+/** Ana sayfadaki uyarılar (aynı bileşenler) + bekleyen ödeme. */
 const auth = useAuthStore()
 const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
 const { current: deletion } = useAccountDeletion()
 const { days, expiring } = useExpiryNotice(status, usage)
-const showSteps = useWelcomeSteps()
 
 const { pending } = usePayments()
 const plans = useQuery({ queryKey: ['plans', 'list'], queryFn: () => api.plans.list() })
@@ -39,6 +38,5 @@ const planName = computed(
     <HomeExpiryNotice v-if="status && expiring" :status="status" :days="days" />
     <HomeStateNotice v-if="status && usage" :status="status" :usage="usage" />
     <PendingPaymentNotice v-if="pending" :notice="pending" :plan-name="planName" />
-    <WelcomeSteps v-if="showSteps" :title="t('welcomeSteps.homeTitle')" />
   </div>
 </template>

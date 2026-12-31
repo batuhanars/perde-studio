@@ -3,7 +3,7 @@ import { parseMoney, parseNum } from '@shared/domain/measurement';
 import { MESSAGES, PHONE_MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { useCatalogStore } from '../../store/catalogStore';
-import type { ExampleDraft } from './setupExample';
+import type { ExampleDraft } from '@shared/domain/setupExample';
 
 /**
  * Kurulum adımlarının sırası ve kaydetme kuralı. Her "Devam" hemen yazar; geri dönülünce kayıtlı olan görünür,

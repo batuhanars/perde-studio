@@ -330,6 +330,19 @@ const router = createRouter({
         },
         ...settingsPages,
         {
+          path: 'setup',
+          name: 'setup',
+          component: () => import('@/views/light/SetupView.vue'),
+          beforeEnter: lightOnly('home'),
+          meta: {
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.home',
+            light: 'bare',
+            navName: 'home',
+          },
+        },
+        {
           path: 'account',
           name: 'account',
           component: () => import('@/views/account/AccountView.vue'),

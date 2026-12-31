@@ -13,7 +13,7 @@ import {
   shouldOpenSetup,
   startCardState,
   type SetupData,
-} from './setupState';
+} from '@shared/domain/setupState';
 import { useSetupStore } from './setupStore';
 
 /** Girişsiz derlemede üye yoktur; kayıt cihazın kendisinindir. */

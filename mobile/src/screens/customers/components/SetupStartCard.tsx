@@ -6,7 +6,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { TOUCH } from '../../../theme/layout';
 import { PhoneButton } from '../../phone/PhoneButton';
-import type { StartCardState } from '../../setup/setupState';
+import type { StartCardState } from '@shared/domain/setupState';
 
 interface SetupStartCardProps {
   card: StartCardState;

@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { EXAMPLE_HEIGHT_CM, EXAMPLE_WIDTH_CM, exampleBill } from '../../setup/setupExample';
+import { EXAMPLE_HEIGHT_CM, EXAMPLE_WIDTH_CM, exampleBill } from '@shared/domain/setupExample';
 
 function Line({ label, value, total = false }: { label: string; value: string; total?: boolean }) {
   const missing = value === '?';

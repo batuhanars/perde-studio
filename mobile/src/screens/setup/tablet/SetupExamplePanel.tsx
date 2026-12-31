@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatMeasurement } from '@shared/domain/measurement';
 import { AppText } from '../../../components/ui/AppText';
 import { KEYBOARD_GROWTH_ALLOWANCE, SETUP_BARS_MIN_HEIGHT, SETUP_PICTURE_MIN_HEIGHT, withBottomInset } from '../../../theme/layout';
-import { EXAMPLE_HEIGHT_CM, EXAMPLE_WIDTH_CM, type ExampleBill } from '../setupExample';
+import { EXAMPLE_HEIGHT_CM, EXAMPLE_WIDTH_CM, type ExampleBill } from '@shared/domain/setupExample';
 import { CurtainPicture, FabricBars } from '../SetupPictures';
 
 /** Tabletin hesap satırları: ölçü satırları tablet yazımıyla, gerisi ortak hesaptan. */

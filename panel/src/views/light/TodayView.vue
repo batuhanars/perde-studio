@@ -3,6 +3,7 @@ import { CalendarPlus, Plus } from 'lucide-vue-next'
 import { dayTitle } from '@/lib/week'
 import LightFab from './components/LightFab.vue'
 import LightHeader from './components/LightHeader.vue'
+import StartCard from './components/StartCard.vue'
 import TodayNotices from './components/TodayNotices.vue'
 import DayAgenda from './components/DayAgenda.vue'
 import TodayInstallations from './components/TodayInstallations.vue'
@@ -24,6 +25,19 @@ const actions = computed(() => [
   { key: 'appointment', label: t('light.entry.add'), icon: CalendarPlus },
 ])
 const adding = ref(false)
+
+const companyData = useCompanyData()
+const setup = useSetup()
+const router = useRouter()
+
+// İlk kurulum boş firmada bir kez açılır; yalnız bu ekrandayken (bildirimle gidilen sayfa kesilmez).
+watch(
+  setup.shouldOpen,
+  (open) => {
+    if (open) void router.push({ name: 'setup' })
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
@@ -34,7 +48,9 @@ const adding = ref(false)
     <div class="space-y-4 p-4 [&_button]:min-h-11" :class="canWrite && 'pb-24'">
       <TodayInstallations />
       <TodayNotices />
-      <PhoneSetupCard v-if="status" />
+      <StartCard v-if="setup.cardVisible.value" :card="setup.card.value" @close="setup.closeCard" />
+      <!-- Başlangıç kartı dururken telefon kartı çıkmaz: "Ana Ekrana Ekle" onun içinde, bildirim daveti sonra. -->
+      <PhoneSetupCard v-else-if="status && !companyData.isPending.value" />
       <template v-if="status">
         <DayAgenda
           v-model:adding="adding"

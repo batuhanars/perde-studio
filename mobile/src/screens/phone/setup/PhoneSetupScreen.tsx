@@ -7,7 +7,7 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { TOUCH, withBottomInset } from '../../../theme/layout';
-import { exampleBill } from '../../setup/setupExample';
+import { exampleBill } from '@shared/domain/setupExample';
 import { useSetupFlow } from '../../setup/useSetupFlow';
 import { QUESTION_STEPS, useSetupScreen } from '../../setup/useSetupScreen';
 import { PhoneButton } from '../PhoneButton';
