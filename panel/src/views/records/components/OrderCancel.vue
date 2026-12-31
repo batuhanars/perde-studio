@@ -97,7 +97,11 @@ async function confirm(): Promise<void> {
         <Button variant="outline" :disabled="write.isPending.value" @click="open = false">
           {{ $t('records.order.cancel.dismiss') }}
         </Button>
-        <Button :disabled="write.isPending.value" @click="confirm">
+        <Button
+          :variant="cancelled ? 'default' : 'destructive'"
+          :disabled="write.isPending.value"
+          @click="confirm"
+        >
           {{
             write.isPending.value
               ? cancelled

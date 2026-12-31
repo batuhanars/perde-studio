@@ -14,7 +14,7 @@ import {
 } from '@shared/domain/order';
 import type { OrderMissingRow } from '@shared/domain/orderMissing';
 import { BackButton } from '../../../components/shared/BackButton';
-import { confirmUnlockOrder } from '../../../components/shared/confirmOrderLock';
+import { confirmCancelOrder, confirmUncancelOrder, confirmUnlockOrder } from '../../../components/shared/confirmOrderLock';
 import { EditHoldStrip } from '../../../components/shared/EditHoldStrip';
 import { HoldPanel } from '../../../components/shared/HoldPanel';
 import { InstallationPanel } from '../../../components/shared/InstallationPanel';
@@ -104,6 +104,9 @@ export function JobScreen({ order }: { order: Order }) {
           {writable && order.lockedAt !== null && (
             <PhoneButton label="İşi Düzenlemeye Aç" tone="outline" onPress={() => confirmUnlockOrder(order.id)} />
           )}
+          {cancelled && !accountReadOnly && !held && !archived && (
+            <PhoneButton label="İptali Geri Al" tone="outline" onPress={() => confirmUncancelOrder(order)} />
+          )}
           {customer !== null && <JobContact customer={customer} />}
         </View>
 
@@ -126,6 +129,13 @@ export function JobScreen({ order }: { order: Order }) {
 
         <JobAccessories order={order} editable={contentEditable} frozen={cancelled || held || archived} />
         <JobNote order={order} editable={contentEditable} />
+
+        {/* Yanlışlıkla basılmasın diye sayfanın en altında, üstündeki bölümden ayrı durur (sahibi, 2026-12-31). */}
+        {writable && (
+          <View className="mt-6">
+            <PhoneButton label="İşi İptal Et" tone="danger" onPress={() => confirmCancelOrder(order)} />
+          </View>
+        )}
       </ScrollView>
 
       {documents.preview}

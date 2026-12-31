@@ -102,7 +102,7 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 **Giriş:** işe dokununca iş sayfası açılır (`/orders/[id]/summary`), ölçü oradan. Yeni İş'ten sonra doğrudan ölçü açılır, oradan geri dönünce iş sayfası gelir. AT1'deki geçici yönlendirme kalkar.
 
 **Sayfa, yukarıdan aşağı:**
-1. Durum rozeti, tamamlanma/iptal satırı, tutuş şeridi. Tamamlanmış işte "İşi Düzenlemeye Aç" (tabletteki onayla). İş iptali telefonda yok.
+1. Durum rozeti, tamamlanma/iptal satırı, tutuş şeridi. Tamamlanmış işte "İşi Düzenlemeye Aç" (tabletteki onayla). ~~İş iptali telefonda yok.~~ **2026-12-31 (sahibi):** iş iptali sayfanın en altında, onayla; geri alma üstte.
 2. Ara, WhatsApp, Yol Tarifi (`Linking`, tabletteki bağlantı yardımcıları; telefonu ya da adresi olmayanda o düğme çizilmez).
 3. Ölçü düğmesi; "İşi Tamamla ve Teklifi Gönder". Eksik varsa önce liste (`orderMissingRows`), satıra dokununca o pencere ya da ürün açılır; "yine de tamamla" vardır. Tamamlanınca teklif önizlemesi açılır; firma adı yoksa açılmaz, uyarı görünür.
 4. Para: Kalan büyük, diğer satırlar, ödenen pay çubuğu; ödeme ekle, dokununca düzelt/sil (tabletin ödeme kuralı ve store eylemleri). ~~İskonto ve kapora yalnız gösterilir.~~ **2026-12-31 (sahibi):** iskonto ve kapora telefonda da girilir. Tutar hesaplanamıyorsa sıfır uydurulmaz.

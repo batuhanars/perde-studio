@@ -191,6 +191,23 @@ it('kapora girilir, boş kaydedince silinir; onaylı işte de açıktır', () =>
   expect(job().deposit).toBeNull();
 });
 
+it('iş onayla iptal edilir ve geri alınır; salt okunur hesapta düğme yoktur', () => {
+  const answer = (text: string) => {
+    const shown = alertSpy().mock.calls.at(-1)?.[2] as { text: string; onPress?: () => void }[];
+    act(() => shown.find((button) => button.text === text)?.onPress?.());
+  };
+  seed();
+  render();
+  press('İşi İptal Et');
+  expect(job().cancelledAt).toBeNull();
+  answer('İptal Et');
+  expect(job().cancelledAt).not.toBeNull();
+  expect(buttons('İşi İptal Et')).toEqual([]);
+  press('İptali Geri Al');
+  answer('İptali Geri Al');
+  expect(job().cancelledAt).toBeNull();
+});
+
 describe('aksesuar ve iş notu', () => {
   const byHint = (hint: string) => tree.root.findAll((node: Node) => node.props.accessibilityHint === hint && typeof node.props.onPress === 'function');
   const inputs = () => tree.root.findAll((node: Node) => typeof node.props.onChangeText === 'function' && typeof (node as unknown as { type: unknown }).type === 'string');

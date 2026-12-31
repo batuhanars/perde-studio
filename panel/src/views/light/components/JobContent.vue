@@ -2,6 +2,7 @@
 import type { Customer } from '@shared/domain/customer'
 import { cancelledLabel, isOrderCancelled, lockedLabel, type Order } from '@shared/domain/order'
 import type { PersistedState } from '@shared/persistence/buildState'
+import OrderCancel from '@/views/records/components/OrderCancel.vue'
 import OrderEditHold from '@/views/records/components/OrderEditHold.vue'
 import OrderHold from '@/views/records/components/OrderHold.vue'
 import OrderStatusBadge from '@/views/records/components/OrderStatusBadge.vue'
@@ -25,8 +26,9 @@ const edit = useOrderEdit(() => props.order)
 const isWritable = useOrderWritable()
 // Ödeme, teslim tarihi, ürün durumu: uygulamanın `writable` kuralı (`lockedByOther` iptali de sayar).
 const writable = computed(() => isWritable(props.order) && !edit.lockedByOther.value)
+const cancelled = computed(() => isOrderCancelled(props.order))
 const canUnlock = computed(
-  () => isWritable(props.order) && props.order.lockedAt !== null && !isOrderCancelled(props.order),
+  () => isWritable(props.order) && props.order.lockedAt !== null && !cancelled.value,
 )
 </script>
 
@@ -56,6 +58,9 @@ const canUnlock = computed(
           button-class="h-12 w-full"
         />
       </div>
+      <div v-if="cancelled" class="empty:hidden [&>button]:h-12 [&>button]:w-full">
+        <OrderCancel :order="order" />
+      </div>
       <OrderHold :order="order" :state="state" part="strip" />
       <ContactActions v-if="customer" :customer="customer" />
     </div>
@@ -74,5 +79,12 @@ const canUnlock = computed(
     <JobRooms :order="order" :state="state" :edit="edit" :writable="writable" />
     <JobAccessories :order="order" :edit="edit" :writable="writable" />
     <JobNote :order="order" :edit="edit" :writable="writable" />
+    <!-- Yanlışlıkla basılmasın diye en altta, üstündeki bölümden ayrı durur (sahibi, 2026-12-31). -->
+    <div
+      v-if="!cancelled"
+      class="[&>button]:text-destructive pt-6 empty:hidden [&>button]:h-12 [&>button]:w-full"
+    >
+      <OrderCancel :order="order" />
+    </div>
   </div>
 </template>
