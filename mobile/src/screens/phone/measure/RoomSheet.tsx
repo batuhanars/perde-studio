@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { ROOM_NAME_PRESETS } from '@shared/domain/quickMeasure';
 import { normalizeRoomName, roomHasContent } from '@shared/domain/structureEdits';
 import type { Room } from '@shared/domain/types';
+import { AppAlert } from '../../../store/alertStore';
 import { placeholder } from '../../../lib/placeholder';
 import { AppText } from '../../../components/ui/AppText';
 import { TOUCH } from '../../../theme/layout';
@@ -36,7 +37,7 @@ export function RoomSheet({ room, onClose, onAdd, onRename, onRemove }: RoomShee
       onClose();
     };
     if (!roomHasContent(target)) return run();
-    Alert.alert('Oda silinsin mi?', `"${target.name}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek. Bu işlem geri alınamaz.`, [
+    AppAlert.alert('Oda silinsin mi?', `"${target.name}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek. Bu işlem geri alınamaz.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Odayı Sil', style: 'destructive', onPress: run },
     ]);

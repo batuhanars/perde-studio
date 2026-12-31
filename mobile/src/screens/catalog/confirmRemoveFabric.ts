@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 
 import { fabricLabel, type Fabric } from '@shared/domain/catalog';
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -10,7 +10,7 @@ import { useCatalogStore } from '../../store/catalogStore';
  * çağırır (kaldırmanın tek yolu). `onRemoved` onaylanıp arşivlenince çalışır.
  */
 export function confirmRemoveFabric(fabric: Fabric, onRemoved?: () => void) {
-  Alert.alert(
+  AppAlert.alert(
     'Kayıt katalogdan kaldırılsın mı?',
     `${fabricLabel(fabric)} katalogdan kalkar. Önceki işlerde adı görünmeye devam eder.`,
     [

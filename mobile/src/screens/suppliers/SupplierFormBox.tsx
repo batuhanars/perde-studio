@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Alert, Pressable, TextInput, type TextInputProps, View } from 'react-native';
+import { Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
 import type { Brand } from '@shared/domain/brand';
 import { foldTurkish } from '@shared/domain/customer';
 import { createSupplier, editSupplier, filterTaxNumberInput, type Supplier, type SupplierInput } from '@shared/domain/supplier';
 import { newId } from '@shared/lib/id';
 import { compareTurkish } from '@shared/lib/text';
+import { AppAlert } from '../../store/alertStore';
 import { FormModal } from '../../components/shared/FormModal';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
@@ -156,7 +157,7 @@ export function SupplierFormBox({ supplier, writable, online, onClose }: Supplie
   }
 
   function confirmDelete(target: Supplier) {
-    Alert.alert(SUPPLIER_TEXT.deleteTitle(target.name), SUPPLIER_TEXT.deleteDescription, [
+    AppAlert.alert(SUPPLIER_TEXT.deleteTitle(target.name), SUPPLIER_TEXT.deleteDescription, [
       { text: SUPPLIER_TEXT.cancel, style: 'cancel' },
       {
         text: SUPPLIER_TEXT.delete,

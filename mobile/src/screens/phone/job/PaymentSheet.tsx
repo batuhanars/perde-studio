@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { priceToText } from '@shared/domain/catalog';
 import { parseMoney } from '@shared/domain/measurement';
 import type { OrderPayment } from '@shared/domain/order';
 import { deliveryDateFromPicker } from '@shared/domain/orderSummary';
+import { AppAlert } from '../../../store/alertStore';
 import { MESSAGES } from '../../../lib/messages';
 import { withOrderMessage } from '../../../store/actionMessages';
 import { AppText } from '../../../components/ui/AppText';
@@ -44,7 +44,7 @@ export function PaymentSheet({ orderId, payment, onClose }: PaymentSheetProps) {
   }
 
   function confirmRemove(id: string) {
-    Alert.alert('Ödeme silinsin mi?', 'Ödeme satırı kalkar, Kalan buna göre artar.', [
+    AppAlert.alert('Ödeme silinsin mi?', 'Ödeme satırı kalkar, Kalan buna göre artar.', [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',

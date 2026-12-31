@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 
 import type { Customer } from '@shared/domain/customer';
+import { AppAlert } from '../../../store/alertStore';
 import { MESSAGES } from '../../../lib/messages';
 import { withCustomerMessage } from '../../../store/actionMessages';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -19,7 +19,7 @@ export function startJobForNewCustomer(input: { name: string; phone: string; add
 
 /** Kayıtlı müşteri seçilince onay: vazgeçilirse ortada boş iş kalmaz. */
 export function confirmNewJob(customer: Pick<Customer, 'id' | 'name' | 'phone'>, onOpened: (orderId: string) => void): void {
-  Alert.alert(`${customer.name} için yeni iş açılsın mı?`, customer.phone ?? undefined, [
+  AppAlert.alert(`${customer.name} için yeni iş açılsın mı?`, customer.phone ?? undefined, [
     { text: 'Vazgeç', style: 'cancel' },
     {
       text: 'İş Aç',

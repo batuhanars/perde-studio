@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { fabricUnitLabel } from '@shared/domain/catalog'
 import { productSizeText } from '@shared/domain/jobPage'
 import type { Order } from '@shared/domain/order'
 import {
@@ -7,7 +6,6 @@ import {
   orderSummaryRows,
   type SummaryRow,
 } from '@shared/domain/orderSummary'
-import { formatQuantityNumber } from '@shared/domain/pricing'
 import { catalogNoun } from '@shared/domain/productTypes'
 import type { PersistedState } from '@shared/persistence/buildState'
 import { supplyStatusLabel } from '@shared/domain/supplyStatus'
@@ -15,7 +13,7 @@ import type { useOrderEdit } from '@/composables/useOrderEdit'
 import SupplyStatusMenu from '@/views/records/components/SupplyStatusMenu.vue'
 import LightSection from './LightSection.vue'
 
-/** Odalar ve ürünler: ad, ölçü, kumaş/model, ürün durumu; aksesuarlar ayrı başlıkta. */
+/** Odalar ve ürünler: ad, ölçü, kumaş/model, ürün durumu. */
 const props = defineProps<{
   order: Order
   state: PersistedState
@@ -102,34 +100,6 @@ function detail(row: SummaryRow): string {
           {{ group.base.label }} · {{ sizeText(group.base) }}
         </p>
         <p class="text-muted-foreground text-sm break-words">{{ detail(group.base) }}</p>
-      </div>
-    </div>
-  </LightSection>
-
-  <LightSection v-if="order.items.length > 0" :title="$t('light.job.accessories')">
-    <div class="divide-y border-b">
-      <div
-        v-for="item in order.items"
-        :key="item.id"
-        class="flex flex-wrap items-center justify-between gap-2 py-2.5"
-      >
-        <div class="min-w-0 flex-1 basis-36">
-          <p class="text-foreground font-semibold break-words">{{ item.name }}</p>
-          <p class="text-muted-foreground text-sm">
-            {{ `${formatQuantityNumber(item.quantity)} ${fabricUnitLabel(item.unit)}` }}
-          </p>
-        </div>
-        <Badge v-if="!writable" variant="outline">
-          {{ supplyStatusLabel(item.supplyStatus) }}
-        </Badge>
-        <div v-else class="[&_button]:mt-0 [&_button]:h-11">
-          <SupplyStatusMenu
-            :order="order"
-            :edit="edit"
-            :target="{ kind: 'item', itemId: item.id }"
-            :status="item.supplyStatus"
-          />
-        </div>
       </div>
     </div>
   </LightSection>

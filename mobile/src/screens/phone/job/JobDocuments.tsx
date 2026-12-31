@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { contractStatus, hasAnySignature, isContractComplete } from '@shared/domain/contract';
 import { liveClauses } from '@shared/domain/contractClause';
 import { documentsAvailable } from '@shared/domain/jobPage';
 import { isOrderCancelled, isOrderLocked, type Order } from '@shared/domain/order';
+import { AppAlert } from '../../../store/alertStore';
 import { AppText } from '../../../components/ui/AppText';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -30,7 +30,7 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
 
   function openContract() {
     if (hasAnySignature(order.contract) || liveClauses(clauses).length > 0) goToContract();
-    else if (accountReadOnly) Alert.alert(CONTRACT_CLAUSES_MISSING);
+    else if (accountReadOnly) AppAlert.alert(CONTRACT_CLAUSES_MISSING);
     else setClausesOpen(true);
   }
 

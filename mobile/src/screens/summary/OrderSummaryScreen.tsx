@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { withOrderMessage } from '../../store/actionMessages';
 import { confirmUncancelOrder, confirmUnlockOrder } from '../../components/shared/confirmOrderLock';
@@ -105,7 +106,7 @@ export function OrderSummaryScreen({ order }: { order: Order }) {
   }
 
   function confirmRemove(item: OrderItem) {
-    Alert.alert('Kalem silinsin mi?', `${item.name} işten kalkar.`, [
+    AppAlert.alert('Kalem silinsin mi?', `${item.name} işten kalkar.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Sil', style: 'destructive', onPress: () => withOrderMessage(order.id, MESSAGES.accessoryDeleted, () => removeOrderItem(order.id, item.id)) },
     ]);

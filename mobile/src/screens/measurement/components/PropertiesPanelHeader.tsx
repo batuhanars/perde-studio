@@ -1,5 +1,6 @@
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppAlert } from '../../../store/alertStore';
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useReadOnly } from '../readOnlyContext';
@@ -37,7 +38,7 @@ interface PropertiesPanelHeaderProps {
 export function PropertiesPanelHeader({ win, onDelete, onOpenNote }: PropertiesPanelHeaderProps) {
   const readOnly = useReadOnly();
   function handleDeletePress() {
-    Alert.alert(
+    AppAlert.alert(
       'Pencereyi Sil',
       'Bu pencere ve içindeki tüm ölçüler, perdeler silinecek.',
       [

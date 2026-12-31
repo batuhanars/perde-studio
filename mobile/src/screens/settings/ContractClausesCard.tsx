@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { AppText } from '../../components/ui/AppText';
@@ -89,7 +90,7 @@ export function useContractClauseList(readOnly = false) {
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
 
   function confirmRemove(clause: ContractClause, number: number) {
-    Alert.alert('Madde silinsin mi?', `Madde ${number} sözleşme metninden kalkar. Sonraki maddelerin numarası kayar.`, [
+    AppAlert.alert('Madde silinsin mi?', `Madde ${number} sözleşme metninden kalkar. Sonraki maddelerin numarası kayar.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Sil', style: 'destructive', onPress: () => withCatalogMessage('contractClauses', MESSAGES.clauseDeleted, () => removeContractClause(clause.id)) },
     ]);

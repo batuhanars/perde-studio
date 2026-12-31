@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
+import { AppAlert } from '../../../store/alertStore';
 import { ColorPickerModal } from '../../../components/shared/ColorPickerModal';
 import { useCommitOnLeave } from '../../../components/shared/useCommitOnLeave';
 import { AppText } from '../../../components/ui/AppText';
@@ -222,7 +223,7 @@ function ChipSection({ title, choices, run }: { title: string; choices: readonly
             onPress={() => {
               // Alt bölme kalkacak ve içinde girilmiş veri varsa önce sorulur; boşsa sessiz (L3/2).
               if (choice.confirm !== null) {
-                Alert.alert(choice.confirm.title, choice.confirm.message, [
+                AppAlert.alert(choice.confirm.title, choice.confirm.message, [
                   { text: 'Vazgeç', style: 'cancel' },
                   { text: choice.confirm.confirmLabel, style: 'destructive', onPress: () => run(choice.action) },
                 ]);

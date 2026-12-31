@@ -2264,7 +2264,11 @@
       "unlock": "İşi Düzenlemeye Aç",
       "clearDelivery": "Teslim tarihini temizle",
       "daysLeft": "{count} gün kaldı",
-      "accessories": "Aksesuarlar"
+      "accessories": "Aksesuarlar",
+      "addItem": "Kalem Ekle",
+      "noPrice": "Fiyat girilmedi",
+      "addNote": "Not Ekle",
+      "editNote": "Notu düzenle"
     },
     "report": {
       "thisMonth": "Bu Ay",

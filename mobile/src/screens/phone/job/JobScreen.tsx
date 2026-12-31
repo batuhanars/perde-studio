@@ -26,13 +26,14 @@ import { withBottomInset } from '../../../theme/layout';
 import { OrderStatusBadge } from '../../customers/components/OrderStatusBadge';
 import { SubscriptionStrip } from '../../shell/SubscriptionStrip';
 import { PhoneButton } from '../PhoneButton';
+import { JobAccessories } from './JobAccessories';
 import { JobComplete } from './JobComplete';
 import { JobContact } from './JobContact';
 import { JobDelivery } from './JobDelivery';
 import { JobDocuments } from './JobDocuments';
 import { JobMoney } from './JobMoney';
+import { JobNote } from './JobNote';
 import { JobRooms } from './JobRooms';
-import { JobSection } from './JobSection';
 import { useJobDocuments } from './useJobDocuments';
 
 /** Telefonun iş sayfası (panelin sade iş sayfası): bilgi verir, küçük işleri halleder. */
@@ -47,6 +48,8 @@ export function JobScreen({ order }: { order: Order }) {
   const cancelled = isOrderCancelled(order);
   const archived = order.archivedAt !== null;
   const writable = !accountReadOnly && !held && !cancelled && !archived;
+  /** Aksesuar ve not: onaylı işte kapalı (tablet kuralı). */
+  const contentEditable = writable && order.lockedAt === null;
   const open = !isOrderLockedOrCancelled(order) && !archived;
   const statusLine = cancelledLabel(order) ?? lockedLabel(order);
   const canComplete =
@@ -121,11 +124,8 @@ export function JobScreen({ order }: { order: Order }) {
         <JobDelivery order={order} writable={writable} />
         <JobRooms order={order} frozen={cancelled || held || archived} />
 
-        {order.note !== null && (
-          <JobSection title="İş notu">
-            <AppText className="rounded-xl bg-surface-alt p-3">{order.note}</AppText>
-          </JobSection>
-        )}
+        <JobAccessories order={order} editable={contentEditable} frozen={cancelled || held || archived} />
+        <JobNote order={order} editable={contentEditable} />
       </ScrollView>
 
       {documents.preview}

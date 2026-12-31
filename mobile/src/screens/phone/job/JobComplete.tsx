@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Order } from '@shared/domain/order';
 import { orderMissingRows, type OrderMissingRow } from '@shared/domain/orderMissing';
+import { AppAlert } from '../../../store/alertStore';
 import { ORDER_MESSAGES } from '../../../lib/messages';
 import { withOrderMessage } from '../../../store/actionMessages';
 import { AppText } from '../../../components/ui/AppText';
@@ -47,7 +48,7 @@ export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobComp
       onCompleted();
       return;
     }
-    Alert.alert('Firma adı eksik', SHOP_NAME_MISSING, [
+    AppAlert.alert('Firma adı eksik', SHOP_NAME_MISSING, [
       { text: 'Kapat', style: 'cancel' },
       { text: ENTER_SHOP_INFO, onPress: () => router.push(SHOP_INFO_HREF as never) },
     ]);

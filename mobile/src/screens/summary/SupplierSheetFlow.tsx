@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { MessageHost } from '../../components/shared/MessageHost';
 import { MESSAGES } from '../../lib/messages';
 import { withOrderMessage } from '../../store/actionMessages';
@@ -85,7 +86,7 @@ export function SupplierSheetFlow({ order, open, onClose }: SupplierSheetFlowPro
     });
     if (!shared) return;
     const ids = sheet.layerIds;
-    Alert.alert('Föy gönderildi mi?', `Föyü ${group.name} firmasına gönderdiniz mi?`, [
+    AppAlert.alert('Föy gönderildi mi?', `Föyü ${group.name} firmasına gönderdiniz mi?`, [
       { text: 'Hayır', style: 'cancel' },
       { text: 'Evet, sipariş verildi', onPress: () => withOrderMessage(order.id, MESSAGES.supplyOrdered, () => markLayersOrdered(order.id, ids)) },
     ]);

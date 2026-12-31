@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { FormModal } from '../../components/shared/FormModal';
 import { PasswordField } from '../../components/shared/PasswordField';
 import { useFieldChain } from '../../components/shared/useFieldChain';
@@ -50,7 +51,7 @@ export function PasswordFormBox({ visible, onClose }: PasswordFormBoxProps) {
       return;
     }
     onClose();
-    Alert.alert(PASSWORD_CHANGED_TEXT);
+    AppAlert.alert(PASSWORD_CHANGED_TEXT);
   }
 
   return (

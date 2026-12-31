@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { fabricUnitLabel } from '@shared/domain/catalog';
 import { productSizeText } from '@shared/domain/jobPage';
 import type { Order } from '@shared/domain/order';
 import { orderSummaryNotIncludedGroups, orderSummaryRows, type SummaryRow } from '@shared/domain/orderSummary';
-import { formatQuantityNumber } from '@shared/domain/pricing';
 import { catalogNoun } from '@shared/domain/productTypes';
 import type { SupplyStatus } from '@shared/domain/supplyStatus';
 import { AppText } from '../../../components/ui/AppText';
@@ -35,7 +33,7 @@ function ItemRow({ title, detail, children }: ItemRowProps) {
   );
 }
 
-/** Odalar ve ürünler: ad, ölçü, kumaş/model, seçenekler, ürün durumu; aksesuarlar ayrı başlıkta. */
+/** Odalar ve ürünler: ad, ölçü, kumaş/model, seçenekler, ürün durumu. */
 export function JobRooms({ order, frozen }: { order: Order; frozen: boolean }) {
   const fabrics = useCatalogStore((state) => state.fabrics);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
@@ -87,18 +85,6 @@ export function JobRooms({ order, frozen }: { order: Order; frozen: boolean }) {
                 title={`${group.base.label} · ${sizeText(group.base)}`}
                 detail={detailText(group.base)}
               />
-            ))}
-          </View>
-        </JobSection>
-      )}
-
-      {order.items.length > 0 && (
-        <JobSection title="Aksesuarlar">
-          <View>
-            {order.items.map((item) => (
-              <ItemRow key={item.id} title={item.name} detail={`${formatQuantityNumber(item.quantity)} ${fabricUnitLabel(item.unit)}`}>
-                {chip(item.name, item.supplyStatus, (status) => setSupplyStatus(order.id, { kind: 'item', itemId: item.id }, status))}
-              </ItemRow>
             ))}
           </View>
         </JobSection>

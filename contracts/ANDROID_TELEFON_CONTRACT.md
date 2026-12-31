@@ -105,11 +105,11 @@ Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çık
 1. Durum rozeti, tamamlanma/iptal satırı, tutuş şeridi. Tamamlanmış işte "İşi Düzenlemeye Aç" (tabletteki onayla). İş iptali telefonda yok.
 2. Ara, WhatsApp, Yol Tarifi (`Linking`, tabletteki bağlantı yardımcıları; telefonu ya da adresi olmayanda o düğme çizilmez).
 3. Ölçü düğmesi; "İşi Tamamla ve Teklifi Gönder". Eksik varsa önce liste (`orderMissingRows`), satıra dokununca o pencere ya da ürün açılır; "yine de tamamla" vardır. Tamamlanınca teklif önizlemesi açılır; firma adı yoksa açılmaz, uyarı görünür.
-4. Para: Kalan büyük, diğer satırlar, ödenen pay çubuğu; ödeme ekle, dokununca düzelt/sil (tabletin ödeme kuralı ve store eylemleri). İskonto ve kapora yalnız gösterilir. Tutar hesaplanamıyorsa sıfır uydurulmaz.
+4. Para: Kalan büyük, diğer satırlar, ödenen pay çubuğu; ödeme ekle, dokununca düzelt/sil (tabletin ödeme kuralı ve store eylemleri). ~~İskonto ve kapora yalnız gösterilir.~~ **2026-12-31 (sahibi):** iskonto ve kapora telefonda da girilir. Tutar hesaplanamıyorsa sıfır uydurulmaz.
 5. Belgeler: Müşteri Teklifi, İmalat Föyü, Sipariş Föyü (marka seçimi, gönderince "Sipariş verildi yapılsın mı"), imzalıysa Satış Sözleşmesi. Koşul panelle aynı; değilse tek satır açıklama. Üretim, paylaşma ve yazdırma `documents/exportDocument`, önizleme `DocumentPreviewModal`. **PDF çıktısı değişmez.**
 6. Teslim tarihi: göster, değiştir, temizle, kalan gün.
-7. Odalar ve ürünler: ad, ölçü, kumaş/model, seçenekler, ürün durumu (değiştirilebilir), "Dahil değil" grubu, aksesuarlar. Aksesuar ekleme telefonda yok.
-8. İş notu: yalnız gösterilir.
+7. Odalar ve ürünler: ad, ölçü, kumaş/model, seçenekler, ürün durumu (değiştirilebilir), "Dahil değil" grubu, aksesuarlar. ~~Aksesuar ekleme telefonda yok.~~ **2026-12-31:** aksesuar eklenir, düzeltilir, silinir.
+8. İş notu: **2026-12-31** telefonda da yazılır (onaylı işte kapalı).
 
 **Firma adı eksikse:** telefonda firma bilgisi ekranı yok; "Firma adını tabletten ya da bilgisayardan girin." yazar. Web adresi, bağlantı ya da kayıt yönlendirmesi konmaz.
 **Salt okunur, tutuş başkasında, iptal, arşivli:** sayfa görünür, yazan düğmeler tabletteki kuralla kapanır. Belge gönderme salt okunurda da çalışır.

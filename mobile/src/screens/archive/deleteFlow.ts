@@ -1,4 +1,3 @@
-import { Alert } from 'react-native';
 
 import {
   countSignedContracts,
@@ -6,6 +5,7 @@ import {
   orderDeleteMessage,
 } from '@shared/domain/deletion';
 import { formatOrderNumber } from '@shared/domain/order';
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
 import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { useCustomerStore } from '../../store/customerStore';
@@ -23,7 +23,7 @@ export function requestDeleteCustomer(customerId: string, onDeleted?: () => void
 
   const orderCount = orders.filter((order) => order.customerId === customerId).length;
   const message = customerDeleteMessage(orderCount, countSignedContracts(customerId, orders));
-  Alert.alert(`${customer.name} silinsin mi?`, message, [
+  AppAlert.alert(`${customer.name} silinsin mi?`, message, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => {
         if (withCustomerMessage(MESSAGES.customerDeleted, () => deleteCustomer(customerId))) onDeleted?.();
@@ -37,7 +37,7 @@ export function requestDeleteOrder(orderId: string, onDeleted?: () => void): voi
   const order = useMeasurementStore.getState().orders.find((candidate) => candidate.id === orderId);
   if (order === undefined) return;
 
-  Alert.alert(`İş ${formatOrderNumber(order.number)} silinsin mi?`, orderDeleteMessage(order.contract), [
+  AppAlert.alert(`İş ${formatOrderNumber(order.number)} silinsin mi?`, orderDeleteMessage(order.contract), [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Sil', style: 'destructive', onPress: () => {
         const remove = () => useMeasurementStore.getState().deleteOrder(orderId);

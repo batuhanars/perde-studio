@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { Alert, type AlertButton } from 'react-native';
 
+import { AppAlert, type AlertButton } from '../../store/alertStore';
 import { writeBackupFile, readLastBackupAt } from '../../persistence/backup';
 import * as backupFiles from '../../persistence/backupFiles';
 import type { Db } from '@shared/persistence/db';
@@ -38,14 +38,14 @@ const T0 = '2026-10-09T10:00:00.000Z';
 let tmpDir: string;
 let live: Db;
 let others: Db[];
-/** `Alert.alert` çağrıları: [başlık, metin]. */
+/** `AppAlert.alert` çağrıları: [başlık, metin]. */
 let alerts: [string, string | undefined][];
 /** Sırayla basılacak düğmeler; boşsa hiçbirine basılmaz. */
 let presses: string[];
 
 function setupAlert() {
   alerts = [];
-  jest.spyOn(Alert, 'alert').mockImplementation((title: string, message?: string, buttons?: AlertButton[]) => {
+  jest.spyOn(AppAlert, 'alert').mockImplementation((title: string, message?: string, buttons?: readonly AlertButton[]) => {
     alerts.push([title, message]);
     const wanted = presses.shift();
     if (wanted !== undefined) buttons?.find((button) => button.text === wanted)?.onPress?.();

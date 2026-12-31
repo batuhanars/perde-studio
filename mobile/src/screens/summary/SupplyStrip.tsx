@@ -1,6 +1,7 @@
 import { useContext } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { AppText } from '../../components/ui/AppText';
 import { notInShopCount, notInShopSummary, type SupplyCounts } from '@shared/domain/supplyStatus';
 import { useAccountReadOnly } from '../../store/authStore';
@@ -17,7 +18,7 @@ export function SupplyStrip({ counts, onMarkAllOrdered }: { counts: SupplyCounts
   const readOnly = useAccountReadOnly() || useContext(SupplyFrozenContext); // iptal sipariş: düğme gizli (BE2)
 
   function confirm() {
-    Alert.alert('Tümünü Sipariş Verildi Yap', `${counts.not_ordered} ürün "Sipariş verildi" olacak.`, [
+    AppAlert.alert('Tümünü Sipariş Verildi Yap', `${counts.not_ordered} ürün "Sipariş verildi" olacak.`, [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Uygula', onPress: onMarkAllOrdered },
     ]);

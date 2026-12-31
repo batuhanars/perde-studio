@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import { openWithMissingWarning } from '../../components/shared/confirmOrderLock';
 import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
@@ -56,7 +57,7 @@ export function DocumentButtons({ order }: { order: Order }) {
   /** Firma adı boşsa B-f uyarısı (üç belge için de aynı); `true` = devam edilebilir. */
   function requireShopName(): boolean {
     if (shop.shopName !== null) return true;
-    Alert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
+    AppAlert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
       { text: 'Vazgeç', style: 'cancel' },
       { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=shop') },
     ]);
@@ -71,7 +72,7 @@ export function DocumentButtons({ order }: { order: Order }) {
   function openContract() {
     if (running || !requireShopName()) return;
     if (!hasAnySignature(order.contract) && liveClauses(clauses).length === 0) {
-      Alert.alert('Sözleşme metni eksik', "Sözleşmede basılacak maddeleri Ayarlar'dan ekleyin.", [
+      AppAlert.alert('Sözleşme metni eksik', "Sözleşmede basılacak maddeleri Ayarlar'dan ekleyin.", [
         { text: 'Vazgeç', style: 'cancel' },
         { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=contract') },
       ]);

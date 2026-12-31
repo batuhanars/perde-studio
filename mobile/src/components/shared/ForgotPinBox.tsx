@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { deviceText } from '../../lib/deviceLayout';
 import type { SignInError } from '../../store/authStore';
 import { useAuthStore } from '../../store/authStore';
@@ -54,7 +55,7 @@ export function ForgotPinBox({ visible, onClose }: ForgotPinBoxProps) {
       }
       await clear();
       onClose();
-      Alert.alert('PIN kaldırıldı', deviceText('Yeni PIN’i Ayarlar > Hesap bölümünden koyabilirsiniz.', 'Yeni PIN’i hesap menüsünden koyabilirsiniz.'), [{ text: 'Tamam' }]);
+      AppAlert.alert('PIN kaldırıldı', deviceText('Yeni PIN’i Ayarlar > Hesap bölümünden koyabilirsiniz.', 'Yeni PIN’i hesap menüsünden koyabilirsiniz.'), [{ text: 'Tamam' }]);
     } catch (failure) {
       console.warn('PIN sıfırlanamadı', failure);
       setError('PIN kaldırılamadı. Tekrar deneyin.');

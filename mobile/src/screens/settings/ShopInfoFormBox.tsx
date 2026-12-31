@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert, Image, Pressable, TextInput, View } from 'react-native';
+import { Image, Pressable, TextInput, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
@@ -66,14 +67,14 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
       const picked = await pickLogoDataUri();
       if (picked !== null) setLogo(picked); // iptalde (null) hiçbir şey değişmez
     } catch {
-      Alert.alert('Logo yüklenemedi', 'Logo yüklenemedi. Başka bir görsel deneyin.');
+      AppAlert.alert('Logo yüklenemedi', 'Logo yüklenemedi. Başka bir görsel deneyin.');
     } finally {
       setPicking(false);
     }
   }
 
   function confirmRemoveLogo() {
-    Alert.alert('Logo kaldırılsın mı?', 'Belgelerin başlığında baş harfler görünür.', [
+    AppAlert.alert('Logo kaldırılsın mı?', 'Belgelerin başlığında baş harfler görünür.', [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Kaldır', style: 'destructive', onPress: () => setLogo(null) },
     ]);

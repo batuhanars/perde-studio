@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { exportFailureAlert } from './exportFailure';
 
 /**
@@ -23,7 +23,7 @@ export function useExportRunner() {
       // Teknik ayrıntı kullanıcıya gösterilmez, günlüğe yazılır (Revize AA/10).
       console.warn('Belge dışa aktarımı başarısız', error);
       const alert = exportFailureAlert(error);
-      Alert.alert(alert.title, alert.message);
+      AppAlert.alert(alert.title, alert.message);
     } finally {
       running.current = false;
       setBusy(false);

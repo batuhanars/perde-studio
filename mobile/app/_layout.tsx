@@ -21,6 +21,7 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AlertHost } from '../src/components/shared/AlertHost';
 import { MessageHost } from '../src/components/shared/MessageHost';
 import { AppText } from '../src/components/ui/AppText';
 import { configureIdGenerator } from '@shared/lib/id';
@@ -136,6 +137,7 @@ export default function RootLayout() {
         </View>
       </PhoneTopInset>
       <MessageHost />
+      <AlertHost />
     </SafeAreaProvider>
   );
 }

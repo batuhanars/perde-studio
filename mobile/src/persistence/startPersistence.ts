@@ -45,8 +45,8 @@ function currentState(): PersistedState {
 
 function defaultSaveFailedAlert(): void {
   // `react-native` burada tembel yüklenir: bu modül Node testlerinde de import edilir.
-  const { Alert } = require('react-native') as typeof import('react-native');
-  Alert.alert('Kaydedilemedi', `Son değişiklik ${deviceText('tablete', 'telefona')} yazılamadı. Bir sonraki değişiklikte yeniden denenecek.`);
+  const { AppAlert } = require('../store/alertStore') as typeof import('../store/alertStore');
+  AppAlert.alert('Kaydedilemedi', `Son değişiklik ${deviceText('tablete', 'telefona')} yazılamadı. Bir sonraki değişiklikte yeniden denenecek.`);
 }
 
 /**

@@ -1,8 +1,8 @@
-import { Alert } from 'react-native';
 
 import { hasAnySignature } from '@shared/domain/contract';
 import { formatOrderNumber, isOrderCompleted, type CompletionKind, type Order } from '@shared/domain/order';
 import { orderWarningText } from '@shared/domain/orderSummary';
+import { AppAlert } from '../../store/alertStore';
 import { ORDER_MESSAGES } from '../../lib/messages';
 import { withOrderMessage } from '../../store/actionMessages';
 import { useMeasurementStore } from '../../store/measurementStore';
@@ -19,7 +19,7 @@ export function confirmLockOrder(order: Order) {
     lock();
     return;
   }
-  Alert.alert('Sipariş eksiklerle onaylansın mı?', warning, [
+  AppAlert.alert('Sipariş eksiklerle onaylansın mı?', warning, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Yine de Onayla', onPress: lock },
   ]);
@@ -32,7 +32,7 @@ export function openWithMissingWarning(order: Order, open: () => void) {
     open();
     return;
   }
-  Alert.alert('Eksikler var', warning, [
+  AppAlert.alert('Eksikler var', warning, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Yine de Aç', onPress: open },
   ]);
@@ -53,14 +53,14 @@ export function confirmCompletion(order: Order, kind: CompletionKind, answered: 
     complete();
     return;
   }
-  Alert.alert(COMPLETION_TEXT[kind].title, warning ?? COMPLETION_TEXT[kind].body, [
+  AppAlert.alert(COMPLETION_TEXT[kind].title, warning ?? COMPLETION_TEXT[kind].body, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: warning === null ? 'Tamamla' : 'Yine de Tamamla', onPress: complete },
   ]);
 }
 
 export function confirmReopenCompletion(orderId: string) {
-  Alert.alert('Tamamlandı geri alınsın mı?', 'İş yeniden onaylandı durumuna döner.', [
+  AppAlert.alert('Tamamlandı geri alınsın mı?', 'İş yeniden onaylandı durumuna döner.', [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Geri Al', onPress: () => withOrderMessage(orderId, ORDER_MESSAGES.completionUndone, () => useMeasurementStore.getState().reopenCompletion(orderId)) },
   ]);
@@ -70,7 +70,7 @@ export function confirmReopenCompletion(orderId: string) {
  * İptal (Teslim Revize BE): her zaman onaylı. İptal sipariş düzenlenemez, fiyat ve raporlara girmez; geri alınabilir.
  */
 export function confirmCancelOrder(order: Pick<Order, 'id' | 'number'>) {
-  Alert.alert(
+  AppAlert.alert(
     `İş ${formatOrderNumber(order.number)} iptal edilsin mi?`,
     'İptal edilen iş düzenlenemez, fiyat ve raporlara girmez. İstediğiniz zaman geri alabilirsiniz.',
     [
@@ -86,7 +86,7 @@ export function confirmUncancelOrder(order: Pick<Order, 'id' | 'number' | 'locke
     order.lockedAt === null
       ? 'İş yeniden "Ölçü alınıyor" durumuna döner ve düzenlenebilir.'
       : `İş yeniden "${isOrderCompleted(order) ? 'Tamamlandı' : 'Onaylandı'}" durumuna döner. Düzenlemek için önce düzenlemeye açmanız gerekir.`;
-  Alert.alert(`İş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
+  AppAlert.alert(`İş ${formatOrderNumber(order.number)} iptali geri alınsın mı?`, body, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'İptali Geri Al', onPress: () => withOrderMessage(order.id, ORDER_MESSAGES.orderUncancelled, () => useMeasurementStore.getState().uncancelOrder(order.id)) },
   ]);
@@ -106,7 +106,7 @@ export function confirmUnlockOrder(orderId: string) {
   const signed = hasAnySignature(useMeasurementStore.getState().orders.find((order) => order.id === orderId)?.contract);
   if (signed) {
     // İmzalı sözleşme var (S-g, P3): imzalar kalabilir (sözleşme imzalandığı haliyle durur) ya da silinip yeniden imzalatılır.
-    Alert.alert(
+    AppAlert.alert(
       'İş düzenlemeye açılsın mı?',
       'Bu işin imzalı sözleşmesi var. İmzalar kalırsa sözleşme imzalandığı haliyle durur, yaptığınız değişiklikler sözleşmeye yansımaz. Yeni içeriği imzalatmak için imzaları silin.',
       [
@@ -117,7 +117,7 @@ export function confirmUnlockOrder(orderId: string) {
     );
     return;
   }
-  Alert.alert('İş düzenlemeye açılsın mı?', 'Sipariş onayı kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.', [
+  AppAlert.alert('İş düzenlemeye açılsın mı?', 'Sipariş onayı kalkar; ölçüler ve fiyatlar yeniden değiştirilebilir.', [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Düzenlemeye Aç', onPress: unlock },
   ]);

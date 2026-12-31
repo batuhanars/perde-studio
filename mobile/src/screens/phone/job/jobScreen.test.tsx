@@ -1,7 +1,8 @@
-import { Alert, BackHandler } from 'react-native';
+import { BackHandler } from 'react-native';
 
 import { segmentLabel } from '@shared/domain/measurement';
 import type { Order } from '@shared/domain/order';
+import { AppAlert } from '../../../store/alertStore';
 import * as exporter from '../../../documents/exportDocument';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -71,7 +72,7 @@ const flush = () => act(async () => {});
 const input = (label: string): Node =>
   tree.root.find((node: Node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function');
 const enter = (label: string, text: string) => act(() => (input(label).props.onChangeText as (value: string) => void)(text));
-const alertSpy = () => Alert.alert as jest.Mock;
+const alertSpy = () => AppAlert.alert as jest.Mock;
 /** Son uyarının verilen yazılı düğmesine basar. */
 function answer(label: string): void {
   const actions = alertSpy().mock.calls.at(-1)![2] as { text: string; onPress?: () => void }[];
@@ -116,7 +117,7 @@ beforeEach(() => {
   shop('Deneme Perde');
   const customerId = useCustomerStore.getState().addCustomer({ name: 'Ayşe Yılmaz', phone: '05321234567', address: '' })!;
   ms().createOrder(customerId);
-  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest.spyOn(AppAlert, 'alert').mockImplementation(() => {});
   backHandlers = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, handler) => {
     backHandlers.push(handler);
@@ -188,6 +189,56 @@ it('kapora girilir, boş kaydedince silinir; onaylı işte de açıktır', () =>
   type('');
   press('Kaydet');
   expect(job().deposit).toBeNull();
+});
+
+describe('aksesuar ve iş notu', () => {
+  const byHint = (hint: string) => tree.root.findAll((node: Node) => node.props.accessibilityHint === hint && typeof node.props.onPress === 'function');
+  const inputs = () => tree.root.findAll((node: Node) => typeof node.props.onChangeText === 'function' && typeof (node as unknown as { type: unknown }).type === 'string');
+  const type = (index: number, value: string) => act(() => (inputs()[index].props.onChangeText as (text: string) => void)(value));
+
+  it('aksesuar eklenir, düzeltilir, onayla silinir; tutar Aksesuar satırına geçer', () => {
+    seed();
+    render();
+    press('+ Kalem Ekle');
+    type(0, 'Korniş');
+    type(1, '2');
+    type(2, '100');
+    press('Kaydet');
+    expect(job().items).toMatchObject([{ name: 'Korniş', quantity: 2, unitPrice: 100 }]);
+    expect(screenText()).toContain('200 TL');
+
+    act(() => byHint('Kalemi düzenle')[0].props.onPress());
+    type(2, '150');
+    press('Kaydet');
+    expect(job().items[0].unitPrice).toBe(150);
+
+    press('Korniş, sil');
+    expect(job().items).toHaveLength(1);
+    const buttons = alertSpy().mock.calls.at(-1)?.[2] as { text: string; onPress?: () => void }[];
+    act(() => buttons.find((button) => button.text === 'Sil')?.onPress?.());
+    expect(job().items).toEqual([]);
+  });
+
+  it('not yazılır, boş kaydedince silinir', () => {
+    seed();
+    render();
+    press('+ Not Ekle');
+    type(0, 'Montajda merdiven lazım');
+    press('Kaydet');
+    expect(job().note).toBe('Montajda merdiven lazım');
+    act(() => byHint('Notu düzenle')[0].props.onPress());
+    type(0, ' ');
+    press('Kaydet');
+    expect(job().note).toBeNull();
+  });
+
+  it('onaylı işte ikisi de kapalıdır', () => {
+    seed();
+    act(lock);
+    render();
+    expect(buttons('+ Kalem Ekle')).toEqual([]);
+    expect(buttons('+ Not Ekle')).toEqual([]);
+  });
 });
 
 it('eksik varsa önce liste açılır; satıra dokununca o ürün açılır, iş tamamlanmaz', () => {

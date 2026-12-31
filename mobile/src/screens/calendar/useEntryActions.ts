@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import type { CalendarEntry } from '@shared/domain/calendarEntry';
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { useCalendarStore, type CalendarSaveError } from '../../store/calendarStore';
 import { showMessage } from '../../store/messageStore';
@@ -33,7 +33,7 @@ export function useEntryActions(entry: CalendarEntry, onDone: () => void) {
   }
 
   function confirmDelete() {
-    Alert.alert(CALENDAR_TEXT.deleteTitle, CALENDAR_TEXT.deleteDescription, [
+    AppAlert.alert(CALENDAR_TEXT.deleteTitle, CALENDAR_TEXT.deleteDescription, [
       { text: CALENDAR_TEXT.cancel, style: 'cancel' },
       {
         text: CALENDAR_TEXT.delete,

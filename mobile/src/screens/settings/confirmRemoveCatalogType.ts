@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 
 import type { PleatType, ProductVariant } from '@shared/domain/catalog';
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -8,7 +8,7 @@ import { useCatalogStore } from '../../store/catalogStore';
 /** Pile ve perde türü kaldırma onayı (F7: arşiv). Tablet kartları ve telefon formları aynısını kullanır. */
 
 function confirmRemove(title: string, name: string, remove: () => void) {
-  Alert.alert(title, `${name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
+  AppAlert.alert(title, `${name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
     { text: 'Vazgeç', style: 'cancel' },
     { text: 'Kaldır', style: 'destructive', onPress: remove },
   ]);

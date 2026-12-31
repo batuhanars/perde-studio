@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
-import { Alert, BackHandler } from 'react-native';
+import { BackHandler } from 'react-native';
 
 import { defaultShopSettings } from '@shared/domain/catalog';
+import { AppAlert } from '../../store/alertStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useEditHoldStore } from '../../store/editHoldStore';
@@ -136,7 +137,7 @@ it('başka sekmede geri tuşu Bugün’e döner; Bugün’de ve iş sayfasında 
 });
 
 it('gönderilmemiş kayıt varken Çıkış Yap engellenir', async () => {
-  const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  const alert = jest.spyOn(AppAlert, 'alert').mockImplementation(() => {});
   mockCheck.mockResolvedValue('offline');
   show(<PhoneSettingsScreen />);
   expect(text()).toContain('Sürüm 9.9.9');

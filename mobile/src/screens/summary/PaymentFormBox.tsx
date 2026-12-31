@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES } from '../../lib/messages';
 import { withOrderMessage } from '../../store/actionMessages';
 import { FormModal } from '../../components/shared/FormModal';
@@ -69,7 +70,7 @@ export function PaymentFormBox({ orderId, payment, creating = false, onClose }: 
 
   function confirmRemove() {
     if (payment === null) return;
-    Alert.alert('Ödeme silinsin mi?', 'Ödeme satırı kalkar, Kalan buna göre artar.', [
+    AppAlert.alert('Ödeme silinsin mi?', 'Ödeme satırı kalkar, Kalan buna göre artar.', [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',

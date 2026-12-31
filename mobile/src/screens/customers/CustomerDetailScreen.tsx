@@ -1,7 +1,8 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
 import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { AppText } from '../../components/ui/AppText';
@@ -102,7 +103,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     if (customer === null) return;
     // İki adımlı onay (Kalıcılık contract §6c); "Geri alınamaz" YAZILMAZ —
     // arşivleme geri alınabilir (§13/4).
-    Alert.alert('Müşteri arşivlensin mi?', archiveCustomerMessage(customer.name, orders.length), [
+    AppAlert.alert('Müşteri arşivlensin mi?', archiveCustomerMessage(customer.name, orders.length), [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Arşivle',
@@ -117,7 +118,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
   function handleArchiveOrder(orderId: string) {
     const order = orders.find((candidate) => candidate.id === orderId);
     if (order === undefined) return;
-    Alert.alert('İş arşivlensin mi?', archiveOrderMessage(order.number), [
+    AppAlert.alert('İş arşivlensin mi?', archiveOrderMessage(order.number), [
       { text: 'Vazgeç', style: 'cancel' },
       { text: 'Arşivle', onPress: () => withOrderMessage(order.id, ORDER_MESSAGES.orderArchived, () => archiveOrders([order.id], new Date().toISOString())) },
     ]);

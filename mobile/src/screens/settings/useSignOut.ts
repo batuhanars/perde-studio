@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { checkSignOutAllowed, performSignOut } from '../../store/signOut';
 import { SIGN_OUT_CONFIRM_BODY, SIGN_OUT_CONFIRM_TITLE, SIGN_OUT_FAILED_TEXT, SIGN_OUT_OK_BUTTON, signOutBlockText } from './signOutTexts';
 
@@ -16,15 +16,15 @@ export function useSignOut() {
       block = await checkSignOutAllowed();
     } catch {
       setBusy(false);
-      Alert.alert(SIGN_OUT_FAILED_TEXT, undefined, [{ text: SIGN_OUT_OK_BUTTON }]);
+      AppAlert.alert(SIGN_OUT_FAILED_TEXT, undefined, [{ text: SIGN_OUT_OK_BUTTON }]);
       return;
     }
     setBusy(false);
     if (block !== null) {
-      Alert.alert(signOutBlockText(block), undefined, [{ text: SIGN_OUT_OK_BUTTON }]);
+      AppAlert.alert(signOutBlockText(block), undefined, [{ text: SIGN_OUT_OK_BUTTON }]);
       return;
     }
-    Alert.alert(SIGN_OUT_CONFIRM_TITLE, SIGN_OUT_CONFIRM_BODY, [
+    AppAlert.alert(SIGN_OUT_CONFIRM_TITLE, SIGN_OUT_CONFIRM_BODY, [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Çıkış Yap',
@@ -41,7 +41,7 @@ export function useSignOut() {
     const result = await performSignOut();
     if (result.ok) return; // kabuk sökülür, giriş ekranı gelir
     setBusy(false);
-    Alert.alert(result.reason === 'failed' ? SIGN_OUT_FAILED_TEXT : signOutBlockText(result.reason), undefined, [
+    AppAlert.alert(result.reason === 'failed' ? SIGN_OUT_FAILED_TEXT : signOutBlockText(result.reason), undefined, [
       { text: SIGN_OUT_OK_BUTTON },
     ]);
   }

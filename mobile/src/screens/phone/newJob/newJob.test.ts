@@ -1,5 +1,5 @@
-import { Alert } from 'react-native';
 
+import { AppAlert } from '../../../store/alertStore';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useMeasurementStore } from '../../../store/measurementStore';
 import { setReadOnlyMode } from '../../../store/writeGate';
@@ -8,7 +8,7 @@ import { confirmNewJob, startJob, startJobForNewCustomer } from './newJob';
 type Button = { text?: string; onPress?: () => void };
 
 const customer = { id: 'c1', name: 'Deneme Müşteri', phone: '0500 000 00 00' };
-let buttons: Button[] = [];
+let buttons: readonly Button[] = [];
 const press = (text: string) => buttons.find((button) => button.text === text)?.onPress?.();
 const orders = () => useMeasurementStore.getState().orders;
 
@@ -16,7 +16,7 @@ beforeEach(() => {
   setReadOnlyMode(false);
   useCustomerStore.setState({ customers: [] });
   useMeasurementStore.setState({ orders: [], orderNumberFloor: 0, selectedOrderId: null, rooms: [], selectedRoomId: null });
-  jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, shown) => {
+  jest.spyOn(AppAlert, 'alert').mockImplementation((_title, _message, shown) => {
     buttons = shown ?? [];
   });
 });

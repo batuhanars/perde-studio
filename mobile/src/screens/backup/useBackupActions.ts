@@ -1,8 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { formatBackupDate } from '@shared/domain/backup';
+import { AppAlert } from '../../store/alertStore';
 import { inspectBackup, restoreFromFile, writeLastBackupAt } from '../../persistence/backup';
 import { discardBackupFile, discardCandidate, pickBackupCandidate, shareBackup } from '../../persistence/backupFiles';
 import { openDbFile } from '../../persistence/expoDb';
@@ -25,11 +25,10 @@ function errorMessage(error: unknown): string {
 /** `Alert`i söz olarak sarar; seçilen düğmenin `value`su döner. */
 export function ask<T>(title: string, message: string | undefined, buttons: { text: string; value: T; style?: 'cancel' | 'destructive' }[]): Promise<T> {
   return new Promise((resolve) => {
-    Alert.alert(
+    AppAlert.alert(
       title,
       message,
       buttons.map((button) => ({ text: button.text, style: button.style, onPress: () => resolve(button.value) })),
-      { cancelable: false },
     );
   });
 }
@@ -49,7 +48,7 @@ export async function runTakeBackup(now: Date = new Date()): Promise<void> {
       useBackupStore.getState().setLastBackupAt(at);
     }
   } catch (error) {
-    Alert.alert('Yedek alınamadı.', errorMessage(error));
+    AppAlert.alert('Yedek alınamadı.', errorMessage(error));
   } finally {
     discardBackupFile();
   }
@@ -76,7 +75,7 @@ export async function runRestoreBackup(onRestored: () => void): Promise<void> {
         corrupt: 'Yedek dosyası bozuk, açılamadı.',
         'newer-version': 'Bu yedek uygulamanın daha yeni bir sürümüyle alınmış. Önce uygulama güncellenmeli.',
       } as const;
-      Alert.alert(messages[inspection.reason]);
+      AppAlert.alert(messages[inspection.reason]);
       return;
     }
 
@@ -99,16 +98,16 @@ export async function runRestoreBackup(onRestored: () => void): Promise<void> {
     try {
       restoreFromFile(getAppDb(), candidate.path, inspection.snapshotAt);
     } catch (error) {
-      Alert.alert('Geri yüklenemedi.', `Tabletteki kayıtlar değişmedi.\n${errorMessage(error)}`);
+      AppAlert.alert('Geri yüklenemedi.', `Tabletteki kayıtlar değişmedi.\n${errorMessage(error)}`);
       return;
     }
 
     reloadFromDb();
     useBackupStore.getState().setLastBackupAt(inspection.snapshotAt);
     onRestored();
-    Alert.alert('Yedek geri yüklendi.');
+    AppAlert.alert('Yedek geri yüklendi.');
   } catch (error) {
-    Alert.alert('Geri yüklenemedi.', errorMessage(error));
+    AppAlert.alert('Geri yüklenemedi.', errorMessage(error));
   } finally {
     discardCandidate();
   }

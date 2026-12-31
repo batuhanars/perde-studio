@@ -7,14 +7,15 @@ import OrderHold from '@/views/records/components/OrderHold.vue'
 import OrderStatusBadge from '@/views/records/components/OrderStatusBadge.vue'
 import OrderUnlock from '@/views/records/components/OrderUnlock.vue'
 import ContactActions from './ContactActions.vue'
+import JobAccessories from './JobAccessories.vue'
 import JobComplete from './JobComplete.vue'
 import JobDelivery from './JobDelivery.vue'
 import JobDocuments from './JobDocuments.vue'
 import OrderInstallation from '@/views/records/components/OrderInstallation.vue'
 import JobMeasure from './JobMeasure.vue'
 import JobMoney from './JobMoney.vue'
+import JobNote from './JobNote.vue'
 import JobRooms from './JobRooms.vue'
-import LightSection from './LightSection.vue'
 
 const props = defineProps<{ order: Order; customer: Customer | null; state: PersistedState }>()
 
@@ -71,9 +72,7 @@ const canUnlock = computed(
     <JobDocuments :order="order" :state="state" />
     <JobDelivery :order="order" :writable="writable" />
     <JobRooms :order="order" :state="state" :edit="edit" :writable="writable" />
-
-    <LightSection v-if="order.note" :title="$t('records.order.note')">
-      <p class="bg-muted/50 rounded-lg p-3 break-words whitespace-pre-line">{{ order.note }}</p>
-    </LightSection>
+    <JobAccessories :order="order" :edit="edit" :writable="writable" />
+    <JobNote :order="order" :edit="edit" :writable="writable" />
   </div>
 </template>

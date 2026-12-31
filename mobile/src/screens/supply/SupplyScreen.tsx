@@ -1,11 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
 import { filterSupply } from '@shared/domain/supplyFilter';
 import { supplySheetBlockedReason, supplySheetSelection } from '@shared/domain/supplySheet';
 import { supplyStatusLabel } from '@shared/domain/supplyStatus';
 import type { PendingSupplyStatus, SupplyTrackingGroup, SupplyTrackingRow } from '@shared/domain/supplyTracking';
+import { AppAlert } from '../../store/alertStore';
 import { AppText } from '../../components/ui/AppText';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
@@ -71,14 +72,14 @@ export function SupplyScreen() {
       onPress: () => {
         // Pasif görünen düğmeye dokununca nedeni söylenir (PM eki).
         if (reason !== null) {
-          Alert.alert('Sipariş Geç', reason);
+          AppAlert.alert('Sipariş Geç', reason);
           return;
         }
         if (!shopNameMissing) {
           setSheetRequest({ ...sheet, group: { name: group.name, brand: group.brand } });
           return;
         }
-        Alert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
+        AppAlert.alert('Firma adı eksik', "Belgenin başlığı için Ayarlar'dan firma adını girin.", [
           { text: 'Vazgeç', style: 'cancel' },
           { text: "Ayarlar'a Git", onPress: () => router.push('/settings?tab=shop') },
         ]);

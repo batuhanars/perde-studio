@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 
 import type { Order } from '@shared/domain/order';
+import { AppAlert } from '../../../store/alertStore';
 import { useAuthStore } from '../../../store/authStore';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { useCustomerStore } from '../../../store/customerStore';
@@ -99,7 +99,7 @@ beforeEach(() => {
   ms().createOrder(customerId);
   ms().addOrderItem(job().id, { name: 'Korniş', quantity: 2, unit: 'mt', unitPrice: 50 });
   ms().lockOrder(job().id, '2026-12-02T09:00:00.000Z');
-  jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  jest.spyOn(AppAlert, 'alert').mockImplementation(() => {});
   mockRouter.push.mockClear();
 });
 afterEach(async () => {
@@ -131,7 +131,7 @@ describe('Belgeler satırı', () => {
     render(<Documents />);
     press('Sözleşme');
     expect(buttons('Madde Ekle')).toHaveLength(0);
-    expect(Alert.alert).toHaveBeenCalledWith(CONTRACT_CLAUSES_MISSING);
+    expect(AppAlert.alert).toHaveBeenCalledWith(CONTRACT_CLAUSES_MISSING);
   });
 
   it('madde varsa sözleşme ekranına gider', () => {

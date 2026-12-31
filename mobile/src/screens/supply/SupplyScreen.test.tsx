@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
 
 import { defaultShopSettings } from '@shared/domain/catalog';
+import { AppAlert } from '../../store/alertStore';
 import { useAuthStore } from '../../store/authStore';
 import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
@@ -141,7 +141,7 @@ describe('Sipariş Geç (SG3)', () => {
   beforeEach(() => {
     mockShare.mockClear();
     mockPrint.mockClear();
-    alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    alert = jest.spyOn(AppAlert, 'alert').mockImplementation(() => {});
     act(() => {
       useCatalogStore.setState({
         fabrics: [{ id: 'f1', category: 'fabric', brand: 'D8', brandId: null, model: 'Model', color: 'Gold', unit: 'mt', unitPrice: 670, archivedAt: null } as never],

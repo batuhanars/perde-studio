@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
+import { AppAlert } from '../../../store/alertStore';
 import { ActionMenu } from '../../../components/shared/ActionMenu';
 import type { Rect } from '../../../components/shared/keypadPosition';
 import { useCommitOnLeave } from '../../../components/shared/useCommitOnLeave';
@@ -159,7 +160,7 @@ export function RoomRow({ room, selected, onSelect, focusRoomId, onFocusHandled,
     // aynen") — eskiden `TopBar`daydı, üst bar bu düğmeyi kaybettiği için
     // (G10k) buraya taşındı. Onay mantığı tek yerde: `TopBar`daki kopyası
     // kaldırıldı, ikinci bir yerde tekrarlanmıyor.
-    Alert.alert(
+    AppAlert.alert(
       'Oda silinsin mi?',
       `"${room.name}" odası ve içindeki tüm pencereler, ölçüler kalıcı olarak silinecek. Bu işlem geri alınamaz.`,
       [

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { buildSupplySheet, supplySheetExcludedMessage, type SupplySheetSelection } from '@shared/domain/supplySheet';
 import type { SupplyTrackingGroup } from '@shared/domain/supplyTracking';
+import { AppAlert } from '../../store/alertStore';
 import { DocumentPreviewModal } from '../../components/shared/DocumentPreviewModal';
 import { useExportRunner } from '../../components/shared/useExportRunner';
 import { AppText } from '../../components/ui/AppText';
@@ -69,7 +70,7 @@ export function SupplySheetFlow({ request, onSent, onClose }: SupplySheetFlowPro
       shared = true;
     });
     if (!shared) return;
-    Alert.alert('Föy gönderildi mi?', `Föyü ${request.group.name} firmasına gönderdiniz mi?`, [
+    AppAlert.alert('Föy gönderildi mi?', `Föyü ${request.group.name} firmasına gönderdiniz mi?`, [
       { text: 'Hayır', style: 'cancel' },
       { text: 'Evet, sipariş verildi', onPress: () => onSent(request.layers) },
     ]);

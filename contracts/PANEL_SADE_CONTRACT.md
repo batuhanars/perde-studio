@@ -5,7 +5,7 @@
 **Turlar:** SD1 bu belge (ekranlar). SD2 PDF dosyası paylaşma. SD3 Ana Ekrana Ekle + anlık bildirim. SD2 ve SD3 bu turda yapılmaz, hazırlığı da eklenmez.
 
 ## 1. Kapsam dışı
-Yeni müşteri, randevu ekleme/düzenleme, ölçü, katalog, ayarlar, muhasebe, arşiv, yönetici paneli. İşi Tamamla / kilit aç / iptal / iskonto / kapora da sade görünümde yok. Sunucu, migration, `shared/` kuralları, `mobile/`, `landing/` değişmez. `shared/`'da yeni kural gerekirse dur, PM'e sor. Yeni paket yok.
+Yeni müşteri, randevu ekleme/düzenleme, ölçü, katalog, ayarlar, muhasebe, arşiv, yönetici paneli. İşi Tamamla / kilit aç / iptal / iskonto / kapora da sade görünümde yok. **2026-12-31:** iskonto, kapora, aksesuar ve iş notu sade görünümde de girilir. Sunucu, migration, `shared/` kuralları, `mobile/`, `landing/` değişmez. `shared/`'da yeni kural gerekirse dur, PM'e sor. Yeni paket yok.
 
 ## 2. Görünüm seçimi
 - **Telefon** = ekranın kısa kenarı 600 px altı (`Math.min(screen.width, screen.height)`). Bilgisayarda pencere daraltmak sade görünümü açmaz; bilgisayar ve tablette hiçbir şey değişmez.

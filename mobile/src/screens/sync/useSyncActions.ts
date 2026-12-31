@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
+import { AppAlert } from '../../store/alertStore';
 import { getAppDb } from '../../persistence/startPersistence';
 import { readLiveCounts } from '../../persistence/syncState';
 import { useSyncStore } from '../../store/syncStore';
@@ -19,7 +19,7 @@ export async function runInitialUploadFlow(): Promise<void> {
   ]);
   if (!confirmed) return;
   const outcome = await useSyncStore.getState().startInitialUpload();
-  if (outcome.kind === 'offline') Alert.alert(INITIAL_UPLOAD_OFFLINE_TEXT);
+  if (outcome.kind === 'offline') AppAlert.alert(INITIAL_UPLOAD_OFFLINE_TEXT);
 }
 
 export function useSyncActions() {
