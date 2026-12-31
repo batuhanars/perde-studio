@@ -53,11 +53,11 @@ function Toast({ text, bottom }: { text: string; bottom: number }) {
           onPress={hide}
           accessibilityLiveRegion="polite"
           accessibilityLabel={text}
-          className="flex-row items-center gap-2.5 rounded-xl bg-primary-dark px-4"
+          className="flex-row items-center gap-2.5 rounded-xl border border-ready-border bg-ready-bg px-4"
           style={{ minHeight: TOUCH.fieldHeight, elevation: 8 }}
         >
-          <MaterialIcons name="check-circle" size={20} className="text-white" />
-          <AppText className="shrink font-sans-bold text-[15px] text-white">{text}</AppText>
+          <MaterialIcons name="check-circle" size={20} className="text-ready-border" />
+          <AppText className="shrink font-sans-bold text-[15px] text-ready-text">{text}</AppText>
         </Pressable>
       </Animated.View>
     </View>
