@@ -12,10 +12,11 @@ import { useCatalogStore } from '../../../store/catalogStore';
 import { openWithMissingWarning } from '../../../components/shared/confirmOrderLock';
 import { SupplierSheetFlow } from '../../summary/SupplierSheetFlow';
 import { ClausesSheet } from '../contract/ClausesSheet';
+import { PhoneButton } from '../PhoneButton';
+import { ENTER_SHOP_INFO, SHOP_INFO_HREF, SHOP_NAME_MISSING } from '../shopName';
 import { JobLinkRow, JobSection } from './JobSection';
 import type { JobDocumentKind } from './useJobDocuments';
 
-export const SHOP_NAME_MISSING = 'Firma adını tabletten ya da bilgisayardan girin.';
 export const CONTRACT_CLAUSES_MISSING = 'Sözleşme maddesi girilmemiş.';
 
 /** Belge satırları; açılma koşulu panelle aynı. Salt okunurda da açılır. */
@@ -62,7 +63,16 @@ export function JobDocuments({ order, onOpen }: { order: Order; onOpen: (kind: J
         </AppText>
       );
     }
-    if (shopName === null) return <AppText variant="subtitle">{SHOP_NAME_MISSING}</AppText>;
+    if (shopName === null) {
+      return (
+        <>
+          <AppText variant="subtitle">{SHOP_NAME_MISSING}</AppText>
+          {!accountReadOnly && (
+            <PhoneButton label={ENTER_SHOP_INFO} tone="outline" onPress={() => router.push(SHOP_INFO_HREF as never)} />
+          )}
+        </>
+      );
+    }
     return (
       <>
         <JobLinkRow icon="quote" label="Müşteri Teklifi" onPress={() => openWithMissingWarning(order, () => onOpen('quote'))} />

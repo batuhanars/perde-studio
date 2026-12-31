@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 
@@ -12,7 +13,7 @@ import { useMeasurementStore } from '../../../store/measurementStore';
 import { TOUCH } from '../../../theme/layout';
 import { BottomSheet } from '../BottomSheet';
 import { PhoneButton } from '../PhoneButton';
-import { SHOP_NAME_MISSING } from './JobDocuments';
+import { ENTER_SHOP_INFO, SHOP_INFO_HREF, SHOP_NAME_MISSING } from '../shopName';
 
 interface JobCompleteProps {
   order: Order;
@@ -33,6 +34,7 @@ function rowTexts({ place, label, sizes, prices }: OrderMissingRow) {
 
 /** Siparişi Onayla ve Teklifi Gönder: eksik varsa önce yeriyle gösterilir, "Yine de Onayla" vardır. */
 export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobCompleteProps) {
+  const router = useRouter();
   const [listOpen, setListOpen] = useState(false);
   const missing = orderMissingRows(order);
 
@@ -41,8 +43,14 @@ export function JobComplete({ order, held, onOpenMissing, onCompleted }: JobComp
     withOrderMessage(order.id, ORDER_MESSAGES.orderCompleted, () => useMeasurementStore.getState().lockOrder(order.id, new Date().toISOString()));
     const locked = useMeasurementStore.getState().orders.find((candidate) => candidate.id === order.id)?.lockedAt;
     if (locked === null || locked === undefined) return; // yazım kapandıysa iş açık kalır
-    if (useCatalogStore.getState().settings.shopName === null) Alert.alert('Firma adı eksik', SHOP_NAME_MISSING);
-    else onCompleted();
+    if (useCatalogStore.getState().settings.shopName !== null) {
+      onCompleted();
+      return;
+    }
+    Alert.alert('Firma adı eksik', SHOP_NAME_MISSING, [
+      { text: 'Kapat', style: 'cancel' },
+      { text: ENTER_SHOP_INFO, onPress: () => router.push(SHOP_INFO_HREF as never) },
+    ]);
   }
 
   return (

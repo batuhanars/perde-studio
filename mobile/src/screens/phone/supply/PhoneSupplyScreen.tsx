@@ -17,7 +17,7 @@ import { useSupplyList } from '../../supply/useSupplyList';
 import { useSupplyMarking } from '../../supply/useSupplyMarking';
 import { useSupplySelection } from '../../supply/useSupplySelection';
 import { PhoneHeader } from '../PhoneHeader';
-import { SHOP_NAME_MISSING } from '../job/JobDocuments';
+import { ENTER_SHOP_INFO, SHOP_INFO_HREF, SHOP_NAME_MISSING } from '../shopName';
 import { PhoneSupplyBar } from './PhoneSupplyBar';
 import { PhoneSupplyGroupHeader, PhoneSupplyRow } from './PhoneSupplyRows';
 
@@ -80,6 +80,7 @@ export function PhoneSupplyScreen() {
     const reason = shopNameMissing ? SHOP_NAME_MISSING : supplySheetBlockedReason(group, selected, orders);
     return {
       reason,
+      fix: shopNameMissing ? { label: ENTER_SHOP_INFO, onPress: () => router.push(SHOP_INFO_HREF as never) } : null,
       onPress: () => setSheetRequest({ ...supplySheetSelection(group, selected, orders), group: { name: group.name, brand: group.brand } }),
     };
   }

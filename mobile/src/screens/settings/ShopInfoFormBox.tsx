@@ -81,7 +81,8 @@ export function ShopInfoFormBox({ visible, onClose }: ShopInfoFormBoxProps) {
 
   return (
     <FormModal visible={visible} title="Firma Bilgileri" onClose={onClose} onSave={handleSave} canSave>
-      <View className="flex-row items-center gap-3">
+      {/* Dar ekranda logo düğmeleri alt satıra iner. */}
+      <View className="flex-row flex-wrap items-center gap-3">
         {isLogoDataUri(logo) && (
           <View className="items-center justify-center overflow-hidden rounded-xl border border-line bg-white" style={{ width: TOUCH.fieldHeight, height: TOUCH.fieldHeight }}>
             <Image source={{ uri: logo }} resizeMode="contain" accessibilityLabel="Logo önizlemesi" style={{ width: logoInnerSize(TOUCH.fieldHeight), height: logoInnerSize(TOUCH.fieldHeight) }} />

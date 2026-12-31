@@ -18,7 +18,7 @@ interface GroupHeaderProps {
   allSelected: boolean | null;
   onToggle: () => void;
   /** `null` = föy düğmesi yok (markasız grup ya da salt okunur). */
-  sheet: { reason: string | null; onPress: () => void } | null;
+  sheet: { reason: string | null; onPress: () => void; fix: { label: string; onPress: () => void } | null } | null;
 }
 
 export function PhoneSupplyGroupHeader({ group, allSelected, onToggle, sheet }: GroupHeaderProps) {
@@ -43,6 +43,7 @@ export function PhoneSupplyGroupHeader({ group, allSelected, onToggle, sheet }: 
         {allSelected !== null && <PhoneButton label={allSelected ? 'Seçimi kaldır' : 'Tümünü Seç'} tone="outline" onPress={onToggle} />}
       </View>
       {sheet !== null && sheet.reason !== null && <AppText variant="subtitle">{sheet.reason}</AppText>}
+      {sheet !== null && sheet.fix !== null && <PhoneButton label={sheet.fix.label} tone="outline" onPress={sheet.fix.onPress} />}
     </View>
   );
 }

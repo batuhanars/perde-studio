@@ -182,8 +182,9 @@ it('firma adı yoksa iş tamamlanır ama teklif açılmaz, uyarı görünür', a
 
   expect(job().lockedAt).not.toBeNull();
   expect(screenText()).not.toContain('Önizleme');
-  expect(screenText()).toContain('Firma adını tabletten ya da bilgisayardan girin.');
-  expect(alertSpy()).toHaveBeenLastCalledWith('Firma adı eksik', 'Firma adını tabletten ya da bilgisayardan girin.');
+  expect(screenText()).toContain('Firma adı girilmemiş.');
+  expect(screenText()).toContain('Firma Bilgilerini Gir');
+  expect(alertSpy()).toHaveBeenLastCalledWith('Firma adı eksik', 'Firma adı girilmemiş.', expect.anything());
 });
 
 it('onaylanmamış işte teklif ve föyler açılır, sözleşme satırı çizilmez', () => {

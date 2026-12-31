@@ -6,6 +6,7 @@ import { setReadOnlyMode } from '../../../store/writeGate';
 import { PhoneCatalogScreen } from '../catalog/PhoneCatalogScreen';
 import { PriceSettingsPage } from './PriceSettingsPage';
 import { QuantityRulesPage } from './QuantityRulesPage';
+import { ShopInfoPage } from './ShopInfoPage';
 
 // react-test-renderer tip paketi projede yok (yeni paket eklenmez); jest-expo ile gelir.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -16,6 +17,7 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jes
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('../../../components/ui/Icon', () => ({ MaterialIcons: () => null }));
 jest.mock('../../../store/authStore', () => ({ useAccountReadOnly: () => mockReadOnly }));
+jest.mock('../../../documents/logoPicker', () => ({ pickLogoDataUri: jest.fn() }));
 
 interface Node {
   props: Record<string, unknown>;
@@ -90,3 +92,16 @@ it('fiyat ayarları: satır özetleri; salt okunurda ekleme düğmesi yok', () =
   expect(buttons('Pile Türü Ekle')).toEqual([]);
   expect(textOf(tree.root)).toContain('2,5 kat');
 });
+
+it('firma bilgileri: alanlar görünür; salt okunurda Düzenle yok', () => {
+  useCatalogStore.setState((state) => ({ settings: { ...state.settings, shopName: 'Örnek Perde', shopAddress: 'Uzun Mahalle 1' } }));
+  show(<ShopInfoPage />);
+  expect(textOf(tree.root)).toContain('Örnek Perde');
+  expect(textOf(tree.root)).toContain('Uzun Mahalle 1');
+  expect(buttons('Düzenle').length).toBeGreaterThan(0);
+  act(() => tree.unmount());
+  mockReadOnly = true;
+  show(<ShopInfoPage />);
+  expect(buttons('Düzenle')).toEqual([]);
+});
+
