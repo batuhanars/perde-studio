@@ -3137,3 +3137,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [ ] TK2: ilk kurulum ve Başlangıç kartı
 - [ ] TK1 + TK2: PM denetimi, sahibinin telefonu, AAB
 - [ ] TK3: panelin telefon görünümü (iPhone)
+- [ ] TK4: tablette ilk kurulum (TK3'ten sonra)

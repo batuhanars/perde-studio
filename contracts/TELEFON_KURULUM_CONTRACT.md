@@ -37,6 +37,9 @@ Yalnız telefonu olan perdeci pile katsayısını ve kumaş payını giremiyor, 
 ## TK3 — Panelin telefon görünümü (iPhone); TK1 + TK2 onayından sonra
 Aynı düzen; ayrıntı o zaman yazılır. Farklar: senkron satırı yok; Uygulama'da tema, Ana Ekrana Ekle, Tam Panel; Hesap'ta Hesabım, Paketler, Ödemeler, Destek. Kurulum kararı sunucudaki veriden; "Başlamak için" kartının yerini alır, video ve Ana Ekrana Ekle adımı korunur. Bilgisayar ve tam panel değişmez.
 
+## TK4 — Tablette ilk kurulum (sahibi onayı, 2026-12-31); TK3'ten sonra
+Görünüş: `design/tablet/onboarding-prototip.html`. TK2'nin koşulu, kaydı ve mantığı aynen; yalnız yatay yerleşim. Solda perde resmi ve baştan sona canlı hesap, sağda soru. Başlangıç kartı Müşteriler'in üstünde, satırları bugünkü Ayarlar, Katalog ve Yeni Müşteri'yi açar. Klavye açıkken alan, "Devam" ve tutar görünür; yer yetmezse resim küçülür. Telefon denemesinden çıkan düzeltmeler buraya da işlenir. Tablette başka değişiklik yok.
+
 ## Kabul
 - [ ] `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. Yeni testler: kurulum koşulu (senkron öncesi/sonrası, kısmi veri, salt okunur, üye değişimi), kart durumu, adım kaydı ve geri dönüş, Ayarlar satır özetleri, ürün sayfasında pile/pay ekleme, kurallar örneği
 - [ ] 360 ve 411 dp, koyu cihaz ayarı, ekran klavyesi: taşma yok, dokunma alanı ≥ 44
