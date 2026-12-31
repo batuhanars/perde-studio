@@ -2,7 +2,7 @@
   "expo": {
     "name": "Perde Studio",
     "slug": "perde-studio",
-    "version": "1.0.43",
+    "version": "1.0.44",
     "scheme": "perdestudio",
     "orientation": "landscape",
     "icon": "./assets/icon.png",
@@ -13,7 +13,7 @@
     "newArchEnabled": true,
     "android": {
       "package": "com.perdestudio.app",
-      "versionCode": 44,
+      "versionCode": 45,
       "adaptiveIcon": {
         "backgroundColor": "#F6F5F0",
         "foregroundImage": "./assets/android-icon-foreground.png",

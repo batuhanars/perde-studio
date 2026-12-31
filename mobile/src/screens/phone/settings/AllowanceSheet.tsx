@@ -14,7 +14,8 @@ export function AllowanceSheet({ onClose, onSaved }: { onClose: () => void; onSa
   const stored = useCatalogStore((state) => state.settings.fabricAllowanceCm);
   const [text, setText] = useState(stored === null ? '' : String(stored).replace('.', ','));
   const value = text.trim() === '' ? null : parseNum(text);
-  const valid = text.trim() === '' || value !== null;
+  // Pay hiç girilmemişken boş kaydedilecek bir şey yok.
+  const valid = value !== null || (text.trim() === '' && stored !== null);
 
   function save() {
     if (!valid) return;
@@ -25,7 +26,7 @@ export function AllowanceSheet({ onClose, onSaved }: { onClose: () => void; onSa
 
   return (
     <BottomSheet title="Kumaş Payı" onClose={onClose}>
-      <PhoneTextField label="Kesimde eklenen pay (cm)" value={text} onChangeText={setText} keyboardType="decimal-pad" />
+      <PhoneTextField autoFocus={stored === null} label="Kesimde eklenen pay (cm)" value={text} onChangeText={setText} keyboardType="decimal-pad" />
       <AppText variant="subtitle">Pay bırakmıyorsanız 0 yazın.</AppText>
       <PhoneButton label="Kaydet" disabled={!valid} onPress={save} />
     </BottomSheet>

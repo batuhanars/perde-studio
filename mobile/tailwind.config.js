@@ -29,6 +29,8 @@ module.exports = {
         ready: { bg: '#E8F5EE', border: '#2F8F5B', text: '#14532D' },
         // Ürün tipi rozetleri
         tul: { bg: '#FAEEF2', fg: '#9A3A5E' },
+        // İlk kurulumdaki pencere resminin camı.
+        glass: '#9CC0D8',
         fon: { bg: '#EEF0F9', fg: '#3E4A8A' },
         stor: { bg: '#EAF4F3', fg: '#0B5D56' },
         plise: { bg: '#F1EEF8', fg: '#5B4A8A' },

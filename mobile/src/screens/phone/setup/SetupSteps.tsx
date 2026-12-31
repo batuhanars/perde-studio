@@ -1,9 +1,10 @@
 import { TextInput, View } from 'react-native';
 
 import { fabricPriceUnitText } from '@shared/domain/pricingPanel';
-import { fabricUnitLabel, formatPleatRatio, validatePleatType } from '@shared/domain/catalog';
-import { parseNum } from '@shared/domain/measurement';
+import { fabricUnitLabel, validatePleatType } from '@shared/domain/catalog';
+import { formatMeasurement, parseNum } from '@shared/domain/measurement';
 import { AppText } from '../../../components/ui/AppText';
+import { useFieldChain } from '../../../components/shared/useFieldChain';
 import { placeholder } from '../../../lib/placeholder';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { TOUCH } from '../../../theme/layout';
@@ -27,6 +28,7 @@ function Question({ title, children }: { title: string; children: string }) {
 }
 
 export function PleatStep({ flow }: { flow: Flow }) {
+  const chain = useFieldChain(2);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const saved = pleatTypes.filter((pleat) => pleat.archivedAt === null);
   const parsed = parseNum(flow.pleat.ratio);
@@ -44,15 +46,16 @@ export function PleatStep({ flow }: { flow: Flow }) {
       {saved.map((pleat) => (
         <View key={pleat.id} className="flex-row items-center justify-between border-b border-line py-2">
           <AppText className="font-sans-semibold text-[16px]">{pleat.name}</AppText>
-          <AppText className="font-num-semibold text-[15px]">{`${formatPleatRatio(pleat.ratio)} kat`}</AppText>
+          <AppText className="font-num-semibold text-[15px]">{`${formatMeasurement(pleat.ratio)} kat`}</AppText>
         </View>
       ))}
       <View className="flex-row gap-2">
         <View className="flex-1">
-          <PhoneTextField label="Pile adı" value={flow.pleat.name} onChangeText={(name) => flow.setPleat({ ...flow.pleat, name })} {...placeholder('Pile adı')} />
+          <PhoneTextField {...chain.field(0)} label="Pile adı" value={flow.pleat.name} onChangeText={(name) => flow.setPleat({ ...flow.pleat, name })} {...placeholder('Pile adı')} />
         </View>
         <View className="w-28">
           <PhoneTextField
+            {...chain.field(1)}
             label="Katsayı"
             value={flow.pleat.ratio}
             onChangeText={(value) => flow.setPleat({ ...flow.pleat, ratio: value })}
@@ -94,6 +97,7 @@ export function AllowanceStep({ flow }: { flow: Flow }) {
 
 export function ProductStep({ flow }: { flow: Flow }) {
   const { product, savedProduct, setProduct } = flow;
+  const chain = useFieldChain(4);
   return (
     <>
       <Question title="En çok sattığınız bir ürünü ekleyin">
@@ -116,10 +120,11 @@ export function ProductStep({ flow }: { flow: Flow }) {
               <ProductChip label="Mekanik" on={product.category === 'mechanical'} onPress={() => setProduct({ category: 'mechanical' })} />
             </View>
           </View>
-          <PhoneTextField label="Marka" value={product.brand} onChangeText={(brand) => setProduct({ brand })} />
-          <PhoneTextField label="Model" value={product.model} onChangeText={(model) => setProduct({ model })} />
-          <PhoneTextField label="Renk (isteğe bağlı)" value={product.color} onChangeText={(color) => setProduct({ color })} {...placeholder('Örn. Ekru')} />
+          <PhoneTextField {...chain.field(0)} label="Marka" value={product.brand} onChangeText={(brand) => setProduct({ brand })} />
+          <PhoneTextField {...chain.field(1)} label="Model" value={product.model} onChangeText={(model) => setProduct({ model })} />
+          <PhoneTextField {...chain.field(2)} label="Renk (isteğe bağlı)" value={product.color} onChangeText={(color) => setProduct({ color })} {...placeholder('Örn. Ekru')} />
           <PhoneTextField
+            {...chain.field(3)}
             label={`Birim fiyat (TL / ${fabricUnitLabel(productUnit(product.category))})`}
             value={product.priceText}
             onChangeText={(priceText) => setProduct({ priceText })}

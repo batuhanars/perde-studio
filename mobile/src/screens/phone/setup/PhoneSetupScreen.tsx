@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef } from 'react';
-import { BackHandler, Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Keyboard, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardReveal } from '../../../components/shared/useKeyboardReveal';
@@ -60,6 +60,7 @@ export function PhoneSetupScreen() {
   const { step } = flow;
 
   useEffect(() => {
+    Keyboard.dismiss(); // önceki sorunun klavyesi yeni sayfayı örtmesin
     scrollRef.current?.scrollTo({ y: 0, animated: false });
   }, [step, scrollRef]);
 
@@ -92,7 +93,7 @@ export function PhoneSetupScreen() {
     <View className="flex-1 bg-surface" style={{ paddingBottom: keyboardHeight }}>
       {index > 0 && <StepHeader index={index} onBack={() => void flow.back()} onLater={flow.skip} />}
       {step === 'done' && (
-        <AppText variant="title" className="px-4 pt-4">
+        <AppText className="px-4 pt-4 font-sans-bold text-[22px]">
           {complete ? 'Hazırsınız' : 'Başlayabilirsiniz'}
         </AppText>
       )}

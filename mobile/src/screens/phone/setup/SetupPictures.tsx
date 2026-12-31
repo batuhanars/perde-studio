@@ -11,16 +11,24 @@ const MAX_FOLDS = 24;
 /** Çubuklarda en kısa ölçek: bu katsayıya kadar çubuk boyu sabit ölçekte büyür. */
 const MIN_SCALE_RATIO = 3;
 
-/** Katsayı arttıkça kıvrımı sıklaşan tül. `ratio` yoksa düz. */
+/** Pencerenin önünde, katsayı arttıkça kıvrımı sıklaşan tül. `ratio` yoksa soluk. */
 export function CurtainPicture({ ratio }: { ratio: number | null }) {
   const folds = Math.min(MAX_FOLDS, Math.max(MIN_FOLDS, Math.round((ratio ?? 1) * FOLDS_PER_RATIO)));
   return (
     <View accessible accessibilityRole="image" accessibilityLabel="Tül önizlemesi" className="px-4">
       <View className="h-2.5 rounded-full bg-primary-border" />
-      <View className="mx-3 h-24 flex-row overflow-hidden bg-primary-border">
-        {Array.from({ length: folds * 2 }, (_, index) => (
-          <View key={index} className={`flex-1 ${index % 2 === 0 ? 'bg-tul-bg' : 'bg-tul-fg opacity-30'}`} />
-        ))}
+      <View className="mx-3 h-24">
+        <View className="absolute inset-x-4 bottom-2 top-1.5 bg-glass">
+          <View className="absolute inset-y-0 left-1/2 -ml-[3px] w-1.5 bg-white" />
+          <View className="absolute inset-x-0 top-[38%] h-1.5 bg-white" />
+        </View>
+        <View className={`flex-1 flex-row ${ratio === null ? 'opacity-30' : 'opacity-85'}`}>
+          {Array.from({ length: folds * 2 }, (_, index) => (
+            <View key={index} className="flex-1 bg-tul-bg">
+              {index % 2 === 1 && <View className="flex-1 bg-tul-fg opacity-20" />}
+            </View>
+          ))}
+        </View>
       </View>
     </View>
   );

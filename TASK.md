@@ -3133,9 +3133,9 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] TT1: tablette Tedarikçiler ekranı (`contracts/TABLET_TEDARIKCI_CONTRACT.md`)
 
 ### Telefonda ilk kurulum (2026-12-31, `contracts/TELEFON_KURULUM_CONTRACT.md`)
-- [ ] TK1: telefonda Ayarlar sayfası, Katalog, Fiyat Ayarları; ürün sayfasında pile ve pay ekleme
-- [ ] TK2: ilk kurulum ve Başlangıç kartı
-- [ ] TK1b: telefonda Firma Bilgileri (1.0.44'e girer)
+- [x] TK1: telefonda Ayarlar sayfası, Katalog, Fiyat Ayarları; ürün sayfasında pile ve pay ekleme
+- [x] TK2: ilk kurulum ve Başlangıç kartı
+- [x] TK1b: telefonda Firma Bilgileri (1.0.44'e girer)
 - [ ] TK1 + TK2: PM denetimi, sahibinin telefonu, AAB
 - [ ] TK3: panelin telefon görünümü (iPhone)
 - [ ] TK4: tablette ilk kurulum (TK3'ten sonra)

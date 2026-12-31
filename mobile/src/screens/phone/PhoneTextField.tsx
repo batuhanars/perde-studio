@@ -1,9 +1,10 @@
+import type { Ref } from 'react';
 import { TextInput, type TextInputProps, View } from 'react-native';
 
 import { AppText } from '../../components/ui/AppText';
 import { TOUCH } from '../../theme/layout';
 
-export function PhoneTextField({ label, ...input }: TextInputProps & { label: string }) {
+export function PhoneTextField({ label, ...input }: TextInputProps & { label: string; ref?: Ref<TextInput> }) {
   return (
     <View className="gap-1.5">
       <AppText variant="label">{label}</AppText>
