@@ -1,6 +1,6 @@
 # Telefonda ilk kurulum, Ayarlar ve Katalog (sahibi onayı, 2026-12-31)
 
-Yalnız telefonu olan perdeci pile katsayısını ve kumaş payını giremiyor, kataloğunu yönetemiyor. Bu iş `ANDROID_TELEFON_CONTRACT.md` kapsam dışı satırındaki "katalog yönetimi" ile "pile ve tür ayarları"nı telefona alır; o satırın kalanı (marka birleştirme, firma bilgileri, arşiv, tuval, muhasebe çıktısı) geçerlidir.
+Yalnız telefonu olan perdeci pile katsayısını ve kumaş payını giremiyor, kataloğunu yönetemiyor. Bu iş `ANDROID_TELEFON_CONTRACT.md` kapsam dışı satırındaki "katalog yönetimi" ile "pile ve tür ayarları"nı telefona alır; o satırın kalanı (marka birleştirme, tuval, muhasebe çıktısı) geçerlidir. Arşiv sonraki sürümde, ardından koyu tema (sahibi, 2026-12-31).
 
 **Görünüş ve metin kaynağı:** `design/telefon/onboarding-prototip.html` (sahibi onaylı). Tarayıcıda aç, gez. Çelişkide bu belge kazanır. Renk, ölçü ve yazı mevcut token'lardan (`tailwind.config.js`, `theme/layout.ts`), prototipten kopyalanmaz.
 
@@ -22,6 +22,12 @@ Yalnız telefonu olan perdeci pile katsayısını ve kumaş payını giremiyor, 
    - **En az m² ve yuvarlama:** üç alan + canlı örnek (prototipteki üç satır). Örnek `roundUpToStep` ve shared'daki sıra (yuvarla, sonra en az) ile hesaplanır, formül yeniden yazılmaz; gerekiyorsa shared'dan saf işlev dışa açılır. "Kaydet" üçünü birden yazar.
 5. **Ürün sayfasında çıkmaz kalkar:** pile bölümünde "Pile Türü Ekle" (kaydedince seçilir ve fiyata geçilir); pay boşsa fiyat bölümünde "Kumaş payı girilmemiş, bu yüzden miktar hesaplanamıyor." + "Kumaş Payını Gir"; jaluzide tür yoksa/varsa "Tür Ekle". Telefonda "Ayarlar'da … yok" metni kalmaz. `missingReasonText` tablet ve panelde değişmez.
 6. Geri düğmesi ve Android geri tuşu her sayfada bir önceki sayfaya; açık form ya da pencere önce kapanır.
+
+## TK1b — Firma Bilgileri (sahibi onayı, 2026-12-31; aynı sürüm, TK2'den sonra yapılır)
+1. Ayarlar > İşletme'nin ilk satırı **Firma Bilgileri**. Sayfa tabletteki kartın alanlarını gösterir, düzenleme `ShopInfoFormBox` ve onun doğrulaması/kaydıyla. Yeni alan yok. Logo tablette nasılsa öyle: tablette değiştirilebiliyorsa telefonda da, değilse yalnız görünür.
+2. Yetki ve salt okunur kuralı tablettekiyle aynı.
+3. "Firma adını tabletten ya da bilgisayardan girin." metni telefonda kalkar: "Firma adı girilmemiş." + `Firma Bilgilerini Gir` (Belgeler ve Sipariş Föyü). Dönüşte aynı işe gelinir. "Sözleşme maddelerini tabletten…" türü başka çıkmaz kaldıysa rapora yaz.
+4. 360 dp'de uzun adres ve klavye ile denenir; tablet kartı ve formu değişmez.
 
 ## TK2 — İlk kurulum ve Başlangıç kartı
 1. **Kim görür:** telefon düzeni, yazabilen hesap ve üçü birden boş: yaşayan pile türü yok, pay `null`, yaşayan katalog kaydı yok. **İlk senkron bitmeden karar verilmez** (`initialSyncDone`, `awaitingInitialUpload`): buluttaki ayarı henüz inmemiş firmaya kurulum açılmaz, bir an bile görünmez. Senkron internetsiz bitmediyse açılmaz, bitince karar verilir. Girişsiz derlemede hemen karar verilir.
