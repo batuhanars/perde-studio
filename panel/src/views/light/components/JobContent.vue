@@ -18,7 +18,14 @@ import JobMoney from './JobMoney.vue'
 import JobNote from './JobNote.vue'
 import JobRooms from './JobRooms.vue'
 
-const props = defineProps<{ order: Order; customer: Customer | null; state: PersistedState }>()
+const props = defineProps<{
+  order: Order
+  customer: Customer | null
+  state: PersistedState
+  /** Arşiv ya da silme sürüyor. */
+  recordBusy: boolean
+}>()
+defineEmits<{ archive: []; restore: []; remove: [] }>()
 
 // Tek düzenleme/tutuş örneği: ödeme ve ürün durumu aynı `edit`i kullanır.
 const edit = useOrderEdit(() => props.order)
@@ -27,6 +34,7 @@ const isWritable = useOrderWritable()
 // Ödeme, teslim tarihi, ürün durumu: uygulamanın `writable` kuralı (`lockedByOther` iptali de sayar).
 const writable = computed(() => isWritable(props.order) && !edit.lockedByOther.value)
 const cancelled = computed(() => isOrderCancelled(props.order))
+const { canWrite } = useOwnerWrite()
 const canUnlock = computed(
   () => isWritable(props.order) && props.order.lockedAt !== null && !cancelled.value,
 )
@@ -61,6 +69,15 @@ const canUnlock = computed(
       <div v-if="cancelled" class="empty:hidden [&>button]:h-12 [&>button]:w-full">
         <OrderCancel :order="order" />
       </div>
+      <Button
+        v-if="order.archivedAt && canWrite"
+        variant="outline"
+        class="h-12 w-full"
+        :disabled="recordBusy"
+        @click="$emit('restore')"
+      >
+        {{ $t('records.actions.restore') }}
+      </Button>
       <OrderHold :order="order" :state="state" part="strip" />
       <ContactActions v-if="customer" :customer="customer" />
     </div>
@@ -80,11 +97,25 @@ const canUnlock = computed(
     <JobAccessories :order="order" :edit="edit" :writable="writable" />
     <JobNote :order="order" :edit="edit" :writable="writable" />
     <!-- Yanlışlıkla basılmasın diye en altta, üstündeki bölümden ayrı durur (sahibi, 2026-12-31). -->
-    <div
-      v-if="!cancelled"
-      class="[&>button]:text-destructive pt-6 empty:hidden [&>button]:h-12 [&>button]:w-full"
-    >
-      <OrderCancel :order="order" />
+    <div v-if="canWrite" class="space-y-3 pt-6 [&>button]:h-12 [&>button]:w-full">
+      <Button
+        v-if="order.archivedAt"
+        variant="outline"
+        class="text-destructive"
+        :disabled="recordBusy"
+        @click="$emit('remove')"
+      >
+        {{ $t('light.job.removeForever') }}
+      </Button>
+      <Button v-else variant="outline" :disabled="recordBusy" @click="$emit('archive')">
+        {{ $t('light.job.archive') }}
+      </Button>
+      <div
+        v-if="!cancelled"
+        class="[&>button]:text-destructive empty:hidden [&>button]:h-12 [&>button]:w-full"
+      >
+        <OrderCancel :order="order" />
+      </div>
     </div>
   </div>
 </template>

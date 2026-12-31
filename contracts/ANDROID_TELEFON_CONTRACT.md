@@ -34,7 +34,7 @@ Her tur sonunda sahibinin telefonuna deneme APK'sı kurulur; onaylanmadan sonrak
 Olmayan sekme ya da düğme pasif gösterilmez, hiç çizilmez. AT1'de yalnız İşler sekmesi vardır.
 
 ## 4. Telefonda olmayanlar (ilk sürüm)
-Tuval, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. Sözleşme imzalama 2026-12-29'da telefona alındı (AT6, §6h).  **2026-12-31:** katalog yönetimi ile pile, pay ve tür ayarları telefona alındı (`TELEFON_KURULUM_CONTRACT.md`).
+Tuval, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. **2026-12-31 (sahibi):** arşiv telefona alındı: iş sayfasının altında "İşi Arşivle", Ayarlar > Arşiv (İşler / Müşteriler), arşivdeki iş salt okunur açılır, "Arşivden Çıkar" üstte, "Kalıcı Olarak Sil" altta ve yalnız arşivde. Müşteri arşivleme tablet ve tam panelde. Panelin telefon görünümü aynı. Sözleşme imzalama 2026-12-29'da telefona alındı (AT6, §6h).  **2026-12-31:** katalog yönetimi ile pile, pay ve tür ayarları telefona alındı (`TELEFON_KURULUM_CONTRACT.md`).
 Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çıkış Yap.
 
 ## 5. Teknik notlar

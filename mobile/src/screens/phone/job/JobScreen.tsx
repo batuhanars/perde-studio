@@ -19,10 +19,15 @@ import { EditHoldStrip } from '../../../components/shared/EditHoldStrip';
 import { HoldPanel } from '../../../components/shared/HoldPanel';
 import { InstallationPanel } from '../../../components/shared/InstallationPanel';
 import { AppText } from '../../../components/ui/AppText';
+import { ORDER_MESSAGES } from '../../../lib/messages';
+import { withOrderMessage } from '../../../store/actionMessages';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { useCustomerStore } from '../../../store/customerStore';
 import { useEditHolder } from '../../../store/editHoldStore';
+import { unarchiveOrder } from '../../../store/restoreFromArchive';
 import { withBottomInset } from '../../../theme/layout';
+import { requestArchiveOrder } from '../../archive/archiveFlow';
+import { requestDeleteOrder } from '../../archive/deleteFlow';
 import { OrderStatusBadge } from '../../customers/components/OrderStatusBadge';
 import { SubscriptionStrip } from '../../shell/SubscriptionStrip';
 import { PhoneButton } from '../PhoneButton';
@@ -48,6 +53,8 @@ export function JobScreen({ order }: { order: Order }) {
   const cancelled = isOrderCancelled(order);
   const archived = order.archivedAt !== null;
   const writable = !accountReadOnly && !held && !cancelled && !archived;
+  /** Arşivle / Arşivden Çıkar / Sil: iptal edilmiş işte de açık (tablet kuralı). */
+  const recordEditable = !accountReadOnly && !held;
   /** Aksesuar ve not: onaylı işte kapalı (tablet kuralı). */
   const contentEditable = writable && order.lockedAt === null;
   const open = !isOrderLockedOrCancelled(order) && !archived;
@@ -58,6 +65,10 @@ export function JobScreen({ order }: { order: Order }) {
   function leave() {
     if (router.canGoBack()) router.back();
     else router.replace('/customers');
+  }
+
+  function restore() {
+    withOrderMessage(order.id, ORDER_MESSAGES.orderRestored, () => unarchiveOrder(order.id));
   }
 
   function openMeasure(focus = '') {
@@ -107,6 +118,7 @@ export function JobScreen({ order }: { order: Order }) {
           {cancelled && !accountReadOnly && !held && !archived && (
             <PhoneButton label="İptali Geri Al" tone="outline" onPress={() => confirmUncancelOrder(order)} />
           )}
+          {archived && recordEditable && <PhoneButton label="Arşivden Çıkar" tone="outline" onPress={restore} />}
           {customer !== null && <JobContact customer={customer} />}
         </View>
 
@@ -131,9 +143,11 @@ export function JobScreen({ order }: { order: Order }) {
         <JobNote order={order} editable={contentEditable} />
 
         {/* Yanlışlıkla basılmasın diye sayfanın en altında, üstündeki bölümden ayrı durur (sahibi, 2026-12-31). */}
-        {writable && (
-          <View className="mt-6">
-            <PhoneButton label="İşi İptal Et" tone="danger" onPress={() => confirmCancelOrder(order)} />
+        {recordEditable && (
+          <View className="mt-6 gap-3">
+            {!archived && <PhoneButton label="İşi Arşivle" tone="outline" onPress={() => requestArchiveOrder(order.id, leave)} />}
+            {writable && <PhoneButton label="İşi İptal Et" tone="danger" onPress={() => confirmCancelOrder(order)} />}
+            {archived && <PhoneButton label="Kalıcı Olarak Sil" tone="danger" onPress={() => requestDeleteOrder(order.id, leave)} />}
           </View>
         )}
       </ScrollView>

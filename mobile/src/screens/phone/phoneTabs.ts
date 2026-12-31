@@ -24,9 +24,9 @@ export const PHONE_TABS: readonly PhoneTabItem[] = [
 
 export const SETTINGS_HREF = '/settings';
 
-/** Ayarlar ve Katalog (alt sayfalarıyla) sekme çubuğu olmadan açılır. */
+/** Ayarlar, Katalog ve Arşiv (alt sayfalarıyla) sekme çubuğu olmadan açılır. */
 export function hidesTabBar(pathname: string): boolean {
-  return pathname === '/catalog' || pathname === SETTINGS_HREF || pathname.startsWith(`${SETTINGS_HREF}/`);
+  return pathname === '/catalog' || pathname === '/archive' || pathname === SETTINGS_HREF || pathname.startsWith(`${SETTINGS_HREF}/`);
 }
 
 /** Sekme olmayan sayfada `null`. */

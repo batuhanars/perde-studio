@@ -7,10 +7,11 @@ import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
 import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { AppText } from '../../components/ui/AppText';
 import { activeOrders } from '@shared/domain/order';
-import { archiveCustomerMessage, archiveOrderMessage } from '@shared/domain/recordActions';
+import { archiveCustomerMessage } from '@shared/domain/recordActions';
 import { archiveCustomer } from '../../store/archiveCustomer';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
+import { requestArchiveOrder } from '../archive/archiveFlow';
 import { requestDeleteCustomer, requestDeleteOrder } from '../archive/deleteFlow';
 import { CustomerDetailTopBar } from './components/CustomerDetailTopBar';
 import { CustomerInfoCard } from './components/CustomerInfoCard';
@@ -72,7 +73,6 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     useMeasurementStore((state) => state.orders).filter((order) => order.customerId === customerId)
   );
   const createOrder = useMeasurementStore((state) => state.createOrder);
-  const archiveOrders = useMeasurementStore((state) => state.archiveOrders);
   const [editOpen, setEditOpen] = useState(false);
   const hasCreatedOrderRef = useRef(false);
 
@@ -115,15 +115,6 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     ]);
   }
 
-  function handleArchiveOrder(orderId: string) {
-    const order = orders.find((candidate) => candidate.id === orderId);
-    if (order === undefined) return;
-    AppAlert.alert('İş arşivlensin mi?', archiveOrderMessage(order.number), [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Arşivle', onPress: () => withOrderMessage(order.id, ORDER_MESSAGES.orderArchived, () => archiveOrders([order.id], new Date().toISOString())) },
-    ]);
-  }
-
   if (customer === null) {
     return (
       <View className="flex-1">
@@ -154,7 +145,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
           orders={orders}
           onPressOrder={goToOrder}
           onAddOrder={handleAddOrder}
-          onArchiveOrder={handleArchiveOrder}
+          onArchiveOrder={(orderId) => requestArchiveOrder(orderId)}
           onDeleteOrder={(orderId) => requestDeleteOrder(orderId)}
         />
       </ScrollView>

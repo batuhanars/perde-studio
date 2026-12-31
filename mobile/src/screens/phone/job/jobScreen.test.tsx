@@ -208,6 +208,31 @@ it('iş onayla iptal edilir ve geri alınır; salt okunur hesapta düğme yoktur
   expect(job().cancelledAt).toBeNull();
 });
 
+it('arşivle listeye döner; arşivdeki iş geri alınır ya da silinir', () => {
+  seed();
+  render();
+  expect(buttons('Kalıcı Olarak Sil')).toEqual([]);
+  press('İşi Arşivle');
+  expect(job().archivedAt).toBeNull();
+  answer('Arşivle');
+  expect(job().archivedAt).not.toBeNull();
+  expect(mockRouter.back).toHaveBeenCalledTimes(1);
+
+  for (const label of ['İşi Arşivle', 'İşi İptal Et', '+ Kalem Ekle']) expect(buttons(label)).toEqual([]);
+  press('Arşivden Çıkar');
+  expect(job().archivedAt).toBeNull();
+
+  ms().archiveOrders([job().id], '2026-12-31T09:00:00.000Z');
+  act(() => tree.unmount());
+  const id = job().id;
+  act(() => { tree = create(<JobScreen order={job()} />); });
+  press('Kalıcı Olarak Sil');
+  expect(ms().orders).toHaveLength(1);
+  answer('Sil');
+  expect(ms().orders.some((order) => order.id === id)).toBe(false);
+  expect(mockRouter.back).toHaveBeenCalledTimes(2);
+});
+
 describe('aksesuar ve iş notu', () => {
   const byHint = (hint: string) => tree.root.findAll((node: Node) => node.props.accessibilityHint === hint && typeof node.props.onPress === 'function');
   const inputs = () => tree.root.findAll((node: Node) => typeof node.props.onChangeText === 'function' && typeof (node as unknown as { type: unknown }).type === 'string');

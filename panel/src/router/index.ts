@@ -30,6 +30,10 @@ const settingsViews = {
   full: lazyView(() => import('@/views/settings/SettingsView.vue')),
   light: lazyView(() => import('@/views/light/SettingsView.vue')),
 }
+const archiveViews = {
+  full: lazyView(() => import('@/views/records/ArchiveView.vue')),
+  light: lazyView(() => import('@/views/light/ArchiveView.vue')),
+}
 const catalogViews = {
   full: lazyView(() => import('@/views/catalog/CatalogView.vue')),
   light: lazyView(() => import('@/views/light/CatalogView.vue')),
@@ -292,8 +296,14 @@ const router = createRouter({
         {
           path: 'archive',
           name: 'archive',
-          component: () => import('@/views/records/ArchiveView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.archive' },
+          component: switchedView(archiveViews),
+          meta: {
+            light: 'bare',
+            views: archiveViews,
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.archive',
+          },
         },
         {
           path: 'catalog',

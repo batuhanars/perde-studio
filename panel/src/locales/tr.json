@@ -2249,6 +2249,11 @@
       "other": "Diğer",
       "deliveries": "Yaklaşan Teslimler"
     },
+    "archive": {
+      "noJobs": "Arşivde iş yok.",
+      "noCustomers": "Arşivde müşteri yok.",
+      "noMatch": "Bu aramaya uyan kayıt yok."
+    },
     "jobs": {
       "search": "Ad, telefon veya iş numarası ara",
       "empty": "Bu aramaya uyan iş yok.",
@@ -2265,6 +2270,8 @@
       "clearDelivery": "Teslim tarihini temizle",
       "daysLeft": "{count} gün kaldı",
       "accessories": "Aksesuarlar",
+      "archive": "İşi Arşivle",
+      "removeForever": "Kalıcı Olarak Sil",
       "addItem": "Kalem Ekle",
       "noPrice": "Fiyat girilmedi",
       "addNote": "Not Ekle",

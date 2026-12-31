@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  Archive,
   BookOpen,
   Bell,
   FileText,
@@ -109,6 +110,7 @@ async function logout(): Promise<void> {
         :value="values.contract"
         :to="{ name: 'settings-contract' }"
       />
+      <SettingsRow :icon="Archive" :label="t('nav.archive')" :to="{ name: 'archive' }" />
     </SettingsGroup>
 
     <SettingsGroup :title="t('light.settings.app')">

@@ -3140,4 +3140,6 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] TK4: tablette ilk kurulum (TK3'ten önce, 1.0.44 AAB'sine girer)
 - [x] TK3a: panelin telefon görünümünde (iPhone) Ayarlar, Katalog, Pile Pay ve Türler
 - [x] TK3b: panelin telefon görünümünde ilk kurulum ve Başlangıç kartı
+- [x] Telefonda (Android + panel) iskonto, kapora, aksesuar, iş notu, iş iptali, kendi onay kutumuz (1.0.45)
+- [x] Telefonda (Android + panel) Arşiv: arşivle, geri al, kalıcı sil (1.0.46)
 - [ ] Telefonda Arşiv (1.0.44'ten sonraki sürüm; contract yazılacak)
