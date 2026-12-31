@@ -153,6 +153,7 @@ declare global {
   const useAdminSupportActions: typeof import('./composables/useSupport').useAdminSupportActions
   const useAdminSupportList: typeof import('./composables/useSupport').useAdminSupportList
   const useAdminSupportThread: typeof import('./composables/useSupport').useAdminSupportThread
+  const useAfterOverlay: typeof import('./composables/useOverlayBack').useAfterOverlay
   const useAnimate: typeof import('@vueuse/core').useAnimate
   const useAnnouncementRecipients: typeof import('./composables/useSupport').useAnnouncementRecipients
   const useAnnouncements: typeof import('./composables/useSupport').useAnnouncements
@@ -627,6 +628,7 @@ declare module 'vue' {
     readonly useAdminSupportActions: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportActions']>
     readonly useAdminSupportList: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportList']>
     readonly useAdminSupportThread: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportThread']>
+    readonly useAfterOverlay: UnwrapRef<typeof import('./composables/useOverlayBack')['useAfterOverlay']>
     readonly useAnimate: UnwrapRef<typeof import('@vueuse/core')['useAnimate']>
     readonly useAnnouncementRecipients: UnwrapRef<typeof import('./composables/useSupport')['useAnnouncementRecipients']>
     readonly useAnnouncements: UnwrapRef<typeof import('./composables/useSupport')['useAnnouncements']>

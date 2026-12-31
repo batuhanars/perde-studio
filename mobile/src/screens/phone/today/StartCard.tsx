@@ -15,7 +15,7 @@ export function StartCard({ card, onClose }: { card: StartCardState; onClose: ()
       <View className="gap-3 rounded-[14px] border border-primary-border bg-white p-4">
         <View className="gap-1">
           <AppText className="font-sans-bold text-[16px]">Kurulum tamam</AppText>
-          <AppText variant="subtitle">Katalog ve fiyat ayarları sağ üstteki dişlide, Ayarlar&apos;da.</AppText>
+          <AppText variant="subtitle">Katalog, pile ve kumaş payı sağ üstteki dişlide, Ayarlar&apos;da.</AppText>
         </View>
         <PhoneButton label="Kapat" tone="outline" onPress={onClose} />
       </View>

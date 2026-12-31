@@ -3,6 +3,26 @@ const OVERLAY_SELECTOR = ['dialog', 'alertdialog', 'menu', 'listbox']
   .join(',')
 
 /**
+ * Pencere kapanıp geçmiş kaydı silinince çalıştırır. Kapanan pencerenin ardından hemen geri gidilirse o geri yalnız
+ * pencerenin kaydını tüketir ve sayfa yerinde kalır.
+ */
+export function useAfterOverlay(): (run: () => void) => void {
+  const router = useRouter()
+  let stop: (() => void) | null = null
+  onScopeDispose(() => stop?.())
+  return (run) => {
+    if (window.history.state?.overlay !== true) return run()
+    stop?.()
+    stop = router.afterEach(() => {
+      if (window.history.state?.overlay === true) return
+      stop?.()
+      stop = null
+      void nextTick(run)
+    })
+  }
+}
+
+/**
  * Android geri / iPhone kaydırma: açık pencere (alttan açılan, onay, menü) önce kapanır, sayfa değişmez. Pencere
  * açılınca geçmişe aynı adresli bir kayıt eklenir; geri gelince en üst pencereye Esc gönderilir (kapanış her pencerenin
  * kendi yolundan geçer: tutuş bırakılır). Tek yerden, sade yerleşimdeki bütün pencereler için.

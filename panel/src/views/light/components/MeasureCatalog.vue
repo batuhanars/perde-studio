@@ -15,6 +15,7 @@ const { canWrite } = useOwnerWrite()
 const companyData = useCompanyData()
 const scope = computed(() => pricingCatalogScope(props.layer))
 const formOpen = ref(false)
+const afterOverlay = useAfterOverlay()
 
 const all = computed(() =>
   searchFabrics(props.catalog.fabrics, '', scope.value.fabricUnits, scope.value.category),
@@ -49,7 +50,7 @@ const all = computed(() =>
       :initial-category="scope.category"
       :existing="catalog.fabrics"
       :brands="companyData.data.value?.brands ?? []"
-      @saved="(fabric) => emit('pick', fabric.id)"
+      @saved="(fabric) => afterOverlay(() => emit('pick', fabric.id))"
     />
   </div>
 </template>

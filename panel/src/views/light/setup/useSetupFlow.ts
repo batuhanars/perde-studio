@@ -8,7 +8,6 @@ import { pleatTypeWriteEntries } from '@shared/sync/catalogSettingsWrite'
 import { settingsWriteEntries } from '@shared/sync/settingsWrite'
 import type { LocalRowEntry } from '@shared/sync/pushPayload'
 import { fabricEntries } from '@/lib/fabricEntries'
-import { notifySuccess } from '@/lib/notify'
 
 /**
  * Kurulum akışı: adım, taslaklar ve "Devam"ın sunucuya kaydetmesi. Sıra ve kural Android'deki gibi: her "Devam"
@@ -82,8 +81,11 @@ export function useSetupFlow(data: () => PersistedState) {
     return true
   }
 
-  /** `false`: kaydedilemedi; hata sayfada durur, yazılan kaybolmaz. */
-  async function push(entries: readonly LocalRowEntry[], message: string): Promise<boolean> {
+  /**
+   * `false`: kaydedilemedi; hata sayfada durur, yazılan kaybolmaz. Başarı bildirimi yok: telefonda sayfanın
+   * başlığını örter, kaydedildiğini ilerleyen sayfa ve eklenen pile gösterir.
+   */
+  async function push(entries: readonly LocalRowEntry[]): Promise<boolean> {
     busy.value = true
     try {
       await write.mutateAsync(entries)
@@ -92,7 +94,6 @@ export function useSetupFlow(data: () => PersistedState) {
     } finally {
       busy.value = false
     }
-    notifySuccess(t(message))
     return true
   }
 
@@ -103,7 +104,7 @@ export function useSetupFlow(data: () => PersistedState) {
       ruleError.value = outcome.error
       return false
     }
-    if (!(await push(pleatTypeWriteEntries(outcome.pleat), 'feedback.pleatAdded'))) return false
+    if (!(await push(pleatTypeWriteEntries(outcome.pleat)))) return false
     pleat.name = ''
     pleat.ratio = ''
     return true
@@ -115,7 +116,7 @@ export function useSetupFlow(data: () => PersistedState) {
     if (!result.ok) return false
     if (!result.changed) return true
     const next = { ...settings, fabricAllowanceCm: result.value }
-    return push(settingsWriteEntries(next, settings), 'feedback.settingsSaved')
+    return push(settingsWriteEntries(next, settings))
   }
 
   async function saveProduct(): Promise<boolean> {
@@ -127,7 +128,7 @@ export function useSetupFlow(data: () => PersistedState) {
       ruleError.value = t(`catalog.errors.${outcome.reason}`)
       return false
     }
-    return push(outcome.entries, 'feedback.productAdded')
+    return push(outcome.entries)
   }
 
   /** "Devam": yazılanı kaydeder, sonra ilerler. */
