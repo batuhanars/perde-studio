@@ -1,6 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef } from 'react';
-import { BackHandler, Keyboard, Pressable, ScrollView, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardReveal } from '../../../components/shared/useKeyboardReveal';
@@ -9,14 +8,12 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCatalogStore } from '../../../store/catalogStore';
 import { TOUCH, withBottomInset } from '../../../theme/layout';
 import { exampleBill } from '../../setup/setupExample';
-import { useSetup } from '../../setup/useSetup';
 import { useSetupFlow } from '../../setup/useSetupFlow';
+import { QUESTION_STEPS, useSetupScreen } from '../../setup/useSetupScreen';
 import { PhoneButton } from '../PhoneButton';
 import { AllowanceStep, PleatStep, ProductStep } from './SetupSteps';
 import { SetupResult } from './SetupResult';
 import { SetupWelcome } from './SetupWelcome';
-
-const QUESTION_STEPS = ['pleat', 'allowance', 'product'] as const;
 
 /** Geri, üç parçalı ilerleme ve "Sonra". */
 function StepHeader({ index, onBack, onLater }: { index: number; onBack: () => void; onLater: () => void }) {
@@ -55,38 +52,9 @@ export function PhoneSetupScreen() {
   const { bottom } = useSafeAreaInsets();
   const { keyboardHeight, scrollProps } = useKeyboardReveal();
   const flow = useSetupFlow();
-  const { dismiss } = useSetup();
-  const scrollRef = scrollProps.ref;
   const { step } = flow;
+  const { index, leave, close } = useSetupScreen(flow, scrollProps.ref);
 
-  useEffect(() => {
-    Keyboard.dismiss(); // önceki sorunun klavyesi yeni sayfayı örtmesin
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [step, scrollRef]);
-
-  /** Kapanış: bu cihazda bu üyeye bir daha açılmaz. */
-  function leave(then: () => void) {
-    dismiss();
-    then();
-  }
-  const close = () => leave(() => router.back());
-
-  // Android geri tuşu önceki soruya döner; ilk sayfada "Şimdi Değil" demektir.
-  const back = useRef(() => {});
-  back.current = () => {
-    if (!flow.back()) close();
-  };
-  useFocusEffect(
-    useCallback(() => {
-      const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-        back.current();
-        return true;
-      });
-      return () => subscription.remove();
-    }, [])
-  );
-
-  const index = QUESTION_STEPS.indexOf(step as (typeof QUESTION_STEPS)[number]) + 1;
   const complete = useCatalogStore((state) => exampleBill(state.fabrics, state.pleatTypes, state.settings).complete);
 
   return (

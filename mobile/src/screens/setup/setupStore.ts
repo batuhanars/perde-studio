@@ -37,10 +37,17 @@ interface SetupStore {
   records: Records | null;
   load: () => void;
   patch: (member: string, change: Partial<SetupRecord>) => void;
+  /** Kurulumun "Yeni Müşteri" düğmesi: Müşteriler ekranı kutuyu açıp isteği siler. Cihaza yazılmaz. */
+  newCustomerRequested: boolean;
+  requestNewCustomer: () => void;
+  clearNewCustomerRequest: () => void;
 }
 
 export const useSetupStore = create<SetupStore>((set, get) => ({
   records: null,
+  newCustomerRequested: false,
+  requestNewCustomer: () => set({ newCustomerRequested: true }),
+  clearNewCustomerRequest: () => set({ newCustomerRequested: false }),
   load: () => {
     if (get().records === null) set({ records: read() });
   },

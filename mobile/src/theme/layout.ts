@@ -90,9 +90,18 @@ export const LAYOUT = {
   signatureModal: { ratio: 0.94, min: 300, max: 1180 } satisfies RegionRule,
   /** Ölçü ekranından açılan Katalog kutusu (Teslim K4): tam ekrana yakın, aynı genişlik mantığı. */
   catalogModal: { ratio: 0.94, min: 300, max: 1180 } satisfies RegionRule,
+  /** Tablet ilk kurulumunun sol paneli (resim ve örnek hesap): ekranın bu oranı. */
+  setupPicture: { ratio: 0.44 } satisfies RegionRule,
   /** Sözleşme ekranının sağ "İMZA" paneli (S-e): Sipariş Özeti kartıyla aynı mantık. */
   contractPanel: { ratio: 0.28, min: 280, max: 400 } satisfies RegionRule,
 } as const;
+
+/**
+ * Tablet ilk kurulumunda sol panelin boyu (dp) daraldıkça (klavye açık) önce resim, sonra çubuklar kalkar;
+ * "Tutar" hep görünür. Çubuklar da kalkınca hesap satırları sıkışır.
+ */
+export const SETUP_PICTURE_MIN_HEIGHT = 440;
+export const SETUP_BARS_MIN_HEIGHT = 340;
 
 /**
  * Telefonda eklenen pencerenin tuvaldeki yeri bu kutu genişliğine göre hesaplanır (AT1 §6): telefonun

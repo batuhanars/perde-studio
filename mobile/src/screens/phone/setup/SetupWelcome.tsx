@@ -2,9 +2,8 @@ import { View } from 'react-native';
 
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
-import { useAuthStore } from '../../../store/authStore';
-import { useCatalogStore } from '../../../store/catalogStore';
-import { CurtainPicture } from './SetupPictures';
+import { CurtainPicture } from '../../setup/SetupPictures';
+import { useSetupShopName } from '../../setup/useSetupScreen';
 
 const QUESTIONS = [
   { icon: 'straighten', label: 'Pile katsayınız' },
@@ -13,9 +12,7 @@ const QUESTIONS = [
 ] as const;
 
 export function SetupWelcome() {
-  const shopName = useCatalogStore((state) => state.settings.shopName);
-  const companyName = useAuthStore((state) => state.status?.companyName ?? null);
-  const name = shopName ?? companyName;
+  const name = useSetupShopName();
   return (
     <>
       <View className="-mx-4 -mt-4 bg-primary py-6">

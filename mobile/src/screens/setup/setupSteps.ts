@@ -1,8 +1,9 @@
 import { validatePleatType } from '@shared/domain/catalog';
-import { parseNum } from '@shared/domain/measurement';
+import { parseMoney, parseNum } from '@shared/domain/measurement';
 import { MESSAGES, PHONE_MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { useCatalogStore } from '../../store/catalogStore';
+import type { ExampleDraft } from './setupExample';
 
 /**
  * Kurulum adımlarının sırası ve kaydetme kuralı. Her "Devam" hemen yazar; geri dönülünce kayıtlı olan görünür,
@@ -45,4 +46,29 @@ export function saveAllowanceText(text: string): void {
   const value = parseNum(text);
   if (value === null) return;
   withCatalogMessage('settings', PHONE_MESSAGES.allowanceSaved, () => useCatalogStore.getState().setFabricAllowance(value));
+}
+
+/** Örnek hesaba giren taslak: yalnız açık adımın geçerli yazılanı; okunamayan alan eksik sayılır. */
+export function exampleDraft(input: {
+  step: SetupStep;
+  pleat: PleatDraft;
+  allowance: string;
+  /** `null`: ürün zaten kayıtlı, taslak hesaba girmez. */
+  product: { category: 'fabric' | 'mechanical'; brand: string; model: string; color: string; priceText: string } | null;
+}): ExampleDraft {
+  if (input.step === 'pleat') {
+    const ratio = parseNum(input.pleat.ratio);
+    return ratio !== null && ratio > 0 ? { pleat: { name: input.pleat.name.trim(), ratio } } : {};
+  }
+  if (input.step === 'allowance') {
+    const allowance = parseNum(input.allowance);
+    return { allowanceCm: allowance !== null && allowance >= 0 ? allowance : null };
+  }
+  if (input.step === 'product' && input.product !== null) {
+    const { category, brand, model, color, priceText } = input.product;
+    return {
+      product: { category, brand, model, color, unit: category === 'mechanical' ? 'm2' : 'mt', unitPrice: parseMoney(priceText) },
+    };
+  }
+  return {};
 }

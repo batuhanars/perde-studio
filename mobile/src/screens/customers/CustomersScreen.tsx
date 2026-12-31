@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import type { DateRange } from '@shared/domain/archiveSearch';
@@ -10,6 +10,9 @@ import { activeOrders } from '@shared/domain/order';
 import { AddButton } from '../../components/shared/AddButton';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useSyncMode } from '../../store/syncMode';
+import { useSetupStore } from '../setup/setupStore';
+import { useSetup } from '../setup/useSetup';
+import { useSetupAutoOpen } from '../setup/useSetupAutoOpen';
 import { TOUCH } from '../../theme/layout';
 import { ScreenTopBar } from '../shell/ScreenTopBar';
 import { BackupReminderBar } from './components/BackupReminderBar';
@@ -17,6 +20,7 @@ import { CustomerSearchBar } from './components/CustomerSearchBar';
 import { EmptyCustomersState } from './components/EmptyCustomersState';
 import { NewCustomerBox } from './components/NewCustomerBox';
 import { SearchResultsList } from './components/SearchResultsList';
+import { SetupStartCard } from './components/SetupStartCard';
 import { SyncReminderBar } from './components/SyncReminderBar';
 import { useArchiveSearch } from './useArchiveSearch';
 
@@ -53,6 +57,16 @@ export function CustomersScreen() {
   const [status, setStatus] = useState<CustomerStatusFilter>('all');
   const [dateRange, setDateRange] = useState<DateRange | null>(null);
   const [newCustomerOpen, setNewCustomerOpen] = useState(false);
+  const setup = useSetup();
+  useSetupAutoOpen(setup.shouldOpen, '/customers');
+  const newCustomerRequested = useSetupStore((state) => state.newCustomerRequested);
+
+  // İlk kurulumun "Yeni Müşteri" düğmesi kutuyu açtırır.
+  useEffect(() => {
+    if (!newCustomerRequested) return;
+    useSetupStore.getState().clearNewCustomerRequest();
+    setNewCustomerOpen(true);
+  }, [newCustomerRequested]);
 
   // Arama/süzme `searchArchive`te (saf, testli); kanca onu bir kez `useMemo` ile çağırır (Arşiv Arama A-g).
   const { customers: allCustomers, orders: allOrders, result } = useArchiveSearch(filter, deferredQuery, dateRange, status);
@@ -79,6 +93,7 @@ export function CustomersScreen() {
     <View className="flex-1">
       <ScreenTopBar title="Müşteriler" />
       {syncMode ? <SyncReminderBar /> : <BackupReminderBar />}
+      {setup.cardVisible && <SetupStartCard card={setup.card} onClose={setup.closeCard} onNewCustomer={openNewCustomer} />}
 
       {emptyMessage !== null ? (
         <EmptyCustomersState message={emptyMessage} onAddCustomer={openNewCustomer} />

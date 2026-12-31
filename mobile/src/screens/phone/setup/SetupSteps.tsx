@@ -1,20 +1,13 @@
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { fabricPriceUnitText } from '@shared/domain/pricingPanel';
-import { fabricUnitLabel, validatePleatType } from '@shared/domain/catalog';
 import { formatMeasurement, parseNum } from '@shared/domain/measurement';
 import { AppText } from '../../../components/ui/AppText';
-import { useFieldChain } from '../../../components/shared/useFieldChain';
-import { placeholder } from '../../../lib/placeholder';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { TOUCH } from '../../../theme/layout';
+import { AllowanceField, PleatFields, ProductFields } from '../../setup/SetupFields';
 import { firstPleat } from '../../setup/setupExample';
-import { isPleatDraftEmpty } from '../../setup/setupSteps';
-import { productUnit, type useSetupFlow } from '../../setup/useSetupFlow';
-import { ProductChip } from '../measure/product/ProductChip';
-import { PhoneButton } from '../PhoneButton';
-import { PhoneTextField } from '../PhoneTextField';
-import { CurtainPicture, FabricBars } from './SetupPictures';
+import { CurtainPicture, FabricBars } from '../../setup/SetupPictures';
+import type { useSetupFlow } from '../../setup/useSetupFlow';
 
 type Flow = ReturnType<typeof useSetupFlow>;
 
@@ -28,13 +21,11 @@ function Question({ title, children }: { title: string; children: string }) {
 }
 
 export function PleatStep({ flow }: { flow: Flow }) {
-  const chain = useFieldChain(2);
   const pleatTypes = useCatalogStore((state) => state.pleatTypes);
   const saved = pleatTypes.filter((pleat) => pleat.archivedAt === null);
   const parsed = parseNum(flow.pleat.ratio);
   const typed = parsed !== null && parsed > 0 ? parsed : null;
   const ratio = typed ?? saved[saved.length - 1]?.ratio ?? null;
-  const valid = !isPleatDraftEmpty(flow.pleat) && validatePleatType(flow.pleat.name, flow.pleat.ratio, pleatTypes).ok;
 
   return (
     <>
@@ -49,21 +40,7 @@ export function PleatStep({ flow }: { flow: Flow }) {
           <AppText className="font-num-semibold text-[15px]">{`${formatMeasurement(pleat.ratio)} kat`}</AppText>
         </View>
       ))}
-      <View className="flex-row gap-2">
-        <View className="flex-1">
-          <PhoneTextField {...chain.field(0)} label="Pile adı" value={flow.pleat.name} onChangeText={(name) => flow.setPleat({ ...flow.pleat, name })} {...placeholder('Pile adı')} />
-        </View>
-        <View className="w-28">
-          <PhoneTextField
-            {...chain.field(1)}
-            label="Katsayı"
-            value={flow.pleat.ratio}
-            onChangeText={(value) => flow.setPleat({ ...flow.pleat, ratio: value })}
-            keyboardType="decimal-pad"
-          />
-        </View>
-      </View>
-      <PhoneButton label="Bir Pile Daha Ekle" tone="dashed" disabled={!valid} onPress={flow.addPleat} />
+      <PleatFields flow={flow} />
     </>
   );
 }
@@ -76,28 +53,13 @@ export function AllowanceStep({ flow }: { flow: Flow }) {
       <Question title="Kesimde ne kadar pay bırakıyorsunuz?">
         Kenar dikişi ve kesim için eklediğiniz toplam kumaş. Her tül ve fona bir kez eklenir. Pay bırakmıyorsanız 0 yazın.
       </Question>
-      <View className="gap-1.5">
-        <AppText variant="label">Kumaş payı</AppText>
-        <View className="flex-row items-center gap-2">
-          <TextInput
-            allowFontScaling={false}
-            accessibilityLabel="Kumaş payı"
-            value={flow.allowance}
-            onChangeText={flow.setAllowance}
-            keyboardType="decimal-pad"
-            className="flex-1 rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text"
-            style={{ height: TOUCH.fieldHeight }}
-          />
-          <AppText variant="subtitle">cm</AppText>
-        </View>
-      </View>
+      <AllowanceField flow={flow} />
     </>
   );
 }
 
 export function ProductStep({ flow }: { flow: Flow }) {
-  const { product, savedProduct, setProduct } = flow;
-  const chain = useFieldChain(4);
+  const { savedProduct } = flow;
   return (
     <>
       <Question title="En çok sattığınız bir ürünü ekleyin">
@@ -112,26 +74,7 @@ export function ProductStep({ flow }: { flow: Flow }) {
           <AppText className="font-num-semibold text-[15px]">{fabricPriceUnitText(savedProduct)}</AppText>
         </View>
       ) : (
-        <>
-          <View className="gap-1.5">
-            <AppText variant="label">Grup</AppText>
-            <View className="flex-row gap-2">
-              <ProductChip label="Kumaş" on={product.category === 'fabric'} onPress={() => setProduct({ category: 'fabric' })} />
-              <ProductChip label="Mekanik" on={product.category === 'mechanical'} onPress={() => setProduct({ category: 'mechanical' })} />
-            </View>
-          </View>
-          <PhoneTextField {...chain.field(0)} label="Marka" value={product.brand} onChangeText={(brand) => setProduct({ brand })} />
-          <PhoneTextField {...chain.field(1)} label="Model" value={product.model} onChangeText={(model) => setProduct({ model })} />
-          <PhoneTextField {...chain.field(2)} label="Renk (isteğe bağlı)" value={product.color} onChangeText={(color) => setProduct({ color })} {...placeholder('Örn. Ekru')} />
-          <PhoneTextField
-            {...chain.field(3)}
-            label={`Birim fiyat (TL / ${fabricUnitLabel(productUnit(product.category))})`}
-            value={product.priceText}
-            onChangeText={(priceText) => setProduct({ priceText })}
-            keyboardType="decimal-pad"
-          />
-          {flow.error !== null && <AppText className="text-danger-fg">{flow.error}</AppText>}
-        </>
+        <ProductFields flow={flow} />
       )}
     </>
   );
