@@ -25,7 +25,7 @@ const props = defineProps<{
   /** Arşiv ya da silme sürüyor. */
   recordBusy: boolean
 }>()
-defineEmits<{ archive: []; restore: []; remove: [] }>()
+defineEmits<{ archive: []; restore: [] }>()
 
 // Tek düzenleme/tutuş örneği: ödeme ve ürün durumu aynı `edit`i kullanır.
 const edit = useOrderEdit(() => props.order)
@@ -97,17 +97,11 @@ const canUnlock = computed(
     <JobAccessories :order="order" :edit="edit" :writable="writable" />
     <JobNote :order="order" :edit="edit" :writable="writable" />
     <!-- Yanlışlıkla basılmasın diye en altta, üstündeki bölümden ayrı durur (sahibi, 2026-12-31). -->
-    <div v-if="canWrite" class="space-y-3 pt-6 [&>button]:h-12 [&>button]:w-full">
-      <Button
-        v-if="order.archivedAt"
-        variant="outline"
-        class="text-destructive"
-        :disabled="recordBusy"
-        @click="$emit('remove')"
-      >
-        {{ $t('light.job.removeForever') }}
-      </Button>
-      <Button v-else variant="outline" :disabled="recordBusy" @click="$emit('archive')">
+    <div
+      v-if="canWrite && !order.archivedAt"
+      class="space-y-3 pt-6 [&>button]:h-12 [&>button]:w-full"
+    >
+      <Button variant="outline" :disabled="recordBusy" @click="$emit('archive')">
         {{ $t('light.job.archive') }}
       </Button>
       <div

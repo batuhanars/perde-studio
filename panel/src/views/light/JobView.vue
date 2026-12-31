@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Trash2 } from 'lucide-vue-next'
 import { formatOrderDate, formatOrderNumber, type Order } from '@shared/domain/order'
 import JobContent from './components/JobContent.vue'
 import LightHeader from './components/LightHeader.vue'
@@ -9,6 +10,7 @@ const { t } = useI18n()
 const companyData = useCompanyData()
 const { messageFor } = useErrorMessage()
 
+const { canWrite } = useOwnerWrite()
 const actions = useRecordActions()
 const goBack = useGoBack()
 const afterOverlay = useAfterOverlay()
@@ -30,7 +32,8 @@ async function archive(target: Order): Promise<void> {
   if (await actions.archiveOrder(target)) afterOverlay(() => goBack({ name: 'jobs' }))
 }
 async function remove(target: Order): Promise<void> {
-  if (await actions.deleteOrder(target)) afterOverlay(() => goBack({ name: 'archive' }))
+  const list = { name: target.archivedAt ? 'archive' : 'jobs' }
+  if (await actions.deleteOrder(target)) afterOverlay(() => goBack(list))
 }
 </script>
 
@@ -40,7 +43,20 @@ async function remove(target: Order): Promise<void> {
       :title="order ? (customer?.name ?? '—') : t('records.order.crumb')"
       :subtitle="subtitle"
       :back="{ name: 'jobs' }"
-    />
+      :title-to="customer ? { name: 'customer', params: { id: customer.id } } : undefined"
+    >
+      <Button
+        v-if="order && canWrite"
+        variant="destructive-outline"
+        size="icon"
+        class="size-11"
+        :disabled="actions.busy.value"
+        :aria-label="t('light.job.remove')"
+        @click="remove(order)"
+      >
+        <Trash2 aria-hidden="true" />
+      </Button>
+    </LightHeader>
     <div class="p-4">
       <QueryState
         skeleton="rows"
@@ -61,7 +77,6 @@ async function remove(target: Order): Promise<void> {
           :record-busy="actions.busy.value"
           @archive="archive(order)"
           @restore="actions.unarchiveOrder(order)"
-          @remove="remove(order)"
         />
       </QueryState>
     </div>

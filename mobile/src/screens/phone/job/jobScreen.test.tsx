@@ -211,7 +211,6 @@ it('iş onayla iptal edilir ve geri alınır; salt okunur hesapta düğme yoktur
 it('arşivle listeye döner; arşivdeki iş geri alınır ya da silinir', () => {
   seed();
   render();
-  expect(buttons('Kalıcı Olarak Sil')).toEqual([]);
   press('İşi Arşivle');
   expect(job().archivedAt).toBeNull();
   answer('Arşivle');
@@ -226,7 +225,7 @@ it('arşivle listeye döner; arşivdeki iş geri alınır ya da silinir', () => 
   act(() => tree.unmount());
   const id = job().id;
   act(() => { tree = create(<JobScreen order={job()} />); });
-  press('Kalıcı Olarak Sil');
+  press('İşi Sil');
   expect(ms().orders).toHaveLength(1);
   answer('Sil');
   expect(ms().orders.some((order) => order.id === id)).toBe(false);

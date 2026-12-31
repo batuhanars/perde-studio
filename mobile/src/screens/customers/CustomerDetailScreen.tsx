@@ -2,16 +2,11 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { AppAlert } from '../../store/alertStore';
-import { MESSAGES, ORDER_MESSAGES } from '../../lib/messages';
-import { withCustomerMessage, withOrderMessage } from '../../store/actionMessages';
 import { AppText } from '../../components/ui/AppText';
 import { activeOrders } from '@shared/domain/order';
-import { archiveCustomerMessage } from '@shared/domain/recordActions';
-import { archiveCustomer } from '../../store/archiveCustomer';
 import { useCustomerStore } from '../../store/customerStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { requestArchiveOrder } from '../archive/archiveFlow';
+import { requestArchiveCustomer, requestArchiveOrder } from '../archive/archiveFlow';
 import { requestDeleteCustomer, requestDeleteOrder } from '../archive/deleteFlow';
 import { CustomerDetailTopBar } from './components/CustomerDetailTopBar';
 import { CustomerInfoCard } from './components/CustomerInfoCard';
@@ -99,22 +94,6 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
     router.push(`/orders/${orderId}/summary`);
   }
 
-  function handleArchiveCustomer() {
-    if (customer === null) return;
-    // İki adımlı onay (Kalıcılık contract §6c); "Geri alınamaz" YAZILMAZ —
-    // arşivleme geri alınabilir (§13/4).
-    AppAlert.alert('Müşteri arşivlensin mi?', archiveCustomerMessage(customer.name, orders.length), [
-      { text: 'Vazgeç', style: 'cancel' },
-      {
-        text: 'Arşivle',
-        onPress: () => {
-          withCustomerMessage(MESSAGES.customerArchived, () => archiveCustomer(customer.id));
-          router.back();
-        },
-      },
-    ]);
-  }
-
   if (customer === null) {
     return (
       <View className="flex-1">
@@ -137,7 +116,7 @@ export function CustomerDetailScreen({ customerId }: CustomerDetailScreenProps) 
         <CustomerInfoCard
           customer={customer}
           onEdit={() => setEditOpen(true)}
-          onArchive={handleArchiveCustomer}
+          onArchive={() => requestArchiveCustomer(customer.id, goBack)}
           onDelete={() => requestDeleteCustomer(customer.id, goBack)}
         />
         <CustomerOrdersSection

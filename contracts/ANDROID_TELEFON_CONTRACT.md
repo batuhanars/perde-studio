@@ -296,3 +296,9 @@ Kural, kayıt ve PDF tabletteki gibi: `shared/domain/contract`, `signature`, `si
 
 ## 8. Çalışma kuralı
 Dev push etmez, canlıya bağlanmaz, `.env*` dosyalarına dokunmaz, contract dışı ihtiyaçta durur. Denetim, cihaz denemesi ve push PM'de.
+
+## 9. Müşteri sayfası ve iş silme (sahibi onayı, 2026-12-31)
+- Ayrı sekme yok. Müşteri sayfası iki yerden açılır: iş sayfasında müşteri adı, Ayarlar > Müşteriler. Rotalar `/jobs/customers` ve `/jobs/customers/:id`.
+- Sayfada bilgiler, Ara / WhatsApp / Yol Tarifi, müşterinin işleri, Yeni İş; başlıkta Düzenle ve Sil, altta Müşteriyi Arşivle.
+- İş silme iş sayfasının başlığındaki çöp kutusudur (arşivdeki işte de). Kaydırarak silme yok. Salt okunurda bu düğmeler çıkmaz.
+- Yeni İş'te müşteriye dokunmak eskisi gibi iş açma onayını getirir.

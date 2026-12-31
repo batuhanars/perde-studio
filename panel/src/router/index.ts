@@ -9,6 +9,14 @@ const homeViews = {
   full: lazyView(() => import('@/views/home/HomeView.vue')),
   light: lazyView(() => import('@/views/light/TodayView.vue')),
 }
+const customersViews = {
+  full: lazyView(() => import('@/views/records/CustomersView.vue')),
+  light: lazyView(() => import('@/views/light/CustomersView.vue')),
+}
+const customerViews = {
+  full: lazyView(() => import('@/views/records/CustomerDetailView.vue')),
+  light: lazyView(() => import('@/views/light/CustomerView.vue')),
+}
 const orderViews = {
   full: lazyView(() => import('@/views/records/OrderDetailView.vue')),
   light: lazyView(() => import('@/views/light/JobView.vue')),
@@ -161,14 +169,22 @@ const router = createRouter({
         {
           path: 'customers',
           name: 'customers',
-          component: () => import('@/views/records/CustomersView.vue'),
-          meta: { requiresAuth: true, companyOnly: true, titleKey: 'nav.customers' },
+          component: switchedView(customersViews),
+          meta: {
+            light: 'bare',
+            views: customersViews,
+            requiresAuth: true,
+            companyOnly: true,
+            titleKey: 'nav.customers',
+          },
         },
         {
           path: 'customers/:id',
           name: 'customer',
-          component: () => import('@/views/records/CustomerDetailView.vue'),
+          component: switchedView(customerViews),
           meta: {
+            light: 'bare',
+            views: customerViews,
             requiresAuth: true,
             companyOnly: true,
             titleKey: 'records.detail.crumb',

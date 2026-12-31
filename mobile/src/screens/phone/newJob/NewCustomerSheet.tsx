@@ -14,20 +14,31 @@ export interface NewCustomerInput {
 }
 
 interface NewCustomerSheetProps {
+  /** Verilmezse "Yeni Müşteri"; düzenlemede "Müşteri Bilgileri". */
+  title?: string;
   initialName: string;
   initialPhone: string;
+  initialAddress?: string;
   onClose: () => void;
   submitLabel: string;
   onSubmit: (input: NewCustomerInput) => void;
 }
 
-export function NewCustomerSheet({ initialName, initialPhone, submitLabel, onClose, onSubmit }: NewCustomerSheetProps) {
+export function NewCustomerSheet({
+  title = 'Yeni Müşteri',
+  initialName,
+  initialPhone,
+  initialAddress = '',
+  submitLabel,
+  onClose,
+  onSubmit,
+}: NewCustomerSheetProps) {
   const [name, setName] = useState(initialName);
   const [phone, setPhone] = useState(initialPhone);
-  const [address, setAddress] = useState('');
+  const [address, setAddress] = useState(initialAddress);
 
   return (
-    <BottomSheet title="Yeni Müşteri" onClose={onClose}>
+    <BottomSheet title={title} onClose={onClose}>
       <AppText variant="subtitle">Ad ve telefon zorunludur. Adresi sonra da girebilirsiniz.</AppText>
       <PhoneTextField label="Ad Soyad" value={name} onChangeText={setName} {...placeholder('Örn. Ayşe Yılmaz')} autoCapitalize="words" />
       <PhoneTextField label="Telefon" value={phone} onChangeText={setPhone} {...placeholder('Örn. 0532 000 00 00')} keyboardType="phone-pad" />

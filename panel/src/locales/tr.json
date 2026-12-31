@@ -2139,6 +2139,13 @@
     "openMeasure": "Ölçüyü Aç"
   },
   "light": {
+    "customers": {
+      "none": "Henüz müşteri yok.",
+      "noMatch": "Bu aramaya uyan müşteri yok.",
+      "edit": "Müşteriyi Düzenle",
+      "remove": "Müşteriyi Sil",
+      "archive": "Müşteriyi Arşivle"
+    },
     "setup": {
       "curtain": "Tül önizlemesi",
       "window": "Pencere",
@@ -2271,7 +2278,7 @@
       "daysLeft": "{count} gün kaldı",
       "accessories": "Aksesuarlar",
       "archive": "İşi Arşivle",
-      "removeForever": "Kalıcı Olarak Sil",
+      "remove": "İşi Sil",
       "addItem": "Kalem Ekle",
       "noPrice": "Fiyat girilmedi",
       "addNote": "Not Ekle",

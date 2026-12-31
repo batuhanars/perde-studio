@@ -1,10 +1,15 @@
 <script setup lang="ts">
-import { ChevronLeft } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import type { RouteLocationRaw } from 'vue-router'
 import LightHeaderTools from './LightHeaderTools.vue'
 
-/** Sade ekran başlığı; `back` verilirse geri düğmesi (geçmiş yoksa bu adrese), yoksa sağda zil ve dişli. Ek düğme slotta. */
-defineProps<{ title: string; subtitle?: string; back?: RouteLocationRaw }>()
+/** Sade ekran başlığı; `back` verilirse geri düğmesi (geçmiş yoksa bu adrese), yoksa sağda zil ve dişli. `titleTo`: başlık o sayfaya bağlantıdır. Ek düğme slotta. */
+defineProps<{
+  title: string
+  subtitle?: string
+  back?: RouteLocationRaw
+  titleTo?: RouteLocationRaw
+}>()
 const goBack = useGoBack()
 </script>
 
@@ -28,7 +33,15 @@ const goBack = useGoBack()
         class="text-foreground font-bold tracking-tight break-words"
         :class="back ? 'text-xl' : 'text-2xl'"
       >
-        {{ title }}
+        <RouterLink
+          v-if="titleTo"
+          :to="titleTo"
+          class="focus-visible:ring-ring -my-2 inline-flex min-h-11 max-w-full items-center gap-0.5 rounded-md outline-none focus-visible:ring-3"
+        >
+          <span class="min-w-0 break-words">{{ title }}</span>
+          <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+        </RouterLink>
+        <template v-else>{{ title }}</template>
       </h1>
       <p v-if="subtitle" class="text-muted-foreground text-sm break-words">{{ subtitle }}</p>
     </div>

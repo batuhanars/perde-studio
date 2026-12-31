@@ -60,6 +60,7 @@ export function PhoneSettingsScreen() {
           value={clauseCount === 0 ? null : `${clauseCount} madde`}
           onPress={() => router.push('/settings/contract' as never)}
         />
+        <SettingsRow icon="people-outline" label="Müşteriler" onPress={() => router.push('/jobs/customers')} />
         <SettingsRow icon="folder-open" label="Arşiv" onPress={() => router.push('/archive')} />
       </SettingsGroup>
 

@@ -14,6 +14,7 @@ import {
   Smartphone,
   Store,
   UserRound,
+  Users,
 } from 'lucide-vue-next'
 import { activeFabrics } from '@shared/domain/catalog'
 import { liveClauses } from '@shared/domain/contractClause'
@@ -110,6 +111,7 @@ async function logout(): Promise<void> {
         :value="values.contract"
         :to="{ name: 'settings-contract' }"
       />
+      <SettingsRow :icon="Users" :label="t('nav.customers')" :to="{ name: 'customers' }" />
       <SettingsRow :icon="Archive" :label="t('nav.archive')" :to="{ name: 'archive' }" />
     </SettingsGroup>
 

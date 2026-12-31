@@ -11,19 +11,23 @@ interface PhoneSubPageProps {
   title: string;
   subtitle?: string;
   children: ReactNode;
+  /** Başlığın sağındaki düğmeler. */
+  actions?: ReactNode;
   /** Kaydırmanın dışında, altta duran düğmeler. */
   footer?: ReactNode;
 }
 
 /** Sekme çubuğu olmayan telefon sayfası: geri düğmeli başlık, kaydırılan gövde, klavyede görünür kalan alan. */
-export function PhoneSubPage({ title, subtitle, children, footer }: PhoneSubPageProps) {
+export function PhoneSubPage({ title, subtitle, children, actions, footer }: PhoneSubPageProps) {
   const router = useRouter();
   const { bottom } = useSafeAreaInsets();
   const { keyboardHeight, scrollProps } = useKeyboardReveal();
   const hasFooter = footer !== undefined && footer !== null && footer !== false;
   return (
     <View className="flex-1 bg-surface" style={{ paddingBottom: keyboardHeight }}>
-      <PhoneHeader title={title} subtitle={subtitle} onBack={() => router.back()} />
+      <PhoneHeader title={title} subtitle={subtitle} onBack={() => router.back()}>
+        {actions}
+      </PhoneHeader>
       <ScrollView
         {...scrollProps}
         style={{ flex: 1 }}
