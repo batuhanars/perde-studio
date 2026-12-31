@@ -40,8 +40,33 @@ Yalnız telefonu olan perdeci pile katsayısını ve kumaş payını giremiyor, 
 5. `PushCard` ile üst üste binmez: Başlangıç kartı dururken bildirim daveti gösterilmez, seçim kaybolmaz.
 6. Çıkışta cihazdaki kurulum kaydı sonraki üyeyi etkilemez.
 
-## TK3 — Panelin telefon görünümü (iPhone); TK1 + TK2 onayından sonra
-Aynı düzen; ayrıntı o zaman yazılır. Farklar: senkron satırı yok; Uygulama'da tema, Ana Ekrana Ekle, Tam Panel; Hesap'ta Hesabım, Paketler, Ödemeler, Destek. Kurulum kararı sunucudaki veriden; "Başlamak için" kartının yerini alır, video ve Ana Ekrana Ekle adımı korunur. Bilgisayar ve tam panel değişmez.
+## TK3 — Panelin telefon görünümü (iPhone) (sahibi onayı, 2026-12-31)
+Yalnız sade görünüm (`usePanelView().isLight`, firma ekranları açık telefon). Bilgisayar, tablet ve Tam Panel'in görünümü ve davranışı **değişmez**. Android telefon kuralı (`/get-app`) aynı. Sunucu, migration ve yeni paket yok. Görünüş ve metin: Android'deki ekranlar (`mobile/src/screens/phone/settings`, `catalog`, `setup`, `today/StartCard`) ile `design/telefon/onboarding-prototip.html`; bölüm adı "Pile, Pay ve Türler".
+
+### TK3a — Ayarlar, Katalog, Pile Pay ve Türler
+1. Dişli alttan menü (`AccountMenu`) yerine **Ayarlar sayfasını** açar: tam sayfa, geri düğmesi, sekme çubuğu yok. `/settings` ve `/catalog` `switchedView` deseniyle: sadede telefon ekranı, tam panelde bugünkü. Alt sayfalar yalnız sadede, İngilizce adresli (`/settings/shop`, `/settings/rates`, `/settings/variants`, `/settings/rules`, `/settings/contract`); tam panelde `/settings`'e gider. `?tab=notifications` yönlendirmesi çalışmaya devam eder.
+   - Üstte firma, kişi, e-posta. Senkron satırı yok.
+   - **İşletme:** Firma Bilgileri, Katalog (`N ürün`/`Boş`), Pile, Pay ve Türler (`Eksik`), Sözleşme Metni.
+   - **Uygulama:** Bildirimler (bugünkü tercih yeri), Koyu tema, Ana Ekrana Ekle (yalnız `canInstall`), Tam Panel.
+   - **Hesap:** Hesabım, Paketler, Ödemeler, Destek, Çıkış Yap. `AccountMenu`daki Tam Panel ve çıkış davranışı (bekleyen ölçü sorusu, geçmiş kaydı) aynen taşınır.
+   - Firma Bilgileri panelde bugün neredeyse (Ayarlar ya da Hesabım) aynı form ve yetkiyle açılır; ikinci form yazılmaz.
+2. Katalog, pile, pay, tür, en az m² ve yuvarlama, sözleşme: panelin mevcut form, doğrulama ve kayıt yolları kullanılır, kopyalanmaz. Satıra dokun → düzenle, kaldırma formun içinde, mevcut onayla. 600 üründe akıcı (mevcut sayfalama ya da parça parça çizim).
+3. Ölçüde ürün sayfası (`MeasureProduct`): Android'deki gibi yerinde "Pile Türü Ekle", "Kumaş Payını Gir", "Tür Ekle"; kaydedince seçilir ve sıradaki bölüm açılır. Kaydedilmemiş ölçü taslağı ve düzenleme tutuşu bundan etkilenmez, girilen ölçü kaybolmaz. "Ayarlar'da … yok" metinleri sadede kalkar. Firma adı eksikse belge sayfasında `Firma Bilgilerini Gir`.
+4. Tarayıcı geri düğmesi/kaydırması bir önceki sayfaya; açık form önce kapanır (mevcut `overlay` deseni). Salt okunurda yazan düğme yok.
+
+### TK3b — İlk kurulum ve Başlangıç kartı
+1. Koşul, kart durumu ve örnek hesabın saf kısmı (`mobile/src/screens/setup/setupState.ts`, `setupExample.ts`) `shared/domain/`e taşınır, mobil oradan okur; mobil davranış ve testler aynı kalır. Kural iki kez yazılmaz.
+2. `/setup` yalnız sadede, sekme çubuğu yok. Bugün açılınca, **firma verisi ve hesap durumu sunucudan geldikten sonra** (yüklenirken ve hatada asla), yazabilen hesapta ve üçü de boşsa bir kez açılır. Kapatma üye başına `localStorage`da. Bildirimden gelinen sayfa kesilmez. Safari ile Ana Ekran uygulamasının kaydı ayrıdır: firma hâlâ boşsa orada bir kez daha görünmesi kabul.
+3. Akış, metin ve "her Devam hemen kaydeder" Android ile aynı. Kayıt sunucuya gider: sürerken düğme bekler, çift dokunuş ikinci kayıt açmaz, hata sayfada görünür ve yazılan kaybolmaz.
+4. **Başlangıç kartı** Bugün'de sadede `WelcomeSteps`in yerini alır: üç adım + mevcut video bağlantısı + Ana Ekrana Ekle (yalnız `canInstall`). Video ve Ana Ekrana Ekle sayaca girmez. Tam paneldeki ve Paketler'deki `WelcomeSteps` aynı kalır.
+5. iPhone: alanlar ≥ 16 px (Safari yakınlaştırması), klavye açıkken etkin alan ve "Devam" görünür, alt güvenli alan payı var.
+
+### TK3 kabul
+- [ ] `panel` içinde `npm run lint`, `npm run build`; `mobile` içinde `npx tsc --noEmit`, `npx jest`
+- [ ] `verify` temel akışı `"ok": true` (yalnız mock mod)
+- [ ] 360 ve 390 px, açık + koyu tema: taşma yok, dokunma alanı ≥ 44, konsol temiz
+- [ ] Boş firma: kurulum → iş → tutar; atlayan aynı tutara varır. Dolu firma ve salt okunur: kurulum ve kart bir an bile görünmez (yavaş yanıtla denenir)
+- [ ] Bilgisayar genişliğinde Ayarlar, Katalog, ana sayfa, Paketler önce/sonra aynı
 
 ## TK4 — Tablette ilk kurulum (sahibi onayı, 2026-12-31); TK3'ten sonra
 Görünüş: `design/tablet/onboarding-prototip.html`. TK2'nin koşulu, kaydı ve mantığı aynen; yalnız yatay yerleşim. Solda perde resmi ve baştan sona canlı hesap, sağda soru. Başlangıç kartı Müşteriler'in üstünde, satırları bugünkü Ayarlar, Katalog ve Yeni Müşteri'yi açar. Klavye açıkken alan, "Devam" ve tutar görünür; yer yetmezse resim küçülür. Telefon denemesinden çıkan düzeltmeler buraya da işlenir. Tablette başka değişiklik yok.
