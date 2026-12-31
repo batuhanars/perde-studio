@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatMeasurement } from '@shared/domain/measurement';
 import { AppText } from '../../../components/ui/AppText';
-import { SETUP_BARS_MIN_HEIGHT, SETUP_PICTURE_MIN_HEIGHT, withBottomInset } from '../../../theme/layout';
+import { KEYBOARD_GROWTH_ALLOWANCE, SETUP_BARS_MIN_HEIGHT, SETUP_PICTURE_MIN_HEIGHT, withBottomInset } from '../../../theme/layout';
 import { EXAMPLE_HEIGHT_CM, EXAMPLE_WIDTH_CM, type ExampleBill } from '../setupExample';
 import { CurtainPicture, FabricBars } from '../SetupPictures';
 
@@ -39,7 +39,7 @@ function Line({ label, value, dense, total = false }: { label: string; value: st
 }
 
 /** Kurulumun sol paneli: pencere resmi, çubuklar ve yazdıkça dolan hesap. */
-export function SetupExamplePanel({ bill, width }: { bill: ExampleBill; width: number }) {
+export function SetupExamplePanel({ bill, width, keyboardOpen }: { bill: ExampleBill; width: number; keyboardOpen: boolean }) {
   const { bottom } = useSafeAreaInsets();
   const [height, setHeight] = useState<number | null>(null);
   const picture = height === null || height >= SETUP_PICTURE_MIN_HEIGHT;
@@ -49,7 +49,7 @@ export function SetupExamplePanel({ bill, width }: { bill: ExampleBill; width: n
   return (
     <View
       className="justify-end gap-3 bg-primary px-5"
-      style={{ width, paddingTop: dense ? 8 : 24, paddingBottom: withBottomInset(dense ? 4 : 20, bottom) }}
+      style={{ width, paddingTop: dense ? 8 : 24, paddingBottom: keyboardOpen ? KEYBOARD_GROWTH_ALLOWANCE : withBottomInset(dense ? 4 : 20, bottom) }}
       onLayout={(event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height)}
     >
       {picture && (

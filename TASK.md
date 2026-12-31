@@ -3136,8 +3136,8 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] TK1: telefonda Ayarlar sayfası, Katalog, Fiyat Ayarları; ürün sayfasında pile ve pay ekleme
 - [x] TK2: ilk kurulum ve Başlangıç kartı
 - [x] TK1b: telefonda Firma Bilgileri (1.0.44'e girer)
-- [ ] TK1 + TK2: PM denetimi, sahibinin telefonu, AAB
-- [ ] TK4: tablette ilk kurulum (TK3'ten önce, 1.0.44 AAB'sine girer)
+- [x] TK1 + TK2: PM denetimi, sahibinin telefonu, AAB (1.0.44 / 45; Play yüklemesi sahibinde)
+- [x] TK4: tablette ilk kurulum (TK3'ten önce, 1.0.44 AAB'sine girer)
 - [ ] TK3a: panelin telefon görünümünde (iPhone) Ayarlar, Katalog, Pile Pay ve Türler
 - [ ] TK3b: panelin telefon görünümünde ilk kurulum ve Başlangıç kartı
 - [ ] Telefonda Arşiv (1.0.44'ten sonraki sürüm; contract yazılacak)

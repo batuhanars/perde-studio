@@ -13,13 +13,17 @@ const FOCUS_SETTLE_MS = 80;
 const MIN_KEYBOARD_HEIGHT = 120;
 /** Boy bilinmiyorken klavyeye ayrılan pay (pencere yüksekliğinin oranı). */
 const FALLBACK_KEYBOARD_RATIO = 0.4;
+/** Yatay tablette klavye ekranın daha büyük bölümünü kaplar (ölçüldü: 800 dp'de %46). */
+const FALLBACK_KEYBOARD_RATIO_LANDSCAPE = 0.5;
 
 /**
  * Android klavyesi bazen önce ince bir şeritle açılır, sonra tam boya çıkar; React Native yalnız ilk boyu bildirir
  * (ölçüldü: 24 dp, sonra 312 dp) ve Kaydet klavyenin altında kalır. Gerçek olamayacak kadar küçük boy yerine tahmin döner.
  */
-export function usableKeyboardHeight(reported: number, windowHeight: number): number {
-  return reported >= MIN_KEYBOARD_HEIGHT ? reported : Math.round(windowHeight * FALLBACK_KEYBOARD_RATIO);
+export function usableKeyboardHeight(reported: number, window: { width: number; height: number }): number {
+  if (reported >= MIN_KEYBOARD_HEIGHT) return reported;
+  const ratio = window.width > window.height ? FALLBACK_KEYBOARD_RATIO_LANDSCAPE : FALLBACK_KEYBOARD_RATIO;
+  return Math.round(window.height * ratio);
 }
 
 /**
@@ -69,7 +73,7 @@ export function useKeyboardReveal() {
 
   useEffect(() => {
     const show = Keyboard.addListener('keyboardDidShow', (event) => {
-      setKeyboardHeight(usableKeyboardHeight(event.endCoordinates.height, Dimensions.get('window').height));
+      setKeyboardHeight(usableKeyboardHeight(event.endCoordinates.height, Dimensions.get('window')));
       revealSoon();
     });
     const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));

@@ -100,8 +100,13 @@ export const LAYOUT = {
  * Tablet ilk kurulumunda sol panelin boyu (dp) daraldıkça (klavye açık) önce resim, sonra çubuklar kalkar;
  * "Tutar" hep görünür. Çubuklar da kalkınca hesap satırları sıkışır.
  */
-export const SETUP_PICTURE_MIN_HEIGHT = 440;
-export const SETUP_BARS_MIN_HEIGHT = 340;
+export const SETUP_PICTURE_MIN_HEIGHT = 480;
+export const SETUP_BARS_MIN_HEIGHT = 380;
+/**
+ * Klavye açıkken "Devam" ve "Tutar"ın altındaki pay (dp): Android klavyesi açıldıktan sonra sayı satırı kadar
+ * büyüyebilir, React Native yalnız ilk boyu bildirir (ölçüldü: 37 dp).
+ */
+export const KEYBOARD_GROWTH_ALLOWANCE = 44;
 
 /**
  * Telefonda eklenen pencerenin tuvaldeki yeri bu kutu genişliğine göre hesaplanır (AT1 §6): telefonun

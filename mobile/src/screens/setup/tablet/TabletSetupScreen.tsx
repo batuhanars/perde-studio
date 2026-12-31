@@ -6,7 +6,7 @@ import { useKeyboardReveal } from '../../../components/shared/useKeyboardReveal'
 import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { useCatalogStore } from '../../../store/catalogStore';
-import { clampWidth, LAYOUT, TOUCH, withBottomInset } from '../../../theme/layout';
+import { clampWidth, KEYBOARD_GROWTH_ALLOWANCE, LAYOUT, TOUCH, withBottomInset } from '../../../theme/layout';
 import { PhoneButton } from '../../phone/PhoneButton';
 import { exampleBill } from '../setupExample';
 import { exampleDraft } from '../setupSteps';
@@ -72,7 +72,7 @@ export function TabletSetupScreen() {
 
   return (
     <View className="flex-1 flex-row bg-surface" style={{ paddingBottom: keyboardHeight }}>
-      <SetupExamplePanel bill={bill} width={clampWidth(width, LAYOUT.setupPicture)} />
+      <SetupExamplePanel bill={bill} keyboardOpen={compact} width={clampWidth(width, LAYOUT.setupPicture)} />
       <View className="flex-1">
         <View className={`flex-row items-center px-10 ${compact ? 'pt-1' : 'pt-5'}`} style={{ minHeight: TOUCH.closeButton }}>
           {index > 0 && <StepHeader index={index} onBack={() => void flow.back()} onLater={flow.skip} />}
@@ -87,7 +87,7 @@ export function TabletSetupScreen() {
         </ScrollView>
         <View
           className="flex-row justify-end gap-3 px-10"
-          style={{ paddingTop: compact ? 6 : 14, paddingBottom: withBottomInset(compact ? 6 : 24, bottom) }}
+          style={{ paddingTop: compact ? 6 : 14, paddingBottom: compact ? KEYBOARD_GROWTH_ALLOWANCE : withBottomInset(24, bottom) }}
         >
           {step === 'welcome' && (
             <>
