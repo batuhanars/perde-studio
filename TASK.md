@@ -3131,3 +3131,9 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] TM1: takvimde montaj işe yazılır, montaj saati, montaj satırında arama (`contracts/TAKVIM_MONTAJ_CONTRACT.md`)
 - [x] IM1: tablet ve telefonda işlem mesajı (`contracts/ISLEM_MESAJI_CONTRACT.md`)
 - [x] TT1: tablette Tedarikçiler ekranı (`contracts/TABLET_TEDARIKCI_CONTRACT.md`)
+
+### Telefonda ilk kurulum (2026-12-31, `contracts/TELEFON_KURULUM_CONTRACT.md`)
+- [ ] TK1: telefonda Ayarlar sayfası, Katalog, Fiyat Ayarları; ürün sayfasında pile ve pay ekleme
+- [ ] TK2: ilk kurulum ve Başlangıç kartı
+- [ ] TK1 + TK2: PM denetimi, sahibinin telefonu, AAB
+- [ ] TK3: panelin telefon görünümü (iPhone)

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>İlk kurulum taslağı</title>
+<meta name="claude:search" content="Telefondaki perde uygulamasının ilk kurulumu için denenebilir taslak. Kişi pile katsayısını, kumaş payını ve ilk ürününü girer, örnek hesabı görür, sonra başlangıç kartı, katalog, fiyat ayarları ve ürün sayfasında gezer. Telefon ekranı görünümünde onboarding prototipi.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{--navy:#16304E;--navyl:#ECEEF1;--ink:#14201F;--mut:#5C6B6D;--line:#D6DCDE;--bd:#C5CBD3;--am:#8A5606;--amb:#FDF0DA;--ok:#14532D;--okb:#E8F5EE;--num:"Barlow Semi Condensed",Barlow,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{color-scheme:light;margin:0;background:#DFE4E6;color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #4C7DB5;outline-offset:2px}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#wrap{height:100%;display:flex;justify-content:center;align-items:center;gap:52px}
+#app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#F8FAFA;overflow:hidden}
+#note{display:none}
+header{flex:none;display:flex;align-items:center;gap:8px;min-height:62px;padding:8px 16px}
+header h1{flex:1;font-size:24px;line-height:1.15;margin:0}header h1 small{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--bd);background:#fff;color:var(--navy);flex:none}
+.pg{flex:1;display:flex;gap:6px}.pg i{flex:1;height:5px;border-radius:3px;background:var(--line)}.pg i.on{background:var(--navy)}
+.lk{min-height:44px;padding:0 6px;color:var(--navy);font-weight:600}
+#list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 24px}
+#ft{flex:none;padding:10px 16px 14px;border-top:1px solid var(--line);background:#fff;display:flex;gap:10px;align-items:center}
+#ft>div{flex:1;color:var(--mut);font-size:14px}#ft>div b{display:block;font:700 23px/1.1 var(--num);color:var(--ink)}
+.b{min-height:50px;border-radius:12px;font-weight:700;padding:0 18px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--bd);background:#fff}
+.b.p{background:var(--navy);border-color:var(--navy);color:#fff}.b.d{border-style:dashed;background:#F1F3F4;border-color:#A2ACB8;color:var(--navy)}.b.x{background:#FDF5F5;border-color:#EBD3D3;color:#B3453F}
+.b:disabled{opacity:.4;cursor:default}.w{width:100%}.g{flex:1}
+h2{font-size:27px;line-height:1.12;margin:6px 0 8px;text-wrap:balance}h3{font-size:17px;margin:0}
+p{margin:0 0 12px}.m{color:var(--mut);font-size:15px}
+label{display:block;font-size:15px;font-weight:600;margin:14px 0 6px}
+input{font:500 17px Barlow,sans-serif;width:100%;height:52px;border:1.5px solid var(--bd);border-radius:12px;padding:0 14px;color:var(--ink);background:#fff;appearance:none}
+input.n{font:600 22px var(--num)}input::placeholder{color:#6C7B7D}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.u{position:relative}.u span{position:absolute;right:14px;top:14px;color:var(--mut);font-weight:600}
+.er{color:#B3453F;font-weight:600;font-size:15px;margin:8px 0 0}
+.pic{margin:0 -16px 14px;background:#ECEEF1;padding:14px 16px 12px}.pic svg{display:block;width:100%;height:auto}
+.br{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:8px;font-size:14px;margin-top:8px}.br div{height:26px;display:flex}.br i{display:block;height:100%;background:var(--navy);transition:width .25s}.br i.c{background:#E79B23}.br b{font:600 16px var(--num);margin-left:8px;align-self:center;white-space:nowrap}
+.row{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid #E3E9E9;text-align:left}.row>div{flex:1}.row b{display:block;font-size:16.5px;font-weight:600;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--mut)}.row>em{font:600 17px var(--num);white-space:nowrap}.row>svg{color:var(--mut)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 6px;margin-bottom:16px}.card .row:last-child{border:0}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;flex:none}.ck.on{background:#2F8F5B;border-color:#2F8F5B;color:#fff}.ck svg{width:17px;height:17px;stroke-width:3}
+.dn b{color:var(--mut);font-weight:500}
+.ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 16px}.ch.wr{flex-wrap:wrap;margin:0;padding:0}
+.ch button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--bd);background:#fff;font-weight:600}.ch button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.s{border-bottom:1px solid var(--line);padding:14px 0}.sh1{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:32px}.sh1 b{font-size:17px}.sh1 span{flex:1;text-align:right;color:var(--mut);font-size:15px;overflow-wrap:anywhere}.sh1 span.q{color:var(--am);font-weight:600}.s .in{margin-top:10px}
+.ys{background:var(--amb);color:var(--am);border-radius:12px;padding:12px 14px;margin-bottom:10px;font-size:15px}
+.bill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin:14px 0}.bill div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #EDF1F1}.bill div:last-child{border:0}.bill b{font:600 18px var(--num);text-align:right}.bill .t{font-weight:700}.bill .t b{font-size:28px;line-height:1}.bill .q{color:var(--am)}
+nav{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding:4px 4px 8px}nav button{flex:1;min-height:52px;font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}nav button.on{color:var(--navy)}
+#sheet{position:absolute;inset:0;background:#0E201F66;display:flex;align-items:flex-end;z-index:5}.sh{width:100%;max-height:92%;overflow:auto;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px 20px}.sh>header{padding:0;min-height:44px}.sh h1{font-size:20px}
+.acts{display:flex;gap:10px;margin-top:18px}
+#toast{position:absolute;left:16px;right:16px;bottom:92px;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;font-weight:500;z-index:6}
+.hero{margin:-8px -16px 18px;background:var(--navy);padding:26px 24px 0}.hero svg{display:block;width:100%;height:auto}
+.sum{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}.sum li{display:flex;gap:12px;align-items:center}.sum svg{color:var(--navy)}
+.who{padding:0 0 12px}.who b{display:block;font-size:18px}.who small,.syn small{font-size:14px;color:var(--mut)}
+.syn{display:flex;align-items:center;gap:12px;background:var(--okb);border-radius:14px;padding:8px 8px 8px 14px}.syn div{flex:1}.syn b{display:block;color:var(--ok)}.syn .b{min-height:44px;padding:0 14px}
+.gh{margin:20px 0 6px;font-size:15px;color:var(--mut)}.gr{padding:0 14px;margin:0 0 4px}.gr .row{min-height:54px}.gr .row>svg:first-child{color:var(--navy)}.vl{color:var(--mut);font-size:15px}.out,.gr .out>svg:first-child{color:#B3453F}
+.tg{width:52px;height:30px;border-radius:15px;background:#B9C4C5;position:relative;flex:none}.tg::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff}.tg.on{background:var(--navy)}.tg.on::after{left:25px}
+@media(min-width:760px) and (min-height:560px){#app{width:396px;height:min(850px,calc(100% - 24px));border-radius:34px;box-shadow:0 0 0 9px #14201F,0 24px 50px -12px #14201f66}#note{display:block;width:310px}#note h1{font-size:36px;line-height:1.05;margin:0 0 12px}#note .b{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div id="wrap">
+<aside id="note"><h1>İlk kurulum taslağı</h1><p>İki yolu da deneyin. Birincisinde üç soruyu cevaplayın, sonunda kendi sayılarınızla hesabı görün. İkincisinde soruları atlayın, eksik bilginin ölçü sırasında nasıl sorulduğuna bakın.</p><p class="m">Firma, müşteri ve ölçü örnektir. Kayıt yalnız bu tarayıcıda durur.</p><button class="b p w" data-a="reset">Kurulumu Baştan Başlat</button><button class="b w" data-a="skipall">Atlayan Kişiyi Dene</button></aside>
+<main id="app"><header id="hd"></header><div id="list"></div><div id="ft"></div><nav id="nav" hidden></nav><div id="toast" role="status" hidden></div><div id="sheet" hidden><div class="sh" role="dialog" aria-modal="true" id="sb"></div></div></main></div>
+<script>{
+const $=i=>document.getElementById(i),KEY='perde-kurulum-1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const I=d=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const BACK=I('M15 5l-7 7 7 7'),FWD=I('M9 5l7 7-7 7'),X=I('M6 6l12 12M18 6L6 18'),PLUS=I('M12 5v14M5 12h14'),OK=I('M5 12.5l4.5 4.5L19 7.5'),GEAR=I('M12 8.500a3.500 3.500 0 1 0 0 7a3.500 3.500 0 1 0 0-7zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100M12 5.500a6.500 6.500 0 1 0 0 13a6.500 6.500 0 1 0 0-13z'),
+RUL=I('M3 9h18v7H3zM7 9v3M11 9v4M15 9v3M19 9v3'),TAG=I('M4 4h8l8 8-8 8-8-8zM8 8h.01'),DOC=I('M6 3h9l4 4v14H6zM9 12h7M9 16h7'),DAY=I('M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'),JOB=I('M5 5h14v16H5zM9 3h6v4H9zM9 12h6M9 16h6'),BOX=I('M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9'),BAR=I('M5 20V11M12 20V4M19 20v-6'),BELL=I('M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4'),LOCK=I('M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3'),KEYI=I('M8 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM11 12l9-9M16 7l3 3'),OUT=I('M10 4H5v16h5M9 12h11M16 8l4 4-4 4');
+const G=[['Kumaş','mt'],['Mekanik','m²'],['Yan Ürün','adet'],['Aksesuar','adet'],['Duvar Kağıdı','m²']],unit=g=>G.find(x=>x[0]===g)[1];
+const fresh=()=>({s:'hi',pl:[],pay:'',cat:[],d:{g:'Kumaş'},grp:'Kumaş',q:'',pr:{f:null,pl:null,open:'f'},job:false,hide:false,sh:null,id:1,from:'day',push:true,days:'1',pin:false,vt:[],vk:'Jaluzi',ru:{a:'',b:'',c:''}});
+let S=fresh(),tm=0;try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.s)S={...S,...v};if(S.sh==='menu')S.sh=null}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const num=t=>{t=String(t??'').trim().replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.');return /^\d+(\.\d+)?$/.test(t)?+t:null};
+const tr=(n,d=2)=>n.toLocaleString('tr-TR',{maximumFractionDigits:d}),q2=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),TL=n=>(Number.isInteger(n)?tr(n):q2(n))+' TL';
+const okPl=d=>!!(d.pn||'').trim()&&num(d.pk)>=1&&num(d.pk)<=6,okCat=d=>!!(d.b||'').trim()&&!!(d.m||'').trim()&&(!(d.p||'').trim()||num(d.p)!==null);
+const W=200,H=260,qty=(pl,pay)=>pl&&pay!==null?rnd((W*pl.k+pay)/100,num(S.ru.c)):null;
+const PK=['Vidalı','Yapışkanlı','Slim','Çiftli Sistem','Kancalı','Portray'];
+// Önce yukarı yuvarlanır, sonra en aza çıkarılır (shared/domain/pricing.ts ile aynı sıra).
+const rnd=(q,c)=>c>0?Math.ceil(q/c-1e-9)*c:q,rule=(q,min,ru)=>Math.max(rnd(q,num(ru.c)),num(min)||0);
+const name=c=>[c.m,c.c].filter(Boolean).join(', ');
+function toast(t){clearTimeout(tm);$('toast').textContent=t;$('toast').hidden=false;tm=setTimeout(()=>$('toast').hidden=true,3200)}
+// Katsayı arttıkça kıvrım sıklaşır.
+function curtain(k){const n=Math.round((k||1)*8),st=280/n;let f='';for(let i=0;i<n;i++)f+=`<rect x="${40+i*st}" y="22" width="${st}" height="112" fill="${i%2?'#E9C9D5':'#FAEEF2'}"/>`;
+ return `<svg viewBox="0 0 360 142" role="img" aria-label="Tül önizlemesi"><rect x="52" y="26" width="256" height="104" fill="#BFD6E6"/><path d="M180 26v104M52 78h256" stroke="#fff" stroke-width="5"/><g opacity=".88">${f}</g><rect x="30" y="14" width="300" height="9" rx="4" fill="#16304E"/></svg>`}
+function bars(k,pay){const max=W*Math.max(k||1,3)+Math.max(pay||0,40),pc=x=>x/max*78;return `<div class="br"><span>Pencere</span><div><i style="width:${pc(W)}%"></i><b>${W} cm</b></div></div><div class="br"><span>Kumaş</span><div>${k?`<i style="width:${pc(W*k)}%"></i>${pay?`<i class="c" style="width:${pc(pay)}%"></i>`:''}<b>${tr(W*k+(pay||0))} cm</b>`:'<b>?</b>'}</div></div>`}
+const cur=()=>S.pl[0]||(okPl(S.d)?{n:S.d.pn,k:num(S.d.pk)}:null);
+const pic1=()=>{const k=okPl(S.d)?num(S.d.pk):S.pl.length?S.pl[S.pl.length-1].k:num(S.d.pk)>=1&&num(S.d.pk)<=6?num(S.d.pk):null;return curtain(k)+bars(k,0)};
+const pic2=()=>{const p=cur();return bars(p?p.k:1,num(S.d.pay??S.pay))};
+const fld=(f,l,a='',v)=>`<label for="${f}">${l}</label><input id="${f}" data-f="${f}" autocomplete="off" value="${esc(v??S.d[f]??'')}" ${a}>`;
+const NUM='inputmode="decimal" class="n"';
+const plForm=()=>`<div class="two"><div>${fld('pn','Pile adı','placeholder="Pile adı"')}</div><div>${fld('pk','Katsayı',NUM)}</div></div>`;
+const plRows=e=>S.pl.map((p,i)=>`<${e?'button':'div'} class="row" ${e?`data-a="plEdit" data-i="${i}"`:''}><div><b>${esc(p.n)}</b></div><em>${tr(p.k)} kat</em>${e?FWD:''}</${e?'button':'div'}>`).join('');
+const catForm=(gs)=>`<label>Grup</label><div class="ch wr">${gs.map(g=>`<button data-a="g" data-g="${g}" aria-pressed="${S.d.g===g}">${g}</button>`).join('')}</div>${fld('b','Marka')}${fld('m','Model')}${fld('c','Renk (isteğe bağlı)','placeholder="Örn. Ekru"')}${fld('p',`Birim fiyat (TL / <span id="un">${unit(S.d.g)}</span>)`,NUM)}`;
+const step=n=>`<button class="ic" data-a="back" aria-label="Geri">${BACK}</button><div class="pg" role="img" aria-label="Üç adımdan ${n}.">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div><button class="lk" data-a="later">Sonra</button>`;
+const head=(t,s,b,r='')=>(b?`<button class="ic" data-a="to" data-s="${b}" aria-label="Geri">${BACK}</button>`:'')+`<h1>${t}${s?`<small>${s}</small>`:''}</h1>${r}`;
+const sec=(k,t,v,q,b)=>`<div class="s"><button class="sh1" data-a="open" data-k="${k}" aria-expanded="${S.pr.open===k}"><b>${t}</b><span class="${q?'q':''}">${v}</span></button>${S.pr.open===k?`<div class="in">${b}</div>`:''}</div>`;
+const calc=()=>{const p=S.pl.find(x=>x.id===S.pr.pl),c=S.cat.find(x=>x.id===S.pr.f),q=qty(p,num(S.pay)),u=c?num(c.p):null;return{p,c,q,u,t:q!==null&&u!==null?q*u:null}};
+const V={
+hi:()=>[``,`<div class="hero">${curtain(2.5).replaceAll('#16304E','#C5CBD3')}</div><h2>Hoş geldiniz, Örnek Perde</h2><p>Ölçüyü siz girin, kumaş miktarını ve tutarı uygulama hesaplasın. Bunun için üç kısa sorumuz var.</p><ul class="sum"><li>${RUL}Pile katsayınız</li><li>${TAG}Kumaş payınız</li><li>${BOX}En çok sattığınız bir ürün</li></ul>`,`<button class="b g" data-a="skip">Şimdi Değil</button><button class="b p g" data-a="to" data-s="s1">Başla</button>`],
+s1:()=>[step(1),`<div class="pic" id="pic">${pic1()}</div><h2>Tülde kaç kat kumaş kullanıyorsunuz?</h2><p class="m">Pencere genişliğinin kaç katı kumaş kestiğinizi yazın. Kullandığınız her pile için ayrı ad verebilirsiniz.</p>${plRows()}${plForm()}<button class="b d w" style="margin-top:14px" id="more" data-a="more">${PLUS}Bir Pile Daha Ekle</button>`,`<button class="b p g" id="go" data-a="n1">Devam</button>`],
+s2:()=>[step(2),`<div class="pic" id="pic">${pic2()}</div><h2>Kesimde ne kadar pay bırakıyorsunuz?</h2><p class="m">Kenar dikişi ve kesim için eklediğiniz toplam kumaş. Her tül ve fona bir kez eklenir. Pay bırakmıyorsanız 0 yazın.</p><label for="pay">Kumaş payı</label><div class="u"><input id="pay" data-f="pay" ${NUM} autocomplete="off" value="${esc(S.d.pay??S.pay)}"><span>cm</span></div>`,`<button class="b p g" id="go" data-a="n2">Devam</button>`],
+s3:()=>[step(3),`<h2>En çok sattığınız bir ürünü ekleyin</h2><p class="m">Kataloğun tamamını şimdi girmeniz gerekmez. Yeni ürünleri ölçü alırken de ekleyebilirsiniz, bir kez eklenen ürün hep listede kalır.</p>${S.cat.length?S.cat.map(c=>`<div class="row"><div><b>${esc(name(c))}</b><small>${esc(c.b)}</small></div><em>${c.p?TL(num(c.p)):'?'}</em></div>`).join(''):catForm(['Kumaş','Mekanik'])}`,`<button class="b p g" id="go" data-a="n3">Devam</button>`],
+end:()=>{const p=S.pl[0],pay=num(S.pay),c=S.cat[0],mek=c&&unit(c.g)==='m²',q=mek?W*H/1e4:qty(p,pay),u=c?num(c.p):null,un=mek?'m²':'mt',Q='<b class="q">?</b>';
+ const all=q!==null&&u!==null;return[head(all?'Hazırsınız':'Başlayabilirsiniz','',''),`<p>${mek?'200 × 260 cm':'200 cm genişliğinde'} bir pencerede hesabınız böyle çıkar:</p><div class="bill">${mek?`<div><span>200 cm × 260 cm</span><b>${q2(q)} m²</b></div>`:`<div><span>${p?`200 cm × ${tr(p.k)} (${esc(p.n)})`:'Pile'}</span>${p?`<b>${tr(W*p.k)} cm</b>`:Q}</div><div><span>Kumaş payı</span>${pay!==null?`<b>${tr(pay)} cm</b>`:Q}</div><div><span>Kumaş miktarı</span>${q!==null?`<b>${q2(q)} mt</b>`:Q}</div>`}<div><span>${c?esc(name(c)):'Birim fiyat'}</span>${u!==null?`<b>${TL(u)} / ${un}</b>`:Q}</div><div class="t"><span>Tutar</span>${all?`<b>${TL(q*u)}</b>`:Q}</div></div><p class="m">${all?'Miktarı ve fiyatı her üründe elle değiştirebilirsiniz.':'Soru işaretli bilgiler ölçü sırasında sorulur. Ayarlar’dan da girebilirsiniz.'}</p>`,`<button class="b g" data-a="to" data-s="day">Bugün'e Git</button><button class="b p g" data-a="job">İlk İşi Aç</button>`]},
+set:()=>{const r=(a,ic,t,v,x='')=>`<button class="row" data-a="${a}" ${x}>${ic}<div><b>${t}</b></div>${v?`<span class="vl">${v}</span>`:''}${FWD}</button>`,to=k=>`data-s="${k}"`;
+ return[head('Ayarlar','','day'),`<div class="who"><b>Örnek Perde</b><small>Ayşe Örnek, ornek@example.com</small></div>
+ <div class="syn"><span class="ck on">${OK}</span><div><b>Kayıtlar güncel</b><small>Son eşitleme: 10.42</small></div><button class="b" data-a="sync">Eşitle</button></div>
+ <h3 class="gh">İşletme</h3><div class="card gr">${r('to',BOX,'Katalog',S.cat.length?S.cat.length+' ürün':'Boş',to('cat'))}${r('to',TAG,'Fiyat Ayarları',S.pl.length&&S.pay!==''?'':'Eksik',to('price'))}${r('no',DOC,'Sözleşme Metni','')}</div>
+ <h3 class="gh">Uygulama</h3><div class="card gr">${r('to',BELL,'Bildirimler',S.push?'Açık':'Kapalı',to('bil'))}${r('to',LOCK,'Rapor PIN’i',S.pin?'Açık':'Kapalı',to('pin'))}</div>
+ <h3 class="gh">Hesap</h3><div class="card gr">${r('no',KEYI,'Parolayı Değiştir','')}<button class="row out" data-a="no">${OUT}<div><b>Çıkış Yap</b></div></button></div>
+ <p class="m" style="text-align:center">Sürüm 1.0.43</p><button class="lk w" data-a="reset">Taslağı Baştan Başlat</button>`,'']},
+bil:()=>[head('Bildirimler','','set'),`<button class="row" data-a="push" role="switch" aria-checked="${S.push}"><div><b>Bildirimler</b><small>Uygulama kapalıyken de haber veririz.</small></div><span class="tg ${S.push?'on':''}"></span></button><label for="days">Teslimden kaç gün önce hatırlatılsın?</label><input id="days" data-f="days" inputmode="numeric" class="n" autocomplete="off" value="${esc(S.d.days??S.days)}"><p class="m" style="margin-top:8px">Bildirim saat 09.00'da gelir. Boş bırakırsanız teslim hatırlatması gelmez.</p>`,`<button class="b p g" id="go" data-a="daysSave">Kaydet</button>`],
+pin:()=>[head('Rapor PIN’i','','set'),`<p>${S.pin?'Açık.':'Kapalı.'} PIN koyarsanız Rapor ekranı her girişte 4 haneli PIN ister. Yalnız bu telefonda geçerlidir.</p><button class="b w" data-a="pin">${S.pin?'PIN’i Kaldır':'PIN Koy'}</button>`,''],
+day:()=>{const a=[[S.pl.length&&S.pay!=='','Pile ve kumaş payı','Kumaş miktarı kendiliğinden çıkar','price'],[S.cat.length,'Kataloğa ilk ürün','Fiyat her seferinde yeniden yazılmaz','cat'],[S.job,'İlk iş ve ölçü','Müşteriyi ve pencereyi girin','job']],n=a.filter(x=>x[0]).length;
+ return[head('Bugün','31 Aralık Perşembe','',`<button class="ic" data-a="menu" aria-label="Ayarlar">${GEAR}</button>`),(S.hide?'':n===3?`<div class="card"><h3>Kurulum tamam</h3><p class="m" style="margin-top:4px">Katalog ve fiyat ayarları sağ üstteki dişlide, Ayarlar'da.</p><button class="b w" style="margin-bottom:10px" data-a="hide">Kapat</button></div>`:`<div class="card"><h3>Başlangıç: ${n} / 3</h3>${a.map(([d,t,s,k])=>`<button class="row ${d?'dn':''}" data-a="${k==='job'?'job':'to'}" data-s="${k}"><span class="ck ${d?'on':''}">${d?OK:''}</span><div><b>${t}</b>${d?'':`<small>${s}</small>`}</div>${FWD}</button>`).join('')}</div>`)+`<div class="s"><h3>Bugünün randevuları</h3><p class="m" style="margin:6px 0 0">Bugün randevu yok.</p></div><div class="s"><h3>Yaklaşan teslimler</h3><p class="m" style="margin:6px 0 0">14 gün içinde teslim yok.</p></div>`,`<button class="b p g" data-a="job">${PLUS}Yeni İş</button>`,1]},
+cat:()=>{const r=S.cat.filter(c=>c.g===S.grp&&(c.b+' '+name(c)).toLocaleLowerCase('tr').includes(S.q.toLocaleLowerCase('tr')));
+ return[head('Katalog',S.cat.length?S.cat.length+' ürün':'',S.from),`<div class="ch">${G.map(([g])=>`<button data-a="grp" data-g="${g}" aria-pressed="${S.grp===g}">${g}</button>`).join('')}</div>${S.cat.length>3?`<input id="q" data-q aria-label="Marka, model veya renk ara" placeholder="Marka, model veya renk ara" value="${esc(S.q)}">`:''}<div id="hits">${hits(r)}</div>`,`<button class="b p g" data-a="catNew">${PLUS}Yeni ${S.grp}</button>`]},
+price:()=>[head('Fiyat Ayarları','',S.from),`<h3 style="margin-top:8px">Pile türleri</h3>${S.pl.length?plRows(1):'<p class="m" style="margin:6px 0 12px">Henüz pile türü yok. Tül ve fonda kumaş miktarı pileden hesaplanır.</p>'}<button class="b d w" style="margin:12px 0 24px" data-a="plNew">${PLUS}Pile Türü Ekle</button><h3>Hesap</h3><button class="row" data-a="payEdit"><div><b>Kumaş payı</b><small>Her tül ve fona eklenir</small></div><em>${S.pay===''?'Girilmedi':tr(num(S.pay))+' cm'}</em>${FWD}</button><button class="row" data-a="to" data-s="typ"><div><b>Perde türleri</b><small>Jaluzi ve plisede tür farkı</small></div>${S.vt.length?`<span class="vl">${S.vt.length} tür</span>`:''}${FWD}</button><button class="row" data-a="to" data-s="rul"><div><b>En az m² ve yuvarlama</b><small>Hesaplanan miktara uygulanır</small></div><span class="vl">${Object.values(S.ru).some(Boolean)?'Var':'Yok'}</span>${FWD}</button>`,''],
+typ:()=>{const j=S.vk==='Jaluzi',l=j?S.vt.filter(v=>v.k==='Jaluzi'):PK.map(n=>S.vt.find(v=>v.k==='Plise'&&v.n===n)||{n});
+ return[head('Perde Türleri','','price'),`<div class="ch">${['Jaluzi','Plise'].map(k=>`<button data-a="vk" data-g="${k}" aria-pressed="${S.vk===k}">${k}</button>`).join('')}</div><p class="m">Tür seçilince bu tutar katalog fiyatının üstüne eklenir. Boş bırakılan tür ücretsizdir.</p>${l.length?l.map(v=>`<button class="row" data-a="vEdit" data-n="${esc(v.n)}"><div><b>${esc(v.n)}</b></div><em>${v.p?'+ '+TL(num(v.p))+' / '+v.u:'Ücretsiz'}</em>${FWD}</button>`).join(''):'<p class="m">Henüz jaluzi türü yok. Kullandığınız türleri kendi adlarıyla ekleyin.</p>'}`,j?`<button class="b p g" data-a="vNew">${PLUS}Tür Ekle</button>`:'']},
+rul:()=>{const f=(k,l,u)=>`<label for="r${k}">${l}</label><div class="u"><input id="r${k}" data-f="r${k}" ${NUM} autocomplete="off" value="${esc(S.d['r'+k]??S.ru[k])}"><span>${u}</span></div>`;
+ return[head('En Az m² ve Yuvarlama','','price'),`<p class="m">Boş bıraktığınız kural uygulanmaz. Miktarı her üründe elle değiştirebilirsiniz.</p>${f('a','Plisede en az','m²')}${f('b','Diğer mekaniklerde en az','m²')}<p class="m" style="margin:6px 0 0">Stor, dikey stor, zebra, jaluzi ve tül stor.</p>${f('c','Yuvarlama adımı','mt / m²')}<p class="m" style="margin:6px 0 0">Kumaş dahil hesaplanan her miktarı bu adımın katına yukarı yuvarlar.</p><h3 style="margin-top:20px">Örnek</h3><div class="bill" id="ex" style="margin-top:8px">${ex()}</div>`,`<button class="b p g" id="go" data-a="rSave">Kaydet</button>`]},
+prod:()=>{const {p,c,q,u,t}=calc(),pay=num(S.pay),f=S.cat.filter(x=>x.g==='Kumaş');
+ return[head('Tül','Salon, Pencere 1','day'),sec('o','Ölçü',`${W} × ${H} cm`,0,'<p class="m" style="margin:0">Taslakta ölçü hazır gelir.</p>')+
+ sec('f','Kumaş',c?esc(name(c)):'Seçilmedi',!c,(f.length?f.map(x=>`<button class="row" data-a="pick" data-i="${x.id}"><div><b>${esc(name(x))}</b><small>${esc(x.b)}</small></div><em>${x.p?TL(num(x.p)):'?'}</em></button>`).join(''):'<p class="m">Kataloğunuzda kumaş yok. Buradan eklediğiniz kumaş katalogda kalır, sonraki işte hazır gelir.</p>')+`<button class="b d w" style="margin-top:12px" data-a="catHere">${PLUS}Yeni Kumaş Ekle</button>`)+
+ sec('p','Pile',p?`${esc(p.n)}, ${tr(p.k)} kat`:'Seçilmedi',!p,(S.pl.length?`<div class="ch wr">${S.pl.map(x=>`<button data-a="pp" data-i="${x.id}" aria-pressed="${S.pr.pl===x.id}">${esc(x.n)} ${tr(x.k)}</button>`).join('')}</div>`:'<p class="m">Henüz pile türünüz yok. Bir kez ekleyin, her işte hazır gelsin.</p>')+`<button class="b d w" style="margin-top:12px" data-a="plHere">${PLUS}Pile Türü Ekle</button>`)+
+ sec('u','Fiyat',q===null?'Miktar ?':`${q2(q)} mt × ${u===null?'?':TL(u)}`,q===null||u===null,(p&&pay===null?`<div class="ys">Kumaş payı girilmemiş, bu yüzden miktar hesaplanamıyor.</div><button class="b w" data-a="payEdit">Kumaş Payını Gir</button>`:q!==null?`<p class="m" style="margin:0">${W} cm × ${tr(p.k)} + ${tr(pay)} cm pay = ${q2((W*p.k+pay)/100)}${q2((W*p.k+pay)/100)===q2(q)?'':' → '+q2(q)} mt${c&&u===null?'. Kumaşın fiyatı katalogda boş.':''}</p>`:'<p class="m" style="margin:0">Pile seçince miktar hesaplanır.</p>')),
+ `<div>Tutar<b>${t===null?'?':TL(t)}</b></div><button class="b p" data-a="jobOk">Tamam</button>`]}
+};
+const rd=()=>({a:S.d.ra??S.ru.a,b:S.d.rb??S.ru.b,c:S.d.rc??S.ru.c});
+const ex=()=>{const u=rd();return[['Plise 45 × 87 cm',.3915,u.a,'m²'],['Stor 100 × 121 cm',1.21,u.b,'m²'],['Tül 200 cm, 2,5 kat, 23 cm pay',5.23,'','mt']].map(([t,q,m,n])=>{const z=rule(q,m,u),a=q2(q),b=q2(z);return`<div><span>${t}</span><b>${a===b?a:a+' → '+b} ${n}</b></div>`}).join('')};
+const hits=r=>r.length?r.map(c=>`<button class="row" data-a="catEdit" data-i="${c.id}"><div><b>${esc(name(c))}</b><small>${esc(c.b)}</small></div><em>${c.p?TL(num(c.p))+' / '+unit(c.g):'Fiyat yok'}</em>${FWD}</button>`).join(''):`<p class="m" style="padding-top:12px">${S.q?'Bu aramaya uyan kayıt yok.':'Bu grupta kayıt yok. Tek tek ekleyebilir ya da ölçü alırken ekleyebilirsiniz.'}</p>`;
+const SH={
+vt:()=>[S.d.i?S.d.i:'Yeni Jaluzi Türü',(S.vk==='Jaluzi'?fld('vn','Tür adı','placeholder="Tür adı"'):'')+`<label>Birim</label><div class="ch wr">${['mt','m²','adet'].map(u=>`<button data-a="vu" data-g="${u}" aria-pressed="${S.d.vu===u}">${u}</button>`).join('')}</div>${fld('vp',`Tutar (TL / <span id="un">${S.d.vu}</span>)`,NUM+' placeholder="Ücretsiz"')}<p class="er" id="er" hidden>Bu adla bir tür zaten var.</p><div class="acts">${S.d.i&&S.vk==='Jaluzi'?'<button class="b x" data-a="vDel">Kaldır</button>':''}<button class="b p g" id="ok" data-a="vSave">Kaydet</button></div>`],
+pl:()=>[S.d.i!=null?'Pile Türünü Düzenle':'Yeni Pile Türü',plForm()+`<p class="m" style="margin:10px 0 0">Katsayı: pencere genişliğinin kaç katı kumaş kestiğiniz.</p><div class="acts">${S.d.i!=null?'<button class="b x" data-a="plDel">Sil</button>':''}<button class="b p g" id="ok" data-a="plSave">Kaydet</button></div>`],
+pay:()=>['Kumaş Payı',`<label for="pay">Kesimde eklenen pay</label><div class="u"><input id="pay" data-f="pay" ${NUM} autocomplete="off" value="${esc(S.d.pay??'')}"><span>cm</span></div><p class="m" style="margin:10px 0 0">Pay bırakmıyorsanız 0 yazın.</p><div class="acts"><button class="b p g" id="ok" data-a="paySave">Kaydet</button></div>`],
+cat:()=>[S.d.i!=null?'Kaydı Düzenle':'Yeni Ürün',catForm(S.d.lock?['Kumaş']:G.map(x=>x[0]))+`<p class="er" id="er" hidden>Bu ürün katalogda zaten var.</p><div class="acts">${S.d.i!=null?'<button class="b x" data-a="catDel">Sil</button>':''}<button class="b p g" id="ok" data-a="catSave">Kaydet</button></div>`]};
+function live(){const d=S.d,g=$('go'),o=$('ok'),set=(e,v)=>{if(e)e.disabled=!v};
+ if(!S.sh){if(S.s==='s1'){const typed=(d.pn||'').trim()||(d.pk||'').trim();set(g,okPl(d)||S.pl.length&&!typed);set($('more'),okPl(d));$('pic').innerHTML=pic1()}if(S.s==='s2'){set(g,num(d.pay??S.pay)!==null);$('pic').innerHTML=pic2()}if(S.s==='rul'){const u=rd(),ok=v=>!String(v).trim()||num(v)>0;set(g,Object.values(u).every(ok)&&['a','b','c'].some(k=>String(u[k]).trim()!==S.ru[k]));$('ex').innerHTML=ex()}if(S.s==='bil'){const v=String(d.days??S.days).trim();set(g,v!==S.days&&(v===''||/^([1-9]|[12]\d|30)$/.test(v)))}if(S.s==='s3')set(g,S.cat.length||okCat(d))}
+ if(S.sh==='pl')set(o,okPl(d));if(S.sh==='vt'){set(o,(S.vk==='Plise'||(d.vn||'').trim())&&(!(d.vp||'').trim()||num(d.vp)!==null));$('er').hidden=true}if(S.sh==='pay')set(o,num(d.pay)!==null);if(S.sh==='cat'){set(o,okCat(d));$('er').hidden=true}save()}
+function draw(top){const [h,b,f,nav]=V[S.s](),y=$('list').scrollTop;$('hd').innerHTML=h;$('hd').hidden=!h;$('list').innerHTML=b;$('ft').innerHTML=f;$('ft').hidden=!f;$('nav').hidden=!nav;$('list').scrollTop=top?0:y;
+ $('sheet').hidden=!S.sh;if(S.sh){const [t,c]=SH[S.sh]();$('sb').setAttribute('aria-label',t);$('sb').innerHTML=`<header><h1>${t}</h1><button class="ic" data-a="close" aria-label="Kapat">${X}</button></header>${c}`}else $('sb').innerHTML='';live()}
+$('nav').innerHTML=[['Bugün',DAY],['İşler',JOB],['Takvim',DAY],['Ürünler',BOX],['Rapor',BAR]].map(([t,i],k)=>`<button class="${k?'':'on'}" data-a="${k?'no':'x'}">${i}${t}</button>`).join('');
+const go=s=>{if(['cat','price'].includes(s))S.from=S.s==='set'?'set':['typ','rul'].includes(S.s)?S.from:'day';S.s=s;S.sh=null;S.d={g:'Kumaş'};S.q='';draw(1)},open=(s,d)=>{S.sh=s;S.d={g:'Kumaş',...d};draw();const i=$('sb').querySelector('input');if(i)i.focus()};
+const addPl=()=>{const p={id:S.id++,n:S.d.pn.trim(),k:num(S.d.pk)};S.pl.push(p);S.d.pn=S.d.pk='';return p};
+const addCat=()=>{const d=S.d,c={id:S.id++,g:d.g,b:d.b.trim(),m:d.m.trim(),c:(d.c||'').trim(),p:(d.p||'').trim()};S.cat.push(c);return c};
+const dup=()=>{const k=x=>[x.g,x.b,x.m,x.c||''].map(v=>v.trim().toLocaleLowerCase('tr')).join('|');return S.cat.some(c=>c.id!==S.d.i&&k(c)===k(S.d))};
+const next=()=>S.pr.open=!S.pr.f?'f':!S.pr.pl?'p':'u';
+const A={
+to:e=>go(e.s),skip:()=>go('day'),later:()=>go({s1:'s2',s2:'s3',s3:'end'}[S.s]),back:()=>go({s1:'hi',s2:'s1',s3:'s2'}[S.s]),
+more:()=>{addPl();draw();$('pn').focus()},n1:()=>{if(okPl(S.d))addPl();go('s2')},n2:()=>{S.pay=String(S.d.pay??S.pay).trim();go('s3')},n3:()=>{if(!S.cat.length)addCat();go('end')},
+g:e=>{S.d.g=e.g;document.querySelectorAll('[data-a=g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===e.g));$('un').textContent=unit(e.g);live()},
+grp:e=>{S.grp=e.g;S.q='';draw(1)},menu:()=>go('set'),sync:()=>toast('Kayıtlar eşitlendi'),push:()=>{S.push=!S.push;draw()},pin:()=>{S.pin=!S.pin;draw()},daysSave:()=>{S.days=String(S.d.days??S.days).trim();go('set');toast('Hatırlatma kaydedildi')},close:()=>{S.sh=null;S.d={g:'Kumaş'};draw()},hide:()=>{S.hide=true;draw()},
+job:()=>{S.pr={f:null,pl:null,open:'f'};go('prod');toast('Örnek müşteriye tül eklendi')},jobOk:()=>{S.job=true;go('day');toast('İş kaydedildi')},
+open:e=>{S.pr.open=S.pr.open===e.k?null:e.k;draw()},pick:e=>{S.pr.f=+e.i;next();draw()},pp:e=>{S.pr.pl=+e.i;next();draw()},
+plNew:()=>open('pl'),plHere:()=>open('pl',{here:1}),plEdit:e=>open('pl',{i:+e.i,pn:S.pl[e.i].n,pk:tr(S.pl[e.i].k)}),plDel:()=>{const [p]=S.pl.splice(S.d.i,1);if(S.pr.pl===p.id)S.pr.pl=null;A.close();toast('Pile türü silindi')},
+plSave:()=>{const d=S.d;if(d.i!=null)Object.assign(S.pl[d.i],{n:d.pn.trim(),k:num(d.pk)});else{const h=d.here,p=addPl();if(h){S.pr.pl=p.id;next()}}A.close();toast('Pile türü kaydedildi')},
+payEdit:()=>open('pay',{pay:S.pay}),paySave:()=>{S.pay=S.d.pay.trim();A.close();toast('Kumaş payı kaydedildi')},
+catNew:()=>open('cat',{g:S.grp}),catHere:()=>open('cat',{lock:1,here:1}),catEdit:e=>{const c=S.cat.find(x=>x.id===+e.i);open('cat',{...c,i:c.id})},
+catSave:()=>{if(dup()){$('er').hidden=false;return}const d=S.d;if(d.i!=null){const c=S.cat.find(x=>x.id===d.i);Object.assign(c,{g:d.g,b:d.b.trim(),m:d.m.trim(),c:(d.c||'').trim(),p:(d.p||'').trim()});S.grp=c.g}else{const h=d.here,c=addCat();if(h){S.pr.f=c.id;next()}else S.grp=c.g}A.close();toast('Ürün kaydedildi')},
+catDel:()=>{S.cat=S.cat.filter(c=>c.id!==S.d.i);if(S.pr.f===S.d.i)S.pr.f=null;A.close();toast('Ürün silindi')},
+vk:e=>{S.vk=e.g;draw(1)},vNew:()=>open('vt',{vu:'m²'}),vEdit:e=>{const v=S.vt.find(x=>x.k===S.vk&&x.n===e.n)||{};open('vt',{i:e.n,vn:e.n,vu:v.u||'m²',vp:v.p||''})},
+vu:e=>{S.d.vu=e.g;document.querySelectorAll('[data-a=vu]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===e.g));$('un').textContent=e.g;live()},
+vSave:()=>{const d=S.d,n=S.vk==='Plise'?d.i:d.vn.trim(),lo=x=>x.toLocaleLowerCase('tr');if(S.vt.some(v=>v.k===S.vk&&v.n!==d.i&&lo(v.n)===lo(n))){$('er').hidden=false;return}const v={k:S.vk,n,u:d.vu,p:(d.vp||'').trim()},x=S.vt.findIndex(y=>y.k===S.vk&&y.n===d.i);if(x>=0)S.vt[x]=v;else S.vt.unshift(v);A.close();toast('Tür kaydedildi')},
+vDel:()=>{S.vt=S.vt.filter(v=>!(v.k===S.vk&&v.n===S.d.i));A.close();toast('Tür kaldırıldı')},rSave:()=>{const u=rd();S.ru={a:String(u.a).trim(),b:String(u.b).trim(),c:String(u.c).trim()};go('price');toast('Kurallar kaydedildi')},
+no:()=>toast('Bu bölüm taslakta yok'),x:()=>{},reset:()=>{S=fresh();draw(1)},skipall:()=>{S=fresh();go('day')}};
+document.addEventListener('click',e=>{if(e.target===$('sheet'))return A.close();const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.d[t.dataset.f]=t.value;live()}else if('q'in t.dataset){S.q=t.value;$('hits').innerHTML=hits(S.cat.filter(c=>c.g===S.grp&&(c.b+' '+name(c)).toLocaleLowerCase('tr').includes(S.q.toLocaleLowerCase('tr'))));save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sh)A.close();if(e.key==='Enter'&&e.target.tagName==='INPUT'){const b=S.sh?$('ok'):$('go');if(b&&!b.disabled)b.click()}});
+draw(1);
+}</script></body></html>

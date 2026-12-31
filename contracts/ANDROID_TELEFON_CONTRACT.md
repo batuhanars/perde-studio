@@ -34,7 +34,7 @@ Her tur sonunda sahibinin telefonuna deneme APK'sı kurulur; onaylanmadan sonrak
 Olmayan sekme ya da düğme pasif gösterilmez, hiç çizilmez. AT1'de yalnız İşler sekmesi vardır.
 
 ## 4. Telefonda olmayanlar (ilk sürüm)
-Tuval, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. Sözleşme imzalama 2026-12-29'da telefona alındı (AT6, §6h).
+Tuval, muhasebe çıktısı, arşiv, katalog ve marka yönetimi, firma bilgileri, sözleşme metni, pile ve tür ayarları, Yedek Al. Tablet ve panelde durur. Sözleşme imzalama 2026-12-29'da telefona alındı (AT6, §6h).  **2026-12-31:** katalog yönetimi ile pile, pay ve tür ayarları telefona alındı (`TELEFON_KURULUM_CONTRACT.md`).
 Hesap menüsü: ad, firma, senkron durumu, bildirimler, parola değiştir, Çıkış Yap.
 
 ## 5. Teknik notlar
