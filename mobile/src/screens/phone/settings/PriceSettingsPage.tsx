@@ -13,7 +13,7 @@ import { allowanceRowValue, variantsRowValue } from './settingsSummary';
 import { AllowanceSheet } from './AllowanceSheet';
 import { SettingsGroup, SettingsRow } from './SettingsRow';
 
-/** Fiyat Ayarları: pile türleri, kumaş payı, perde türleri, en az m² ve yuvarlama. */
+/** Pile, Pay ve Türler: pile türleri, kumaş payı, perde türleri, en az m² ve yuvarlama. */
 export function PriceSettingsPage() {
   const router = useRouter();
   const readOnly = useAccountReadOnly();
@@ -26,7 +26,7 @@ export function PriceSettingsPage() {
   const hasRule = settings.minPliseM2 !== null || settings.minMechanicalM2 !== null || settings.quantityRoundStep !== null;
 
   return (
-    <PhoneSubPage title="Fiyat Ayarları">
+    <PhoneSubPage title="Pile, Pay ve Türler">
       {pleats.length === 0 ? (
         <>
           <AppText variant="label">Pile türleri</AppText>
@@ -46,7 +46,7 @@ export function PriceSettingsPage() {
       )}
       {!readOnly && <PhoneButton label="Pile Türü Ekle" tone="dashed" onPress={() => setForm({ pleat: null })} />}
 
-      <SettingsGroup title="Hesap">
+      <SettingsGroup title="Hesaplama">
         <SettingsRow
           label="Kumaş payı"
           sub="Her tül ve fona eklenir"

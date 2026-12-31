@@ -9,7 +9,7 @@ export function catalogRowValue(fabrics: readonly Fabric[]): string {
   return count === 0 ? 'Boş' : `${count} ürün`;
 }
 
-/** Fiyat Ayarları: pile türü yoksa ya da pay girilmemişse "Eksik" (`0` pay girilmiş sayılır). */
+/** Pile, Pay ve Türler: pile türü yoksa ya da pay girilmemişse "Eksik" (`0` pay girilmiş sayılır). */
 export function priceRowValue(pleatTypes: readonly PleatType[], allowanceCm: number | null): string | null {
   return pleatTypes.some((pleat) => pleat.archivedAt === null) && allowanceCm !== null ? null : 'Eksik';
 }

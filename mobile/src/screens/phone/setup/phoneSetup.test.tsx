@@ -13,12 +13,14 @@ import { PhoneSetupScreen } from './PhoneSetupScreen';
 const { act, create } = require('react-test-renderer');
 
 const mockPush = jest.fn();
+const mockNavigate = jest.fn();
+let mockPathname = '/today';
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, back: mockBack, replace: mockReplace, setParams: jest.fn() }),
+  useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: mockBack, replace: mockReplace, setParams: jest.fn() }),
   useLocalSearchParams: () => ({}),
-  usePathname: () => '/today',
+  usePathname: () => mockPathname,
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }));
@@ -119,13 +121,31 @@ it('"Sonra" ile geçilenler soru işaretiyle kalır', () => {
 it('Bugün boş firmada kurulumu bir kez açar; kart durur, kapatılan kurulum dönmez', () => {
   show(<TodayScreen />);
   act(() => jest.runOnlyPendingTimers());
-  expect(mockPush).toHaveBeenCalledWith('/setup');
+  expect(mockNavigate).toHaveBeenCalledWith('/setup');
   expect(screenText()).toContain('Başlangıç: 0 / 3');
   act(() => tree.unmount());
 
-  mockPush.mockClear();
+  mockNavigate.mockClear();
   useSetupStore.getState().patch('local', { dismissed: true });
   show(<TodayScreen />);
   act(() => jest.runOnlyPendingTimers());
-  expect(mockPush).not.toHaveBeenCalled();
+  expect(mockNavigate).not.toHaveBeenCalled();
+});
+
+it('kök yönlendirme bitmeden kurulum açılmaz; açılış ezilirse yeniden denenir', () => {
+  useSetupStore.setState({ records: {} });
+  mockNavigate.mockClear();
+  mockPathname = '/';
+  show(<TodayScreen />);
+  act(() => jest.advanceTimersByTime(2000));
+  expect(mockNavigate).not.toHaveBeenCalled();
+
+  mockPathname = '/today';
+  act(() => tree.update(<TodayScreen />));
+  act(() => jest.advanceTimersByTime(600));
+  expect(mockNavigate).toHaveBeenCalledTimes(2);
+
+  act(() => tree.unmount()); // Bugün odağı bıraktı: deneme durur
+  act(() => jest.advanceTimersByTime(2000));
+  expect(mockNavigate).toHaveBeenCalledTimes(2);
 });

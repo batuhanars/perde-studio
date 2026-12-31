@@ -53,7 +53,7 @@ export function PhoneSettingsScreen() {
       <SettingsGroup title="İşletme">
         <SettingsRow icon="storefront" label="Firma Bilgileri" onPress={() => router.push('/settings/shop' as never)} />
         <SettingsRow icon="inventory-2" label="Katalog" value={catalogRowValue(fabrics)} onPress={() => router.push('/catalog')} />
-        <SettingsRow icon="sell" label="Fiyat Ayarları" value={priceRowValue(pleatTypes, allowance)} onPress={() => router.push('/settings/price' as never)} />
+        <SettingsRow icon="sell" label="Pile, Pay ve Türler" value={priceRowValue(pleatTypes, allowance)} onPress={() => router.push('/settings/price' as never)} />
         <SettingsRow
           icon="description"
           label="Sözleşme Metni"

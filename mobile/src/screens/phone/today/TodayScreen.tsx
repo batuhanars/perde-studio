@@ -1,4 +1,4 @@
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, usePathname, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
@@ -25,9 +25,13 @@ import { StartCard } from './StartCard';
 import { TodayJobs } from './TodayJobs';
 import { dayTitle } from './todayText';
 
+/** Kurulum açılmadıysa yeniden deneme aralığı (ms). */
+const SETUP_RETRY_MS = 500;
+
 /** Telefonun açılış ekranı: cevap bekleyen montajlar, bugünün randevuları, yaklaşan teslimler, alacaklar. */
 export function TodayScreen() {
   const router = useRouter();
+  const pathname = usePathname();
   const { entry: wanted } = useLocalSearchParams<{ entry?: string }>();
   const readOnly = useAccountReadOnly();
   const calendarWritable = useCalendarWritable();
@@ -71,15 +75,22 @@ export function TodayScreen() {
   }, [wanted, rows, router]);
 
   // İlk kurulum yalnız Bugün öne geldiğinde açılır; bildirimle gelinen sayfa kesilmez.
-  const openSetup = setup.shouldOpen && wanted === undefined && !enteredFromNotification();
+  // Kökteki yönlendirme bitmeden açılan sayfa onun `replace`ine ezilir (bkz. `canOpenReminderRoute`): yol beklenir.
+  const openSetup = setup.shouldOpen && wanted === undefined && !enteredFromNotification() && pathname === '/today';
   useFocusEffect(
     useCallback(() => {
       if (!openSetup) return;
       // Bildirime dokunuş açılışta bir tur sonra işlenir.
-      const timer = setTimeout(() => {
-        if (!enteredFromNotification()) router.push('/setup' as never);
-      }, 0);
-      return () => clearTimeout(timer);
+      const open = () => {
+        if (!enteredFromNotification()) router.navigate('/setup' as never);
+      };
+      const timer = setTimeout(open, 0);
+      // Açılınca Bugün odağı bırakır ve deneme durur; `navigate` aynı sayfayı ikinci kez açmaz.
+      const retry = setInterval(open, SETUP_RETRY_MS);
+      return () => {
+        clearTimeout(timer);
+        clearInterval(retry);
+      };
     }, [openSetup, router])
   );
 
