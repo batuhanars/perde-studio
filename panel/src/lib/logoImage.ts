@@ -1,4 +1,4 @@
-import { logoResizeTarget } from '@shared/lib/logoSize'
+import { fitLogoToLimit, logoResizeTarget } from '@shared/lib/logoSize'
 import { logoTrimBounds } from '@shared/lib/logoTrim'
 
 /** Panelin kabul ettiği logo dosya türleri (dosya seçici süzgeci). */
@@ -17,9 +17,24 @@ function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
   return context
 }
 
+function scaledPng(source: HTMLCanvasElement, maxEdge: number): string {
+  const scale = Math.min(1, maxEdge / Math.max(source.width, source.height))
+  const width = Math.max(1, Math.round(source.width * scale))
+  const height = Math.max(1, Math.round(source.height * scale))
+  const canvas = canvasOf(width, height)
+  const context = contextOf(canvas)
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(source, 0, 0, width, height)
+  return canvas.toDataURL('image/png')
+}
+
+function fitCanvas(canvas: HTMLCanvasElement): Promise<string> {
+  return fitLogoToLimit(canvas.toDataURL('image/png'), async (edge) => scaledPng(canvas, edge))
+}
+
 /**
  * Logo hattı (tabletin `logoPicker` ile aynı kurallar): dosyayı çöz, uzun kenarı 600 px'e indir (büyütme yok),
- * boş kenarları kırp (kırpılamazsa olduğu gibi), PNG data URI döndür. Çözülemeyen dosyada fırlatır.
+ * boş kenarları kırp (kırpılamazsa olduğu gibi), bulut sınırına sığana kadar küçült, PNG data URI döndür. Çözülemeyen dosyada fırlatır.
  */
 export async function logoFileToDataUri(file: Blob): Promise<string> {
   const bitmap = await createImageBitmap(file)
@@ -48,7 +63,7 @@ export async function logoFileToDataUri(file: Blob): Promise<string> {
     } catch {
       bounds = null // kırpma yardımcıdır, başarısızsa kırpılmamış logo kullanılır
     }
-    if (bounds === null) return canvas.toDataURL('image/png')
+    if (bounds === null) return await fitCanvas(canvas)
 
     const cropped = canvasOf(bounds.width, bounds.height)
     contextOf(cropped).drawImage(
@@ -62,7 +77,7 @@ export async function logoFileToDataUri(file: Blob): Promise<string> {
       bounds.width,
       bounds.height,
     )
-    return cropped.toDataURL('image/png')
+    return await fitCanvas(cropped)
   } finally {
     bitmap.close()
   }
