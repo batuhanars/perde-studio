@@ -17,10 +17,11 @@ interface ClauseRowProps {
   clause: ContractClause;
   onEdit: () => void;
   onRemove: () => void;
+  readOnly: boolean;
 }
 
 /** Tasarımdaki madde satırı (dc.html "Sözleşme Metni"): teal numara, metin tamamı, kalem ve çöp kutusu. */
-function ClauseRow({ number, clause, onEdit, onRemove }: ClauseRowProps) {
+function ClauseRow({ number, clause, onEdit, onRemove, readOnly }: ClauseRowProps) {
   return (
     <View
       className="flex-row items-center gap-[10px] rounded-xl border border-line-softer py-2 pl-3 pr-[10px]"
@@ -32,22 +33,26 @@ function ClauseRow({ number, clause, onEdit, onRemove }: ClauseRowProps) {
       <AppText variant="body" className="flex-1 text-[15.5px] leading-[20px] text-text-secondary">
         {clause.text}
       </AppText>
-      <Pressable
-        onPress={onEdit}
-        accessibilityLabel={`Madde ${number} düzenle`}
-        className="items-center justify-center rounded-[10px] border border-line-softer"
-        style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
-      >
-        <MaterialIcons name="edit" size={18} className="text-text-muted" />
-      </Pressable>
-      <Pressable
-        onPress={onRemove}
-        accessibilityLabel={`Madde ${number} sil`}
-        className="items-center justify-center rounded-[10px] border border-danger-border bg-danger-bg"
-        style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
-      >
-        <MaterialIcons name="delete" size={18} className="text-danger-fg" />
-      </Pressable>
+      {!readOnly && (
+        <>
+          <Pressable
+            onPress={onEdit}
+            accessibilityLabel={`Madde ${number} düzenle`}
+            className="items-center justify-center rounded-[10px] border border-line-softer"
+            style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
+          >
+            <MaterialIcons name="edit" size={18} className="text-text-muted" />
+          </Pressable>
+          <Pressable
+            onPress={onRemove}
+            accessibilityLabel={`Madde ${number} sil`}
+            className="items-center justify-center rounded-[10px] border border-danger-border bg-danger-bg"
+            style={{ width: TOUCH.rowMin, height: TOUCH.rowMin }}
+          >
+            <MaterialIcons name="delete" size={18} className="text-danger-fg" />
+          </Pressable>
+        </>
+      )}
     </View>
   );
 }
@@ -76,7 +81,7 @@ export function ContractClausesCard() {
  * (`ClausesSheet`). Hazır madde yok; boşken açıklama metni. Silme = arşiv, onaylı. Sıra değiştirme yok.
  * Form ayrı döner: telefon onu alttan açılan pencerenin üstüne değil, yerine koyar.
  */
-export function useContractClauseList() {
+export function useContractClauseList(readOnly = false) {
   const allClauses = useCatalogStore((state) => state.contractClauses);
   const removeContractClause = useCatalogStore((state) => state.removeContractClause);
   const clauses = liveClauses(allClauses);
@@ -107,20 +112,23 @@ export function useContractClauseList() {
             clause={clause}
             onEdit={() => setForm({ kind: 'edit', clause })}
             onRemove={() => confirmRemove(clause, index + 1)}
+            readOnly={readOnly}
           />
         ))
       )}
 
-      <Pressable
-        onPress={() => setForm({ kind: 'new' })}
-        accessibilityLabel="Madde Ekle"
-        className="items-center justify-center rounded-xl border-2 border-dashed border-add-border bg-add-bg"
-        style={{ height: TOUCH.fieldHeight }}
-      >
-        <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
-          + Madde Ekle
-        </AppText>
-      </Pressable>
+      {!readOnly && (
+        <Pressable
+          onPress={() => setForm({ kind: 'new' })}
+          accessibilityLabel="Madde Ekle"
+          className="items-center justify-center rounded-xl border-2 border-dashed border-add-border bg-add-bg"
+          style={{ height: TOUCH.fieldHeight }}
+        >
+          <AppText variant="body" className="font-sans-bold text-[17px] text-primary-dark">
+            + Madde Ekle
+          </AppText>
+        </Pressable>
+      )}
     </View>
   );
 

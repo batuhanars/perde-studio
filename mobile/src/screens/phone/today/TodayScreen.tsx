@@ -7,7 +7,6 @@ import { AUTH_ENABLED } from '../../../remote/config';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { dayAgenda, useCalendarStore } from '../../../store/calendarStore';
 import { useReportPinStore } from '../../../store/reportPinStore';
-import { AccountSheet } from '../account/AccountSheet';
 import { AgendaSections } from '../calendar/AgendaSections';
 import { PendingInstallations, usePendingInstallations } from '../calendar/PendingInstallations';
 import { CALENDAR_TEXT } from '../calendar/calendarTexts';
@@ -17,6 +16,7 @@ import { useCalendarWritable } from '../calendar/useCalendarWritable';
 import { useOnFocusAndResume } from '../calendar/useOnFocusAndResume';
 import { FAB_CLEARANCE, PhoneFab, type FabAction } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
+import { SETTINGS_HREF } from '../phoneTabs';
 import { PhoneSyncBar } from './PhoneSyncBar';
 import { PushCard } from './PushCard';
 import { TodayJobs } from './TodayJobs';
@@ -35,7 +35,6 @@ export function TodayScreen() {
   const refresh = useCalendarStore((state) => state.refresh);
   const [today, setToday] = useState(() => istanbulDayKey(Date.now()));
   const [modal, setModal] = useState<EntryModal>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [pulled, setPulled] = useState(false);
 
   // Açılışta ve öne gelince: gün yeniden okunur, liste yenilenir.
@@ -82,7 +81,7 @@ export function TodayScreen() {
         contentContainerStyle={{ gap: 8, padding: 16, paddingBottom: FAB_CLEARANCE }}
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
-        <PhoneSyncBar onDetails={() => setMenuOpen(true)} />
+        <PhoneSyncBar onDetails={() => router.push(SETTINGS_HREF)} />
         <PushCard />
         <PendingInstallations scope="today" rows={waiting} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
         {/* Girişsiz derlemede takvim yok (veri sunucuda). */}
@@ -102,7 +101,6 @@ export function TodayScreen() {
       {!readOnly && <PhoneFab actions={calendarWritable ? [newJob, newEntry] : [newJob]} />}
 
       <EntryModals modal={modal} rows={rows} onChange={setModal} />
-      {menuOpen && <AccountSheet onClose={() => setMenuOpen(false)} />}
     </View>
   );
 }

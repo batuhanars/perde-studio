@@ -5,6 +5,8 @@ import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
+import { FormRemoveButton } from '../../components/shared/FormRemoveButton';
+import { confirmRemoveFabric } from './confirmRemoveFabric';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import {
@@ -52,13 +54,15 @@ interface FabricFormBoxProps {
   lockedUnit?: FabricUnit;
   /** Yeni kayıt başlığı grubun `newLabel`ı yerine bunu kullanır (rustikten açılınca "Yeni Rustik", I2). */
   newLabelOverride?: string;
+  /** Düzenlemede formun içinde "Kaldır" çıkar (telefonda satır menüsü yok). */
+  removable?: boolean;
 }
 
 /**
  * Katalog kaydı ekle/düzenle formu (Fiyat contract §5b; Teslim K2): Katalog
  * (beş grup çipi), Marka*, Model*, Renk, Birim (gruba göre çipler), Birim Fiyat
  * (TL, `parseNum`, boş olabilir). Yıldızlılar boşken (ya
- * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Kaldırma burada yok; tek yol satırdaki ⋮ menüsü.
+ * da fiyat ayrıştırılamıyorsa) Kaydet pasif. Tablette kaldırmanın yolu satırdaki ⋮ menüsü; `removable` yalnız telefonda.
  */
 export function FabricFormBox({
   visible,
@@ -67,6 +71,7 @@ export function FabricFormBox({
   lockedCategory,
   lockedUnit,
   newLabelOverride,
+  removable = false,
   onClose,
   onSaved,
 }: FabricFormBoxProps) {
@@ -300,6 +305,8 @@ export function FabricFormBox({
           {error}
         </AppText>
       )}
+
+      {removable && fabric !== null && <FormRemoveButton onPress={() => confirmRemoveFabric(fabric, onClose)} />}
     </FormModal>
   );
 }

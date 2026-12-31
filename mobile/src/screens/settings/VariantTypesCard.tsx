@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { MESSAGES } from '../../lib/messages';
-import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
@@ -24,6 +22,7 @@ import type { FabricUnit, ProductType } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
 import { ProductVariantFormBox } from '../catalog/ProductVariantFormBox';
+import { confirmRemoveVariant } from './confirmRemoveCatalogType';
 import { savePliseKindRow, saveFreeListVariantRow, type RowSaveResult } from './variantRowSave';
 
 /** Birim etiketi sütununun ekran genişliğine oranı. */
@@ -170,18 +169,10 @@ function VariantRow({ label, editableName, name, unit, unitPrice, onSave, onOpen
 /** Serbest listeli ürünün satırları (perdecinin listesi); ürün tipinden bağımsız. */
 function FreeListRows({ productType }: { productType: ProductType }) {
   const allVariants = useCatalogStore((state) => state.productVariants);
-  const archiveProductVariant = useCatalogStore((state) => state.archiveProductVariant);
   // Jaluzi sırası: en yeni üstte (pile türü ve müşteri listesiyle aynı kural).
   const variants = activeVariantsOf(allVariants, productType);
   const [formOpen, setFormOpen] = useState(false);
   const [menu, setMenu] = useState<{ variant: ProductVariant; anchor: Rect } | null>(null);
-
-  function confirmRemove(variant: ProductVariant) {
-    Alert.alert('Tür kaldırılsın mı?', `${variant.name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Kaldır', style: 'destructive', onPress: () => withCatalogMessage('productVariants', MESSAGES.variantDeleted, () => archiveProductVariant(variant.id)) },
-    ]);
-  }
 
   return (
     <>
@@ -224,7 +215,7 @@ function FreeListRows({ productType }: { productType: ProductType }) {
               danger: true,
               onPress: () => {
                 setMenu(null);
-                confirmRemove(menu.variant);
+                confirmRemoveVariant(menu.variant);
               },
             },
           ]}

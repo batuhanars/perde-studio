@@ -26,6 +26,8 @@ export const MESSAGES = {
   variantAdded: 'Tür eklendi.',
   variantSaved: 'Tür kaydedildi.',
   variantDeleted: 'Tür kaldırıldı.',
+  allowanceSaved: 'Kumaş payı kaydedildi.',
+  quantityRulesSaved: 'Miktar kuralları kaydedildi.',
   clauseAdded: 'Sözleşme maddesi eklendi.',
   clauseSaved: 'Sözleşme maddesi kaydedildi.',
   clauseDeleted: 'Sözleşme maddesi silindi.',

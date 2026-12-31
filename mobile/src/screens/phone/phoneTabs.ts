@@ -22,6 +22,13 @@ export const PHONE_TABS: readonly PhoneTabItem[] = [
   { key: 'report', label: 'Rapor', icon: 'bar-chart', href: '/report' },
 ];
 
+export const SETTINGS_HREF = '/settings';
+
+/** Ayarlar ve Katalog (alt sayfalarıyla) sekme çubuğu olmadan açılır. */
+export function hidesTabBar(pathname: string): boolean {
+  return pathname === '/catalog' || pathname === SETTINGS_HREF || pathname.startsWith(`${SETTINGS_HREF}/`);
+}
+
 /** Sekme olmayan sayfada `null`. */
 export function activePhoneTab(pathname: string): PhoneTab | null {
   return PHONE_TABS.find((item) => item.href === pathname)?.key ?? null;

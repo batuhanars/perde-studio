@@ -186,3 +186,44 @@ it('salt okunurda sayfa açılır, yazılamaz', () => {
   expect(buttons('Yeni kayıt ekle')).toEqual([]);
   expect(ms().rooms).toEqual(before);
 });
+
+const write = (label: string, value: string) => {
+  const [input] = tree.root.findAll((node: Node) => node.props.accessibilityLabel === label && typeof node.props.onChangeText === 'function');
+  act(() => (input.props.onChangeText as (text: string) => void)(value));
+};
+
+it('pile türü yokken üründen eklenir ve seçilir; pay girilince miktar hesaplanır', () => {
+  useCatalogStore.setState((state) => ({ pleatTypes: [], settings: { ...state.settings, fabricAllowanceCm: null } }));
+  open();
+  addFromChip('Tül');
+  press('Kumaş');
+  press('Marka, Keten');
+  expect(screenText()).not.toContain('Ayarlar');
+
+  press('Pile Türü Ekle');
+  write('Ad', 'Seyrek');
+  write('Katsayı', '2,5');
+  press('Kaydet');
+  const pleat = useCatalogStore.getState().pleatTypes[0];
+  expect(layers()[0].pricing.pleatTypeId).toBe(pleat.id);
+  expect(expanded('Fiyat')).toBe(true);
+  expect(screenText()).toContain('Kumaş payı girilmemiş, bu yüzden miktar hesaplanamıyor.');
+
+  press('Kumaş Payını Gir');
+  write('Kesimde eklenen pay (cm)', '0');
+  press('Kaydet');
+  expect(useCatalogStore.getState().settings.fabricAllowanceCm).toBe(0);
+  expect(layers()[0].pricing.quantity).toBe(7.5); // 300 cm × 2,5 + 0
+  expect(screenText()).not.toContain('Kumaş payı girilmemiş');
+});
+
+it('jaluzi türü üründen eklenir ve seçilir', () => {
+  useCatalogStore.setState((state) => ({ fabrics: [...state.fabrics, fabric('J1', 'mechanical', 'm2', 700)], productVariants: [] }));
+  open();
+  addFromChip('Jaluzi');
+  press('Tür');
+  press('Tür Ekle');
+  write('Tür adı', 'Ahşap');
+  press('Kaydet');
+  expect(layers()[0].pricing.variantId).toBe(useCatalogStore.getState().productVariants[0].id);
+});

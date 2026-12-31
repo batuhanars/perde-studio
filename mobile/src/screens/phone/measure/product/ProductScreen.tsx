@@ -3,7 +3,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { formatPleatRatio } from '@shared/domain/catalog';
 import { activePleatChoices, pricingVariantChips } from '@shared/domain/pricingPanel';
 import { pricingRowModel } from '@shared/domain/pricingRowModel';
 import { secondStepOf } from '@shared/domain/pricingSteps';
@@ -29,6 +28,7 @@ import { PriceSection } from './PriceSection';
 import { ProductChip } from './ProductChip';
 import { ProductExtras } from './ProductExtras';
 import { ProductSection } from './ProductSection';
+import { PleatSection, VariantSection } from './SecondStepSection';
 import { SizeSection } from './SizeSection';
 import { type ProductPlace, useQuickProduct } from './useQuickProduct';
 
@@ -117,7 +117,6 @@ export function ProductScreen({ quick, place, layerId, readOnly, onClose, onOpen
   const pleatName =
     pleatTypes.find((pleat) => pleat.id === layer.pricing.pleatTypeId)?.name ??
     (layer.type === 'guneslik' ? 'İsteğe bağlı' : 'Seçilmedi');
-  const variantName = variantChips.find((variant) => variant.id === layer.pricing.variantId)?.name ?? 'İsteğe bağlı';
 
   function pickFabric(fabricId: string | null) {
     store().setLayerFabric(win.id, layer.id, fabricId);
@@ -210,42 +209,28 @@ export function ProductScreen({ quick, place, layerId, readOnly, onClose, onOpen
               />
 
               {second === 'variant' && (
-                <ProductSection title="Tür" summary={variantName} open={section === 'variant'} onToggle={() => toggle('variant')}>
-                  {variantChips.length === 0 && <AppText variant="subtitle">Ayarlar&apos;da tür yok.</AppText>}
-                  <View className="flex-row flex-wrap gap-2">
-                    {variantChips.map((variant) => {
-                      const on = variant.id === layer.pricing.variantId;
-                      return (
-                        <ProductChip
-                          key={variant.id}
-                          label={variant.name}
-                          on={on}
-                          disabled={readOnly}
-                          onPress={() => store().setLayerVariant(win.id, layer.id, on ? null : variant.id)}
-                        />
-                      );
-                    })}
-                  </View>
-                </ProductSection>
+                <VariantSection
+                  layer={layer}
+                  readOnly={readOnly}
+                  open={section === 'variant'}
+                  onToggle={() => toggle('variant')}
+                  onAdd={keypad.close}
+                  chips={variantChips}
+                  onPick={(variantId) => store().setLayerVariant(win.id, layer.id, variantId)}
+                />
               )}
 
               {second === 'pleat' && (
-                <ProductSection title="Pile" summary={pleatName} open={section === 'pleat'} onToggle={() => toggle('pleat')}>
-                  {pleats.length === 0 && (
-                    <AppText variant="subtitle">Ayarlar&apos;da pile türü yok. Miktarı kendiniz yazabilirsiniz.</AppText>
-                  )}
-                  <View className="flex-row flex-wrap gap-2">
-                    {pleats.map((pleat) => (
-                      <ProductChip
-                        key={pleat.id}
-                        label={`${pleat.name} ${formatPleatRatio(pleat.ratio)}`}
-                        on={pleat.id === layer.pricing.pleatTypeId}
-                        disabled={readOnly}
-                        onPress={() => pickPleat(pleat.id)}
-                      />
-                    ))}
-                  </View>
-                </ProductSection>
+                <PleatSection
+                  layer={layer}
+                  readOnly={readOnly}
+                  open={section === 'pleat'}
+                  onToggle={() => toggle('pleat')}
+                  onAdd={keypad.close}
+                  pleats={pleats}
+                  summary={pleatName}
+                  onPick={pickPleat}
+                />
               )}
 
               <PriceSection

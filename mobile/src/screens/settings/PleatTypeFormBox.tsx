@@ -5,6 +5,8 @@ import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
+import { FormRemoveButton } from '../../components/shared/FormRemoveButton';
+import { confirmRemovePleat } from './confirmRemoveCatalogType';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import { validatePleatType, type PleatType } from '@shared/domain/catalog';
@@ -20,6 +22,8 @@ interface PleatTypeFormBoxProps {
   onClose: () => void;
   /** Kaydedilince yeni/güncellenen pile türünün id'si (Kumaş ve Fiyat penceresi seçili getirmek için kullanır; A-h). */
   onSaved?: (pleatTypeId: string) => void;
+  /** Düzenlemede formun içinde "Kaldır" çıkar (telefonda satır menüsü yok). */
+  removable?: boolean;
 }
 
 /**
@@ -29,7 +33,7 @@ interface PleatTypeFormBoxProps {
  * var.") alanların altında görünür, kullanıcı yazmaya başlayınca kalkar.
  * Katsayı `parseNum`dan geçer (virgül kabul, `Number()` yok).
  */
-export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatTypeFormBoxProps) {
+export function PleatTypeFormBox({ visible, pleat, onClose, onSaved, removable = false }: PleatTypeFormBoxProps) {
   const addPleatType = useCatalogStore((state) => state.addPleatType);
   const updatePleatType = useCatalogStore((state) => state.updatePleatType);
 
@@ -76,6 +80,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
         <TextInput allowFontScaling={false}
           {...chain.field(0)}
           value={name}
+          accessibilityLabel="Ad"
           {...placeholder('Pile adı')}
           autoCapitalize="words"
           onChangeText={(text) => {
@@ -92,6 +97,7 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
         <TextInput allowFontScaling={false}
           {...chain.field(1)}
           value={ratioText}
+          accessibilityLabel="Katsayı"
           onChangeText={(text) => {
             setRatioText(text);
             setError(null);
@@ -107,6 +113,8 @@ export function PleatTypeFormBox({ visible, pleat, onClose, onSaved }: PleatType
           {error}
         </AppText>
       )}
+
+      {removable && pleat !== null && <FormRemoveButton onPress={() => confirmRemovePleat(pleat, onClose)} />}
     </FormModal>
   );
 }

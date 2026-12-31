@@ -101,8 +101,8 @@ export function roundUpToStep(value: number, step: number | null): number {
  * plise, tül stor) her bölme kendi katmanıdır, kural her birine ayrı uygulanır.
  * Katlama mekaniktir ama kurala GİRMEZ (Teslim Revize BM, sahibi kararı): perdeci böyle bir kural söylemedi.
  */
-function minimumQuantity(layer: ProductLayer, settings: ShopSettings): number | null {
-  switch (layer.type) {
+function minimumQuantity(type: ProductType, settings: ShopSettings): number | null {
+  switch (type) {
     case 'plise':
       return typeof settings.minPliseM2 === 'number' ? settings.minPliseM2 : null;
     case 'stor':
@@ -161,9 +161,13 @@ export function suggestedQuantityParts(
   settings: ShopSettings
 ): QuantityParts | null {
   const raw = rawSuggestedQuantity(layer, win, pleatTypes, settings);
-  if (raw === null) return null;
+  return raw === null ? null : applyQuantityRules(raw, layer.type, settings);
+}
+
+/** Dükkânın miktar kuralları ham miktara: önce yuvarlama, sonra en az. Ayar ekranındaki örnek de bunu kullanır. */
+export function applyQuantityRules(raw: number, type: ProductType, settings: ShopSettings): QuantityParts {
   const rounded = roundUpToStep(raw, settings.quantityRoundStep);
-  const minimum = minimumQuantity(layer, settings);
+  const minimum = minimumQuantity(type, settings);
   const final = minimum !== null && rounded < minimum - 1e-9 ? minimum : rounded;
   return { raw, rounded, final };
 }

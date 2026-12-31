@@ -117,10 +117,19 @@ export function useQuickProduct(place: ProductPlace, layerId: string, readOnly: 
   const quantity = {
     unit: layerQuantityUnit(layer),
     suggested,
+    missing,
     ...quantityBoxState(layer.pricing, missing, suggested, quantityFormula(layer, win, pleatTypes, settings)),
   };
 
   const peerCount = readOnly || !hasPricingToCopy(layer) ? 0 : jobPricingPeerIds(rooms, layer.id).size;
 
-  return { row, main, layer, parts, sizes, quantity, peerCount, keypad, next, skip, selectPart, useSuggestion };
+  /** Pay burada girilince öneri hemen yazılır (elle yazılmış miktar kalır). */
+  function suggestAfterAllowance(): void {
+    for (const part of row.layers) {
+      const fresh = freshProduct(part.id);
+      if (fresh !== null && !fresh.layer.pricing.quantityManual) store().resetLayerQuantity(fresh.win.id, part.id);
+    }
+  }
+
+  return { row, main, layer, parts, sizes, quantity, peerCount, keypad, next, skip, selectPart, useSuggestion, suggestAfterAllowance };
 }

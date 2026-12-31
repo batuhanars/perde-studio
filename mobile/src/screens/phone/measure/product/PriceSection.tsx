@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { Fabric } from '@shared/domain/catalog';
@@ -6,6 +7,7 @@ import { fabricPriceUnitText } from '@shared/domain/pricingPanel';
 import { AppText } from '../../../../components/ui/AppText';
 import { useMeasurementStore } from '../../../../store/measurementStore';
 import { PhoneButton } from '../../PhoneButton';
+import { AllowanceSheet } from '../../settings/AllowanceSheet';
 import { MeasureField } from '../MeasureField';
 import { ProductSection } from './ProductSection';
 import type { FieldSectionProps } from './SizeSection';
@@ -23,6 +25,8 @@ export function PriceSection({
   const { layer, quantity, keypad } = item;
   const { quantity: amount, unitPrice, quantityManual } = layer.pricing;
   const active = keypad.session.target;
+  const [allowanceOpen, setAllowanceOpen] = useState(false);
+  const noAllowance = quantity.missing === 'allowance';
   const unitText = quantity.unit === 'm2' ? 'm²' : quantity.unit;
   const drifted = !readOnly && catalogDrift(layer, fabric) !== null ? fabric : null;
   const summary =
@@ -59,8 +63,25 @@ export function PriceSection({
           activeRef={activeRef}
         />
       </View>
-      {quantity.hint !== null && <AppText variant="subtitle">{quantity.hint}</AppText>}
-      {quantity.showReset && !readOnly && (
+      {noAllowance ? (
+        <>
+          <AppText variant="subtitle">Kumaş payı girilmemiş, bu yüzden miktar hesaplanamıyor.</AppText>
+          {!readOnly && (
+            <PhoneButton
+              label="Kumaş Payını Gir"
+              tone="dashed"
+              onPress={() => {
+                keypad.close();
+                setAllowanceOpen(true);
+              }}
+            />
+          )}
+        </>
+      ) : (
+        quantity.hint !== null && <AppText variant="subtitle">{quantity.hint}</AppText>
+      )}
+      {allowanceOpen && <AllowanceSheet onClose={() => setAllowanceOpen(false)} onSaved={item.suggestAfterAllowance} />}
+      {quantity.showReset && !readOnly && !noAllowance && (
         <PhoneButton
           tone="outline"
           label={quantity.suggested === null ? 'Önerilene dön' : `Önerilene dön (${formatQuantity(quantity.suggested, quantity.unit)})`}

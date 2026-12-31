@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { MESSAGES } from '../../lib/messages';
-import { withCatalogMessage } from '../../store/actionMessages';
 import { ActionMenu } from '../../components/shared/ActionMenu';
 import type { Rect } from '../../components/shared/keypadPosition';
 import { AppText } from '../../components/ui/AppText';
@@ -10,6 +8,7 @@ import { MaterialIcons } from '../../components/ui/Icon';
 import { formatPleatRatio, pleatTypesNewestFirst, type PleatType } from '@shared/domain/catalog';
 import { useCatalogStore } from '../../store/catalogStore';
 import { TOUCH } from '../../theme/layout';
+import { confirmRemovePleat } from './confirmRemoveCatalogType';
 import { PleatTypeFormBox } from './PleatTypeFormBox';
 
 type FormState = { kind: 'closed' } | { kind: 'new' } | { kind: 'edit'; pleat: PleatType };
@@ -50,19 +49,11 @@ function PleatRow({ pleat, onOpenMenu }: PleatRowProps) {
  */
 export function PleatTypesCard() {
   const allPleats = useCatalogStore((state) => state.pleatTypes);
-  const archivePleatType = useCatalogStore((state) => state.archivePleatType);
   // D-a: en yeni üstte (`sortIndex` azalan).
   const pleats = pleatTypesNewestFirst(allPleats.filter((pleat) => pleat.archivedAt === null));
 
   const [form, setForm] = useState<FormState>({ kind: 'closed' });
   const [menu, setMenu] = useState<{ pleat: PleatType; anchor: Rect } | null>(null);
-
-  function confirmRemove(pleat: PleatType) {
-    Alert.alert('Pile türü kaldırılsın mı?', `${pleat.name} listeden kalkar. Önceki işlerde adı görünmeye devam eder.`, [
-      { text: 'Vazgeç', style: 'cancel' },
-      { text: 'Kaldır', style: 'destructive', onPress: () => withCatalogMessage('pleatTypes', MESSAGES.pleatDeleted, () => archivePleatType(pleat.id)) },
-    ]);
-  }
 
   return (
     <View className="gap-3 rounded-[14px] border border-line-softer bg-white px-5 py-[18px]">
@@ -109,7 +100,7 @@ export function PleatTypesCard() {
               danger: true,
               onPress: () => {
                 setMenu(null);
-                confirmRemove(menu.pleat);
+                confirmRemovePleat(menu.pleat);
               },
             },
           ]}

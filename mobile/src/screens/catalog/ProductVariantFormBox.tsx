@@ -5,6 +5,8 @@ import { MESSAGES } from '../../lib/messages';
 import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
+import { FormRemoveButton } from '../../components/shared/FormRemoveButton';
+import { confirmRemoveVariant } from '../settings/confirmRemoveCatalogType';
 import { useFieldChain } from '../../components/shared/useFieldChain';
 import { AppText } from '../../components/ui/AppText';
 import { fabricUnitLabel, priceToText, UNIT_DISPLAY_ORDER, validateProductVariant, type ProductVariant } from '@shared/domain/catalog';
@@ -23,6 +25,8 @@ interface ProductVariantFormBoxProps {
   onClose: () => void;
   /** Kaydedilince yeni/güncellenen türün id'si (Fiyat penceresi seçili getirmek için kullanır). */
   onSaved?: (variantId: string) => void;
+  /** Düzenlemede formun içinde "Kaldır" çıkar (telefonda satır menüsü yok). */
+  removable?: boolean;
 }
 
 /**
@@ -31,7 +35,7 @@ interface ProductVariantFormBoxProps {
  * Kaydet'e basınca `validateProductVariant` çalışır; hata metni alanların altında görünür, kullanıcı yazmaya
  * başlayınca kalkar. Fiyat `parseNum`dan geçer (virgül kabul, `Number()` yok). Hazır tür yok, hepsini perdeci girer.
  */
-export function ProductVariantFormBox({ visible, productType, variant, onClose, onSaved }: ProductVariantFormBoxProps) {
+export function ProductVariantFormBox({ visible, productType, variant, onClose, onSaved, removable = false }: ProductVariantFormBoxProps) {
   const addProductVariant = useCatalogStore((state) => state.addProductVariant);
   const updateProductVariant = useCatalogStore((state) => state.updateProductVariant);
 
@@ -84,6 +88,7 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
           allowFontScaling={false}
           {...chain.field(0)}
           value={name}
+          accessibilityLabel="Tür adı"
           {...placeholder('Tür adı')}
           autoCapitalize="words"
           onChangeText={(text) => {
@@ -146,6 +151,8 @@ export function ProductVariantFormBox({ visible, productType, variant, onClose, 
           {error}
         </AppText>
       )}
+
+      {removable && variant !== null && <FormRemoveButton onPress={() => confirmRemoveVariant(variant, onClose)} />}
     </FormModal>
   );
 }

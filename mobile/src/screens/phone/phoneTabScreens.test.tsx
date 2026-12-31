@@ -6,8 +6,8 @@ import { useCatalogStore } from '../../store/catalogStore';
 import { useCustomerStore } from '../../store/customerStore';
 import { useEditHoldStore } from '../../store/editHoldStore';
 import { useMeasurementStore } from '../../store/measurementStore';
-import { AccountSheet } from './account/AccountSheet';
 import { PhoneHeader } from './PhoneHeader';
+import { PhoneSettingsScreen } from './settings/PhoneSettingsScreen';
 import { PhoneShell } from './PhoneShell';
 import { PhoneSupplyScreen } from './supply/PhoneSupplyScreen';
 import { TodayJobs } from './today/TodayJobs';
@@ -33,7 +33,7 @@ jest.mock('../../components/shared/DocumentPreviewModal', () => ({ DocumentPrevi
 jest.mock('../../remote/deviceInfo', () => ({ collectDeviceInfo: () => ({ appVersion: '9.9.9' }) }));
 jest.mock('../settings/ReportPinCard', () => ({ ReportPinCard: () => null }));
 jest.mock('../settings/PasswordFormBox', () => ({ PasswordFormBox: () => null }));
-jest.mock('./account/AccountSync', () => ({ AccountSync: () => null }));
+jest.mock('./settings/SyncRow', () => ({ SyncRow: () => null }));
 const mockCheck = jest.fn();
 jest.mock('../../store/signOut', () => ({ checkSignOutAllowed: () => mockCheck(), performSignOut: jest.fn() }));
 
@@ -121,6 +121,13 @@ it('başka sekmede geri tuşu Bugün’e döner; Bugün’de ve iş sayfasında 
     act(() => tree.unmount());
   }
   expect(add).not.toHaveBeenCalled();
+  // Ayarlar ve Katalog sekme çubuğu olmadan açılır.
+  for (const path of ['/settings/price', '/catalog', '/today']) {
+    mockPathname = path;
+    show(<PhoneShell>{null}</PhoneShell>);
+    expect(text().includes('Takvim')).toBe(path === '/today');
+    act(() => tree.unmount());
+  }
   mockPathname = '/supply';
   show(<PhoneShell>{null}</PhoneShell>);
   expect(add.mock.calls[0][1]()).toBe(true);
@@ -131,7 +138,7 @@ it('başka sekmede geri tuşu Bugün’e döner; Bugün’de ve iş sayfasında 
 it('gönderilmemiş kayıt varken Çıkış Yap engellenir', async () => {
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   mockCheck.mockResolvedValue('offline');
-  show(<AccountSheet onClose={() => {}} />);
+  show(<PhoneSettingsScreen />);
   expect(text()).toContain('Sürüm 9.9.9');
   await act(async () => {
     pressText('Çıkış Yap');
