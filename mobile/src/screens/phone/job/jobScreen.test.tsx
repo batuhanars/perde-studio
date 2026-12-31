@@ -138,6 +138,58 @@ it('adresi olmayan müşteride Yol Tarifi çizilmez', () => {
   expect(buttons('Yol Tarifi')).toEqual([]);
 });
 
+it('iskonto bölenle girilir, boş kaydedince kalkar; 1 ve altı kaydedilmez, onaylı işte kapalıdır', () => {
+  seed();
+  render();
+  const rows = () => tree.root.findAll((node: Node) => node.props.accessibilityHint === 'İskontoyu düzenle' && typeof node.props.onPress === 'function');
+  const type = (value: string) => {
+    const [input] = tree.root.findAll((node: Node) => node.props.accessibilityLabel === 'İskonto (bölen)' && typeof node.props.onChangeText === 'function');
+    act(() => (input.props.onChangeText as (text: string) => void)(value));
+  };
+
+  act(() => rows()[0].props.onPress());
+  type('1');
+  expect(screenText()).toContain('büyük bir sayı girin');
+  press('Kaydet');
+  expect(job().discountDivisor).toBeNull();
+  type('1,25');
+  press('Kaydet');
+  expect(job().discountDivisor).toBe(1.25);
+
+  act(() => rows()[0].props.onPress());
+  type('');
+  press('Kaydet');
+  expect(job().discountDivisor).toBeNull();
+
+  act(lock);
+  expect(rows()).toEqual([]);
+});
+
+it('kapora girilir, boş kaydedince silinir; onaylı işte de açıktır', () => {
+  seed();
+  act(lock);
+  render();
+  const open = () => {
+    const [row] = tree.root.findAll((node: Node) => node.props.accessibilityHint === 'Kaporayı düzenle' && typeof node.props.onPress === 'function');
+    act(() => row.props.onPress());
+  };
+  const type = (value: string) => {
+    const [input] = tree.root.findAll((node: Node) => node.props.accessibilityLabel === 'Tutar (TL)' && typeof node.props.onChangeText === 'function');
+    act(() => (input.props.onChangeText as (text: string) => void)(value));
+  };
+
+  open();
+  type('1.250,50');
+  press('Kaydet');
+  expect(job().deposit).toBe(1250.5);
+  expect(job().depositOn).not.toBeNull();
+
+  open();
+  type('');
+  press('Kaydet');
+  expect(job().deposit).toBeNull();
+});
+
 it('eksik varsa önce liste açılır; satıra dokununca o ürün açılır, iş tamamlanmaz', () => {
   const { windowId, layerId } = seed(false);
   render();

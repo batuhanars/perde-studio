@@ -2,14 +2,22 @@
 import { Banknote, Pencil } from 'lucide-vue-next'
 import { paidPercent } from '@shared/domain/jobPage'
 import type { Order, OrderPayment } from '@shared/domain/order'
-import { orderMoney, orderMoneyRows, orderWarningText } from '@shared/domain/orderSummary'
+import {
+  orderMoney,
+  orderMoneyRows,
+  orderWarningText,
+  type MoneyRow,
+} from '@shared/domain/orderSummary'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
+import { canEditMoney } from '@shared/domain/orderMoney'
+import OrderDepositSheet from '@/views/records/components/OrderDepositSheet.vue'
+import OrderDiscountSheet from '@/views/records/components/OrderDiscountSheet.vue'
 import OrderPaymentSheet from '@/views/records/components/OrderPaymentSheet.vue'
 import LightSection from './LightSection.vue'
 
 /**
- * Para: satırlar tam panelle aynı (`orderMoneyRows`), Kalan büyük. İskonto ve kapora yalnız gösterilir; ödeme
- * eklenir, ödeme satırına dokununca düzeltilir (`OrderPaymentSheet`, kural panelde ne ise o).
+ * Para: satırlar tam panelle aynı (`orderMoneyRows`), Kalan büyük. İskonto, kapora ve ödeme
+ * satırına dokununca panelin kendi penceresi açılır (kural orada ne ise o).
  */
 const props = defineProps<{
   order: Order
@@ -28,6 +36,18 @@ const warning = computed(() =>
   props.order.lockedAt === null ? orderWarningText(props.order) : null,
 )
 const disabled = computed(() => edit.lockedByOther.value || edit.busy.value)
+
+const amountSheet = ref<'discount' | 'deposit' | null>(null)
+const canDiscount = computed(() => props.writable && canEditMoney(props.order, 'discount'))
+async function openAmount(kind: 'discount' | 'deposit'): Promise<void> {
+  if (await edit.begin()) amountSheet.value = kind
+}
+/** Dokununca açılan satırın eylemi; yalnız gösterilen satırda `null`. */
+function rowAction(row: MoneyRow): (() => Promise<void>) | null {
+  if (row.key === 'discount') return canDiscount.value ? () => openAmount('discount') : null
+  if (row.key === 'deposit') return props.writable ? () => openAmount('deposit') : null
+  return props.writable && row.paymentId ? () => openSheet(row.paymentId) : null
+}
 
 const sheetOpen = ref(false)
 const editing = ref<OrderPayment | null>(null)
@@ -75,18 +95,18 @@ function closeSheet(): void {
       <ul>
         <li v-for="(row, index) in details" :key="`${row.key}-${row.paymentId ?? index}`">
           <component
-            :is="writable && row.paymentId ? 'button' : 'div'"
-            :type="writable && row.paymentId ? 'button' : undefined"
+            :is="rowAction(row) ? 'button' : 'div'"
+            :type="rowAction(row) ? 'button' : undefined"
             class="flex w-full items-center justify-between gap-3 py-1.5 text-left text-[0.9375rem]"
-            :class="writable && row.paymentId && 'min-h-11'"
-            :disabled="writable && row.paymentId ? disabled : undefined"
-            @click="writable && row.paymentId && openSheet(row.paymentId)"
+            :class="rowAction(row) && 'min-h-11'"
+            :disabled="rowAction(row) ? disabled : undefined"
+            @click="rowAction(row)?.()"
           >
             <span class="text-muted-foreground min-w-0 break-words">{{ row.label }}</span>
             <span class="flex shrink-0 items-center gap-2 font-semibold tabular-nums">
               {{ row.sign === '−' && row.value !== '—' ? '−' : '' }}{{ row.value }}
               <Pencil
-                v-if="writable && row.paymentId"
+                v-if="rowAction(row)"
                 class="text-muted-foreground size-4"
                 aria-hidden="true"
               />
@@ -96,6 +116,18 @@ function closeSheet(): void {
       </ul>
     </div>
 
+    <OrderDiscountSheet
+      :open="amountSheet === 'discount'"
+      :order="order"
+      :edit="edit"
+      @close="amountSheet = null"
+    />
+    <OrderDepositSheet
+      :open="amountSheet === 'deposit'"
+      :order="order"
+      :edit="edit"
+      @close="amountSheet = null"
+    />
     <OrderPaymentSheet
       :open="sheetOpen"
       :order="order"

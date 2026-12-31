@@ -8,17 +8,19 @@ import { AppText } from '../../../components/ui/AppText';
 import { MaterialIcons } from '../../../components/ui/Icon';
 import { TOUCH } from '../../../theme/layout';
 import { PhoneButton } from '../PhoneButton';
+import { DepositSheet } from './DepositSheet';
+import { DiscountSheet } from './DiscountSheet';
 import { JobSection } from './JobSection';
 import { PaymentSheet } from './PaymentSheet';
 
-function DetailRow({ row, onPress }: { row: MoneyRow; onPress?: () => void }) {
+function DetailRow({ row, hint, onPress }: { row: MoneyRow; hint?: string; onPress?: () => void }) {
   const value = `${row.sign === '−' && row.value !== '—' ? '−' : ''}${row.value}`;
   return (
     <Pressable
       onPress={onPress}
       disabled={onPress === undefined}
       accessibilityRole={onPress === undefined ? 'text' : 'button'}
-      accessibilityHint={onPress === undefined ? undefined : 'Ödemeyi düzelt'}
+      accessibilityHint={onPress === undefined ? undefined : hint}
       className="flex-row items-center justify-between gap-3 py-1"
       style={onPress === undefined ? undefined : { minHeight: TOUCH.rowMin }}
     >
@@ -31,9 +33,11 @@ function DetailRow({ row, onPress }: { row: MoneyRow; onPress?: () => void }) {
   );
 }
 
-/** Para: satırlar tabletle aynı (`orderMoneyRows`), Kalan büyük. İskonto ve kapora yalnız gösterilir. */
+/** Para: satırlar tabletle aynı (`orderMoneyRows`), Kalan büyük. İskonto onaylı işte kapalıdır, kapora ve ödeme açık kalır. */
 export function JobMoney({ order, writable }: { order: Order; writable: boolean }) {
   const [sheet, setSheet] = useState<{ payment: OrderPayment | null } | null>(null);
+  const [amountSheet, setAmountSheet] = useState<'discount' | 'deposit' | null>(null);
+  const canDiscount = writable && order.lockedAt === null;
   const money = orderMoney(order);
   const rows = orderMoneyRows(order, money);
   const percent = paidPercent(money);
@@ -66,8 +70,15 @@ export function JobMoney({ order, writable }: { order: Order; writable: boolean 
             .filter((row) => row.key !== 'remaining')
             .map((row) => {
               const payment = order.payments.find((candidate) => candidate.id === row.paymentId);
+              if (row.key === 'discount') {
+                return <DetailRow key={row.key} row={row} hint="İskontoyu düzenle" onPress={canDiscount ? () => setAmountSheet('discount') : undefined} />;
+              }
+              if (row.key === 'deposit') {
+                return <DetailRow key={row.key} row={row} hint="Kaporayı düzenle" onPress={writable ? () => setAmountSheet('deposit') : undefined} />;
+              }
               return (
                 <DetailRow
+                  hint="Ödemeyi düzelt"
                   key={row.paymentId ?? row.key}
                   row={row}
                   onPress={writable && payment !== undefined ? () => setSheet({ payment }) : undefined}
@@ -77,6 +88,8 @@ export function JobMoney({ order, writable }: { order: Order; writable: boolean 
         </View>
       </View>
       {sheet !== null && writable && <PaymentSheet orderId={order.id} payment={sheet.payment} onClose={() => setSheet(null)} />}
+      {amountSheet === 'discount' && canDiscount && <DiscountSheet order={order} onClose={() => setAmountSheet(null)} />}
+      {amountSheet === 'deposit' && writable && <DepositSheet order={order} onClose={() => setAmountSheet(null)} />}
     </JobSection>
   );
 }
