@@ -1,12 +1,14 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 import { istanbulDayKey } from '@shared/domain/accountAccess';
+import { enteredFromNotification } from '../../../notifications/notificationEntry';
 import { AUTH_ENABLED } from '../../../remote/config';
 import { useAccountReadOnly } from '../../../store/authStore';
 import { dayAgenda, useCalendarStore } from '../../../store/calendarStore';
 import { useReportPinStore } from '../../../store/reportPinStore';
+import { useSetup } from '../../setup/useSetup';
 import { AgendaSections } from '../calendar/AgendaSections';
 import { PendingInstallations, usePendingInstallations } from '../calendar/PendingInstallations';
 import { CALENDAR_TEXT } from '../calendar/calendarTexts';
@@ -19,6 +21,7 @@ import { PhoneHeader } from '../PhoneHeader';
 import { SETTINGS_HREF } from '../phoneTabs';
 import { PhoneSyncBar } from './PhoneSyncBar';
 import { PushCard } from './PushCard';
+import { StartCard } from './StartCard';
 import { TodayJobs } from './TodayJobs';
 import { dayTitle } from './todayText';
 
@@ -36,6 +39,7 @@ export function TodayScreen() {
   const [today, setToday] = useState(() => istanbulDayKey(Date.now()));
   const [modal, setModal] = useState<EntryModal>(null);
   const [pulled, setPulled] = useState(false);
+  const setup = useSetup();
 
   // Açılışta ve öne gelince: gün yeniden okunur, liste yenilenir.
   useOnFocusAndResume(
@@ -66,6 +70,19 @@ export function TodayScreen() {
     router.setParams({ entry: undefined });
   }, [wanted, rows, router]);
 
+  // İlk kurulum yalnız Bugün öne geldiğinde açılır; bildirimle gelinen sayfa kesilmez.
+  const openSetup = setup.shouldOpen && wanted === undefined && !enteredFromNotification();
+  useFocusEffect(
+    useCallback(() => {
+      if (!openSetup) return;
+      // Bildirime dokunuş açılışta bir tur sonra işlenir.
+      const timer = setTimeout(() => {
+        if (!enteredFromNotification()) router.push('/setup' as never);
+      }, 0);
+      return () => clearTimeout(timer);
+    }, [openSetup, router])
+  );
+
   const newJob: FabAction = { icon: 'newJob', label: 'Yeni İş', onPress: () => router.push('/jobs/new') };
   const newEntry: FabAction = {
     icon: 'addAppointment',
@@ -82,7 +99,8 @@ export function TodayScreen() {
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         <PhoneSyncBar onDetails={() => router.push(SETTINGS_HREF)} />
-        <PushCard />
+        {/* Başlangıç kartı dururken bildirim daveti bekler (seçim kaybolmaz). */}
+        {setup.cardVisible ? <StartCard card={setup.card} onClose={setup.closeCard} /> : <PushCard />}
         <PendingInstallations scope="today" rows={waiting} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />
         {/* Girişsiz derlemede takvim yok (veri sunucuda). */}
         {AUTH_ENABLED && (

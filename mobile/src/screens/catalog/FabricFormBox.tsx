@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
-import { MESSAGES } from '../../lib/messages';
-import { withCatalogMessage } from '../../store/actionMessages';
 import { placeholder } from '../../lib/placeholder';
 import { FormModal } from '../../components/shared/FormModal';
 import { FormRemoveButton } from '../../components/shared/FormRemoveButton';
@@ -13,9 +11,7 @@ import {
   buildFabricInput,
   CATALOG_CATEGORIES,
   catalogCategoryInfo,
-  DUPLICATE_FABRIC_ERROR,
   UNIT_DISPLAY_ORDER,
-  findDuplicateFabric,
   fabricUnitLabel,
   moneyTextError,
   priceToText,
@@ -25,9 +21,9 @@ import {
 import type { FabricUnit } from '@shared/domain/types';
 import { useCatalogStore } from '../../store/catalogStore';
 import { findExistingBrand, modelSuggestions } from '@shared/domain/brand';
-import { resolveBrandChoice } from '@shared/domain/brandWrite';
 import { BrandCombo } from './BrandCombo';
-import { normalizeOptionalText, toTurkishLowerCase } from '@shared/lib/text';
+import { saveFabric } from './saveFabric';
+import { toTurkishLowerCase } from '@shared/lib/text';
 import { TOUCH } from '../../theme/layout';
 
 const FIELD_CLASS = 'rounded-xl border-[1.5px] border-line-strong bg-white px-4 font-sans text-base text-text';
@@ -75,9 +71,6 @@ export function FabricFormBox({
   onClose,
   onSaved,
 }: FabricFormBoxProps) {
-  const addFabric = useCatalogStore((state) => state.addFabric);
-  const updateFabric = useCatalogStore((state) => state.updateFabric);
-  const addBrand = useCatalogStore((state) => state.addBrand);
   const brands = useCatalogStore((state) => state.brands);
   const allFabrics = useCatalogStore((state) => state.fabrics);
   const [modelFocused, setModelFocused] = useState(false);
@@ -132,31 +125,12 @@ export function FabricFormBox({
 
   function handleSave() {
     if (!built.ok) return;
-    const state = useCatalogStore.getState();
-    const choice = resolveBrandChoice(state.brands, built.input.brand, null);
-    if (choice === null) return;
-    const brandName = choice.kind === 'existing' ? choice.brand.name : choice.name;
-    const duplicate = findDuplicateFabric(
-      state.fabrics,
-      { category: built.input.category, brand: brandName, model: built.input.model, color: normalizeOptionalText(built.input.color), unit: built.input.unit },
-      fabric?.id
-    );
-    if (duplicate !== undefined) {
-      setError(DUPLICATE_FABRIC_ERROR); // form açık kalır, kayıt oluşmaz (Fiyat Düzeltme D3)
+    const result = saveFabric(built.input, fabric?.id);
+    if (!result.ok) {
+      if (result.error !== null) setError(result.error); // form açık kalır, kayıt oluşmaz (Fiyat Düzeltme D3)
       return;
     }
-    // Yeni marka kayıt anında açılır (aynı yazım turu); mevcut marka seçildiyse kayıt ona bağlanır, ad onunkiyle yazılır.
-    const brandId = choice.kind === 'existing' ? choice.brand.id : addBrand(choice.name);
-    if (brandId === null) return;
-    const input = { ...built.input, brand: brandName, brandId };
-    if (fabric !== null) {
-      if (!withCatalogMessage('fabrics', MESSAGES.productSaved, () => updateFabric(fabric.id, input))) return;
-      onSaved?.(fabric.id);
-    } else {
-      const id = withCatalogMessage('fabrics', MESSAGES.productAdded, () => addFabric(input));
-      if (id === null) return;
-      onSaved?.(id);
-    }
+    onSaved?.(result.id);
     onClose();
   }
 

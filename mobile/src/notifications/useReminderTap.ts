@@ -7,6 +7,7 @@ import { markNotificationsRead } from '../remote/notifications';
 import { useAuthStore } from '../store/authStore';
 import { useMeasurementStore } from '../store/measurementStore';
 import { useNotificationStore } from '../store/notificationStore';
+import { noteNotificationEntry } from './notificationEntry';
 import { loadNotifications } from './reminderScheduler';
 import { NOTIFICATIONS_ROUTE, type PushData, pushDataFrom, pushTapRoute } from './pushTapTarget';
 import { canOpenReminderRoute, reminderTapRoute } from './reminderTapTarget';
@@ -37,6 +38,7 @@ export function useReminderTap(enabled: boolean): void {
         const key = `${response.notification.request.identifier}:${response.notification.date}`;
         if (handled.has(key)) return;
         handled.add(key);
+        noteNotificationEntry();
         const data = response.notification.request.content.data;
         const push = pushDataFrom(data);
         if (push !== null) {
