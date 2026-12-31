@@ -68,8 +68,15 @@ Yalnız sade görünüm (`usePanelView().isLight`, firma ekranları açık telef
 - [ ] Boş firma: kurulum → iş → tutar; atlayan aynı tutara varır. Dolu firma ve salt okunur: kurulum ve kart bir an bile görünmez (yavaş yanıtla denenir)
 - [ ] Bilgisayar genişliğinde Ayarlar, Katalog, ana sayfa, Paketler önce/sonra aynı
 
-## TK4 — Tablette ilk kurulum (sahibi onayı, 2026-12-31); TK3'ten sonra
-Görünüş: `design/tablet/onboarding-prototip.html`. TK2'nin koşulu, kaydı ve mantığı aynen; yalnız yatay yerleşim. Solda perde resmi ve baştan sona canlı hesap, sağda soru. Başlangıç kartı Müşteriler'in üstünde, satırları bugünkü Ayarlar, Katalog ve Yeni Müşteri'yi açar. Klavye açıkken alan, "Devam" ve tutar görünür; yer yetmezse resim küçülür. Telefon denemesinden çıkan düzeltmeler buraya da işlenir. Tablette başka değişiklik yok.
+## TK4 — Tablette ilk kurulum (sahibi onayı, 2026-12-31). **Sıra değişti: TK3'ten ÖNCE**, 1.0.44 AAB'sine girer
+Görünüş: `design/tablet/onboarding-prototip.html`. Tablette bunun dışında değişiklik yok; telefon aynı kalır.
+1. Koşul, kayıt, adımlar ve "her Devam hemen kaydeder" TK2'nin aynısı (`mobile/src/screens/setup`), ikinci kez yazılmaz. Açılış mantığı (yolu bekleme, yeniden deneme, bildirimden gelince araya girmeme) `TodayScreen`den ortak kancaya alınır; telefonda `/today`, tablette `/customers` üstünde çalışır. `/setup` tablette tablet ekranını açar; sol menü görünmez.
+2. **Yatay iki bölüm:** solda lacivert zeminde perde resmi, Pencere/Kumaş çubukları ve hesap satırları (Pile, Kumaş payı, Kumaş miktarı, ürün/birim fiyat, Tutar) baştan sona durur; sağda soru, alanlar, altta düğmeler. Hesap **yazılırken** dolar: kaydedilmemiş geçerli taslak da hesaba girer, eksik bilgi `?`. Mekanikte pile/pay satırları yerine m² satırı. Bunun için `exampleBill` taslak değer kabul eder; formül shared'da kalır.
+3. Son sayfa: "Hazırsınız" / "Başlayabilirsiniz"; `Müşteriler'e Git` ve `Yeni Müşteri` (yeni müşteri kutusu açık gelir).
+4. **Başlangıç kartı** Müşteriler'in üstünde, üç kutu yan yana: Pile ve kumaş payı → Ayarlar · Kataloğa ilk ürün → Katalog · İlk müşteri ve ölçü → yeni müşteri kutusu. Kurallar TK2 madde 4. Bitince tek satır "Kurulum tamam" + "Kapat". Metin tabletin menü adlarını söyler (Ayarlar, Katalog).
+5. Klavye açıkken etkin alan, "Devam" ve **Tutar** görünür: yer daralınca önce resim, sonra çubuklar kalkar. Alanlar `useFieldChain` ile bağlı; adım değişince klavye kapanır.
+6. Esnek yerleşim: 1280×800, 1024×768 dp ve 960×600 dp yatayda taşma yok; piksel sabiti yok, oranlar `theme/layout.ts`ten. Tablet dikey tutulursa bugün uygulama ne yapıyorsa o.
+7. Kabul: testler + tablette boş firma (dolduran, atlayan), dolu firmada kurulum ve kart görünmez, force-stop → aç, telefonda kurulum önce/sonra aynı.
 
 ## Kabul
 - [ ] `npx tsc --noEmit` temiz, `npx jest` tamamı geçer. Yeni testler: kurulum koşulu (senkron öncesi/sonrası, kısmi veri, salt okunur, üye değişimi), kart durumu, adım kaydı ve geri dönüş, Ayarlar satır özetleri, ürün sayfasında pile/pay ekleme, kurallar örneği
