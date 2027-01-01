@@ -10,7 +10,7 @@
 
 ## 2. Hangi verileri işliyoruz?
 
-**Hesap ve abonelik bilgileri:** Perde Studio tablet ve telefon uygulamasını ve panel.perdestudio.com.tr web panelini kullanan kişilerin ad soyadı, e-postası, cep telefonu, parolası (şifrelenmiş olarak), bağlı olduğu firma, firmanın adı, telefonu ve şehri; KVKK Aydınlatma Metni ve Kullanım Koşulları onay kaydı (belge, sürüm, tarih); abonelik bilgisi (paket, başlangıç ve bitiş tarihi, ödeme referans kodu) ve Panelden bildirilen havale ödemeleri (paket, tutar, varsa not). Bu veriler bakımından **veri sorumlusu biziz**.
+**Hesap ve abonelik bilgileri:** Perde Studio tablet ve telefon uygulamasını ve panel.perdestudio.com.tr web panelini kullanan kişilerin ad soyadı, e-postası, cep telefonu, parolası (şifrelenmiş olarak), bağlı olduğu firma, firmanın adı, telefonu ve şehri; KVKK Aydınlatma Metni ve Kullanım Koşulları onay kaydı (belge, sürüm, tarih) ve abonelik bilgisi (paket, başlangıç ve bitiş tarihi, ödeme referans kodu). Bu veriler bakımından **veri sorumlusu biziz**.
 
 **Destek talepleri:** Panelden açılan destek taleplerinin kategorisi, konusu, yazışmaları ve tarihleri. Bu veriler bakımından **veri sorumlusu biziz**.
 
