@@ -58,15 +58,20 @@ export function pricingWithSource(pricing: Pricing, layer: ProductLayer, next: P
 /**
  * Rustik DIŞINDA bir satıra katalog kaydı seçme ya da kaldırma (Revize R3). `onApplied` yalnız kayıt gerçekten seçilince
  * çağrılır. F5: katalog fiyatı `null` ise katmandaki birim fiyat OLDUĞU GİBİ kalır (§10 S1); kayıt kalkınca da fiyat kalır.
- * Birim ve miktar kuralı `pricingWithSource`ta.
+ * Birim ve miktar kuralı `pricingWithSource`ta. Kaydı kaldırılan duvar kağıdı adede döner, zaten kayıtsız olanın birimi değişmez.
  */
 export function pricingForFabric(pricing: Pricing, layer: ProductLayer, fabric: Fabric | null, onApplied: () => void): Pricing {
   if (fabric !== null) onApplied();
   return pricingWithSource(pricing, layer, {
     fabricId: fabric === null ? null : fabric.id,
     unitPrice: fabric === null ? pricing.unitPrice : (fabric.unitPrice ?? pricing.unitPrice),
-    unit: fabric === null ? quantityUnit(layer.type) : fabric.unit,
+    unit: fabric === null ? unitWithoutFabric(pricing, layer) : fabric.unit,
   });
+}
+
+function unitWithoutFabric(pricing: Pricing, layer: ProductLayer): QuantityUnit {
+  if (layer.type !== 'duvar_kagidi') return quantityUnit(layer.type);
+  return pricing.fabricId === null ? layerQuantityUnit(layer) : 'adet';
 }
 
 /**

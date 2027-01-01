@@ -1,4 +1,4 @@
-import { glassOrdinal, isPairStart, isPaired, productPanelOrder } from './product';
+import { glassOrdinal, isPairStart, isPaired, isSizeOptional, productPanelOrder } from './product';
 import type { ProductLayer, Window } from './types';
 
 /**
@@ -34,7 +34,7 @@ export function panelUnits(layers: readonly ProductLayer[]): PanelUnitItem[][] {
   return units;
 }
 
-/** Ölçü çiplerinin tonu: tül, güneşlik ve rustikte ölçü isteğe bağlı olduğundan boşken nötr, diğerlerinde kehribar `?` (§3g-4/1). */
-export function sizeChipTone(layer: Pick<ProductLayer, 'type'>): 'neutral' | 'amber' {
-  return layer.type === 'tul' || layer.type === 'guneslik' || layer.type === 'rustik' ? 'neutral' : 'amber';
+/** Ölçü çiplerinin tonu: ölçüsü isteğe bağlı üründe (`isSizeOptional`) boşken nötr, diğerlerinde kehribar `?` (§3g-4/1). */
+export function sizeChipTone(layer: ProductLayer): 'neutral' | 'amber' {
+  return isSizeOptional(layer) ? 'neutral' : 'amber';
 }

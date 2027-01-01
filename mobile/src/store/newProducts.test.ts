@@ -1,7 +1,8 @@
 import { categoryForProduct, defaultShopSettings } from '@shared/domain/catalog';
 import { roomMissing } from '@shared/domain/missing';
 import { layerQuantityUnit, quantityFormula, suggestedQuantity } from '@shared/domain/pricing';
-import { createGuneslik, createMechanical, createTul, createWallpaper, hasChain, isMeasuredProduct, productLayerLabels } from '@shared/domain/product';
+import { layerMissingSizes } from '@shared/domain/missing';
+import { createGuneslik, createMechanical, createTul, createWallpaper, emptyPricing, hasChain, isMeasuredProduct, productLayerLabels } from '@shared/domain/product';
 import type { ProductLayer, ProductType } from '@shared/domain/types';
 import { productLayerPlacements } from '@shared/drawing/productLayerGeometry';
 import { layerToRow, rowToLayer } from '@shared/persistence/rows';
@@ -38,8 +39,8 @@ function currentWindow() {
 beforeEach(resetStores);
 
 describe('ürün tipi türetmeleri (L1/L2)', () => {
-  it('birim: yeni mekanikler ve duvar kağıdı m², öneri genişlik × yükseklik / 10000', () => {
-    const layers: ProductLayer[] = [createMechanical('dikey_stor'), createMechanical('zebra'), createWallpaper()];
+  it('birim: yeni mekanikler ve birimi saklanmamış duvar kağıdı m², öneri genişlik × yükseklik / 10000', () => {
+    const layers: ProductLayer[] = [createMechanical('dikey_stor'), createMechanical('zebra'), { ...createWallpaper(), pricing: emptyPricing() }];
     for (const layer of layers) {
       expect(layerQuantityUnit(layer)).toBe('m2');
       const sized = { ...layer, width: 200, height: 250 } as ProductLayer;
@@ -58,12 +59,18 @@ describe('ürün tipi türetmeleri (L1/L2)', () => {
     for (const type of ['plise', 'tul', 'fon', 'guneslik', 'rustik', 'duvar_kagidi'] as const) expect(hasChain(type)).toBe(false);
   });
 
-  it('duvar kağıdı ölçülü ürün: eksik ölçü sayımına girer (genişlik ve yükseklik)', () => {
+  it('duvar kağıdı ölçülü ürün: adetle eksik ölçü sayımına girmez, m² kaydıyla girer (genişlik ve yükseklik)', () => {
     expect(isMeasuredProduct(createWallpaper())).toBe(true);
     ms().addWindow(BOX);
     const win = currentWindow();
     const before = roomMissing(ms().rooms[0]).measurements;
     ms().addWallpaper(win.id);
+    expect(before).toBeGreaterThan(0);
+    expect(roomMissing(ms().rooms[0]).measurements).toBe(0); // pencerede yalnız adetli duvar kağıdı var
+    ms().addTul(win.id);
+    expect(roomMissing(ms().rooms[0]).measurements).toBe(before); // perde de varsa pencere ölçüsü yine istenir
+    const m2 = useCatalogStore.getState().addFabric({ category: 'wallpaper', brand: 'Duvar', model: 'A', color: '', unit: 'm2', unitPrice: 100 }, '2026-11-05T00:00:00.000Z')!;
+    ms().setLayerFabric(win.id, currentWindow().productLayers[0].id, m2);
     expect(roomMissing(ms().rooms[0]).measurements).toBe(before + 2);
     ms().setProductSize(win.id, currentWindow().productLayers[0].id, 'width', 300);
     expect(roomMissing(ms().rooms[0]).measurements).toBe(before + 1);
@@ -132,8 +139,27 @@ describe('duvar kağıdı birimi: m² ve adet (Revize AD)', () => {
   }
   const layer = () => currentWindow().productLayers[0];
 
-  it('adet kaydı: birim adet, miktar boş, en/boy öneri yazmaz; kayıt kalkınca m² ve öneri döner', () => {
-    const { winId, layerId, adet } = setup();
+  it('yeni duvar kağıdı adetle başlar: miktar elle, boş ölçü eksik sayılmaz; m² kaydında sayılır', () => {
+    const { winId, layerId, m2 } = setup();
+    expect(layerQuantityUnit(layer())).toBe('adet');
+    expect(layer().pricing.quantity).toBeNull();
+    ms().setProductSize(winId, layerId, 'width', null);
+    ms().setProductSize(winId, layerId, 'height', null);
+    expect(layerMissingSizes(layer(), currentWindow().productLayers)).toBe(0);
+    ms().setLayerFabric(winId, layerId, m2);
+    expect(layerMissingSizes(layer(), currentWindow().productLayers)).toBe(2);
+  });
+
+  it('birimi saklanmamış eski satır m² kalır, ölçüsü eksik sayılır', () => {
+    const wall = createWallpaper();
+    const old = { ...wall, pricing: { ...wall.pricing, unit: undefined } };
+    expect(layerQuantityUnit(old)).toBe('m2');
+    expect(layerMissingSizes(old, [old])).toBe(2);
+  });
+
+  it('adet kaydı: birim adet, miktar boş, en/boy öneri yazmaz; kayıt kalkınca adet ve miktar kalır', () => {
+    const { winId, layerId, m2, adet } = setup();
+    ms().setLayerFabric(winId, layerId, m2);
     expect(layer().pricing.quantity).toBeCloseTo(5, 10);
     ms().setLayerFabric(winId, layerId, adet);
     expect(layerQuantityUnit(layer())).toBe('adet');
@@ -143,11 +169,11 @@ describe('duvar kağıdı birimi: m² ve adet (Revize AD)', () => {
     ms().setLayerQuantity(winId, layerId, 3);
     expect(layer().pricing).toMatchObject({ quantity: 3, quantityManual: true });
     ms().setLayerFabric(winId, layerId, null);
-    expect(layerQuantityUnit(layer())).toBe('m2');
-    expect(layer().pricing.quantity).toBeCloseTo(7.5, 10);
+    expect(layerQuantityUnit(layer())).toBe('adet');
+    expect(layer().pricing.quantity).toBe(3);
   });
 
-  it('m² kaydı ve kayıtsız satır öneriyi korur', () => {
+  it('m² kaydında öneri çalışır', () => {
     const { winId, layerId, m2 } = setup();
     ms().setLayerFabric(winId, layerId, m2);
     expect(layerQuantityUnit(layer())).toBe('m2');

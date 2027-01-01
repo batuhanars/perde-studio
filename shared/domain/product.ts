@@ -32,6 +32,11 @@ export function isMeasuredProduct(layer: ProductLayer): layer is FonLayer | Mech
   return layer.type !== 'tul' && layer.type !== 'guneslik' && layer.type !== 'rustik';
 }
 
+/** Ölçüsü boş kalabilen ürün: tül, güneşlik, rustik ve adetle satılan duvar kağıdı. Boşken eksik sayılmaz. */
+export function isSizeOptional(layer: ProductLayer): boolean {
+  return !isMeasuredProduct(layer) || (layer.type === 'duvar_kagidi' && layer.pricing.unit === 'adet');
+}
+
 /** Rustiğe asılabilen katman (H2/2): tül, fon ve güneşlik. Mekanikler değil. */
 export function isRustikAttachable(layer: ProductLayer): layer is TulLayer | FonLayer | GuneslikLayer {
   return layer.type === 'tul' || layer.type === 'fon' || layer.type === 'guneslik';
@@ -224,9 +229,9 @@ export function createGuneslik(): GuneslikLayer {
   return { id: newId(), type: 'guneslik', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [], options: defaultOptions('guneslik') };
 }
 
-/** Yeni duvar kağıdı (L2): ölçüler `null`, parçaya bağlı değil, pencere başına sınır yok. */
+/** Yeni duvar kağıdı (L2): adetle başlar (rulo), ölçüler `null`, parçaya bağlı değil, pencere başına sınır yok. */
 export function createWallpaper(): DuvarKagidiLayer {
-  return { id: newId(), type: 'duvar_kagidi', width: null, height: null, pricing: emptyPricing(), note: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [] };
+  return { id: newId(), type: 'duvar_kagidi', width: null, height: null, pricing: { ...emptyPricing(), unit: 'adet' }, note: null, included: true, supplyStatus: 'not_ordered' as const, supplyOrderedAt: null, addons: [] };
 }
 
 /**

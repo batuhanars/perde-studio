@@ -4,6 +4,7 @@ import type { SupplyMark } from '@shared/domain/supplyMarking';
 import type { SupplySkip } from '@shared/sync/supplyWrite';
 import type { ContractRole, ContractSnapshot } from '@shared/domain/contract';
 import type { CompletionKind, Order, OrderItem, PaymentMethod } from '@shared/domain/order';
+import type { DiscountKind } from '@shared/domain/orderDiscount';
 import type { OrderItemInput, SupplyTarget } from '@shared/domain/orderMoney';
 import type { ComponentDetail, ComponentPick, LayerComponent } from '@shared/domain/layerComponents';
 import type { OptionsPatch } from '@shared/domain/productOptions';
@@ -459,12 +460,8 @@ export interface MeasurementStore {
    * değer no-op'tur (referans aynı kalır, yazım üretmez). Tutar `null` =
    * girilmedi (kural 1); `NaN`/sonsuz reddedilir (no-op).
    */
-  setOrderDiscount: (orderId: string, amount: number | null) => void;
-  /**
-   * İskonto böleni (Teslim Revize AG): `35.000 / 1,2`. Böleni yazar, eski `discount` ve `discountPercent`i `null`
-   * yapar; `null` üçünü de boşaltır. `1` ve altı ile `NaN` no-op. Kilitli siparişte no-op.
-   */
-  setOrderDiscountDivisor: (orderId: string, divisor: number | null) => void;
+  /** İskonto: tutar, yüzde ya da bölen (`withDiscount`). Öbür ikisini boşaltır, `null` üçünü de. Geçersiz değerde ve kilitli siparişte no-op. */
+  setOrderDiscount: (orderId: string, kind: DiscountKind, value: number | null) => void;
   /** Kaporayı ve ödeme türünü yazar (Teslim Revize AU); `amount` `null` ise tür de `null` olur. Kilitli siparişte de çalışır. */
   setOrderDeposit: (orderId: string, amount: number | null, method?: PaymentMethod | null, on?: string) => void;
   /** Beklemeye al / notu değiştir / devam et (BO §1); onaylı, tamamlanmış ve iptal işte no-op. */

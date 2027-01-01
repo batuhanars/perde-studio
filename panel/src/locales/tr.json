@@ -1351,11 +1351,7 @@
         "invalidAmount": "Geçerli bir tutar girin (örn. 1.250,50).",
         "discount": {
           "title": "İskonto",
-          "description": "İskonto böleni yazın (örn. 1,2). Boş bırakıp kaydederseniz iskonto kalkar.",
-          "field": "İskonto (bölen)",
-          "old": "Bu işte eski bir iskonto var; bölen yazarsanız yerine geçer.",
-          "invalidDivisor": "1'den büyük bir sayı girin.",
-          "preview": "= {discount} · {label} {amount}"
+          "kind": "İskonto Türü"
         },
         "deposit": {
           "title": "Alınan Kapora",

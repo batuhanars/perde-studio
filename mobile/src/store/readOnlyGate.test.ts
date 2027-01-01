@@ -40,7 +40,7 @@ describe('salt okunur kapısı (store)', () => {
     expect(ms().createOrder('c2')).toBe('');
     expect(ms().addRoom()).toBeNull();
     ms().addWindow(BOX);
-    ms().setOrderDiscount(orderId, 50);
+    ms().setOrderDiscount(orderId, 'amount', 50);
     ms().setOrderDeposit(orderId, 100);
     expect(ms().addOrderPayment(orderId, 10, '2026-12-01')).toBeNull();
     ms().lockOrder(orderId, '2026-12-01T10:00:00.000Z');
@@ -86,11 +86,11 @@ describe('salt okunur kapısı (store)', () => {
   it('readOnly -> open dönüşünde yazma yeniden çalışır', () => {
     setReadOnlyMode(true);
     expect(isReadOnlyMode()).toBe(true);
-    ms().setOrderDiscount(orderId, 50);
+    ms().setOrderDiscount(orderId, 'amount', 50);
     expect(ms().orders[0].discount).not.toBe(50);
 
     setReadOnlyMode(false);
-    ms().setOrderDiscount(orderId, 50);
+    ms().setOrderDiscount(orderId, 'amount', 50);
     expect(ms().orders[0].discount).toBe(50);
   });
 });

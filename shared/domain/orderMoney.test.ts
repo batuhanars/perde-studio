@@ -8,8 +8,6 @@ import {
   withAddedPayment,
   withAllOrdered,
   withDeposit,
-  withDiscount,
-  withDiscountDivisor,
   withSupplyStatus,
   withUpdatedItem,
   withUpdatedPayment,
@@ -34,7 +32,7 @@ function withRoom(order: Order, layers: ProductLayer[]): Order {
 
 describe('kilit kuralı tablosu', () => {
   const expected: Record<MoneyAction, boolean> = {
-    discount: false, discountDivisor: false, deposit: true, addPayment: true, updatePayment: true, removePayment: true,
+    discount: false, deposit: true, addPayment: true, updatePayment: true, removePayment: true,
     addItem: false, updateItem: false, removeItem: false, supplyStatus: true,
   };
   it('kilitliyken açık/kapalı işlemler tabletle aynı', () => {
@@ -46,27 +44,6 @@ describe('kilit kuralı tablosu', () => {
   });
 });
 
-describe('iskonto', () => {
-  it('bölen yazılınca tutar ve yüzde temizlenir (en fazla biri dolu)', () => {
-    const next = withDiscountDivisor({ ...base, discount: 50, discountPercent: 10 }, 1.2);
-    expect(next).toMatchObject({ discountDivisor: 1.2, discountPercent: null, discount: null });
-  });
-  it('1 ve altı yok sayılır, null üçünü de boşaltır, aynı değer no-op', () => {
-    expect(withDiscountDivisor(base, 1)).toBe(base);
-    expect(withDiscountDivisor(base, 0.5)).toBe(base);
-    expect(withDiscountDivisor(base, Number.NaN)).toBe(base);
-    expect(withDiscountDivisor(base, null)).toBe(base);
-    const set = withDiscountDivisor(base, 1.5);
-    expect(withDiscountDivisor(set, 1.5)).toBe(set);
-    expect(withDiscountDivisor(set, null)).toMatchObject({ discountDivisor: null, discountPercent: null, discount: null });
-  });
-  it('kilitliyken iskonto (bölen ve tutar) değişmez', () => {
-    expect(withDiscountDivisor(locked, 1.2)).toBe(locked);
-    expect(withDiscount(locked, 10)).toBe(locked);
-    expect(withDiscount(base, 10).discount).toBe(10);
-    expect(withDiscount(base, Number.NaN)).toBe(base);
-  });
-});
 
 describe('kapora ve ödemeler', () => {
   it('kapora kilitliyken de yazılır; tutar null -> tür null', () => {

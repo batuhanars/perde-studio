@@ -29,7 +29,7 @@ import {
   glassOrdinal,
   hasMultipleGlasses,
   isIncluded,
-  isMeasuredProduct,
+  isSizeOptional,
   isMechanicalLayer,
   productLayerLabels,
 } from './product';
@@ -330,7 +330,7 @@ export function layerSize(
 
 /** Katmanın belge satırı (föy ve sipariş föyü aynı kaynağı kullanır, Teslim Revize BH). */
 export function docLine(layer: ProductLayer, row: SummaryRow, win: Pick<Window, 'widthSegments' | 'leftHeight' | 'rightHeight' | 'productLayers'>): DocLine {
-  const optional = !isMeasuredProduct(layer);
+  const optional = isSizeOptional(layer);
   const size = layerSize(layer, win);
   const fabric = row.fabricName ?? NONE;
   return {

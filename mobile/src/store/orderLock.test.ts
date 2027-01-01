@@ -112,8 +112,8 @@ describe('kilitliyken store koruması (L-b)', () => {
     ['oda sil', () => ms().removeRoom(room().id)],
     ['oda adı', () => ms().renameRoom(room().id, 'Yeni Ad')],
     ['oda adı düzenlemeyi başlat', () => ms().beginEditingRoomName(room().id, false)],
-    ['iskonto', () => ms().setOrderDiscount(orderId, 500)],
-    ['iskonto böleni', () => ms().setOrderDiscountDivisor(orderId, 1.2)],
+    ['iskonto', () => ms().setOrderDiscount(orderId, 'amount', 500)],
+    ['iskonto böleni', () => ms().setOrderDiscount(orderId, 'divisor', 1.2)],
     ['aksesuar ekle', () => void ms().addOrderItem(orderId, { name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 10 })],
     ['geri al', () => ms().undo()],
     ['ileri al', () => ms().redo()],
@@ -178,7 +178,7 @@ describe('kilitliyken store koruması (L-b)', () => {
     const other = ms().createOrder('c1');
     ms().addRoom();
     expect(ms().orders.find((o) => o.id === other)!.rooms).toHaveLength(1);
-    ms().setOrderDiscount(other, 7);
+    ms().setOrderDiscount(other, 'amount', 7);
     expect(ms().orders.find((o) => o.id === other)!.discount).toBe(7);
   });
 
@@ -212,13 +212,13 @@ describe('kilit açılınca eylemler geri gelir', () => {
   it('aynı eylemler yeniden çalışır', () => {
     ms().lockOrder(orderId, T0);
     ms().setSegmentWidth(win().id, win().widthSegments[1].id, 150);
-    ms().setOrderDiscount(orderId, 500);
+    ms().setOrderDiscount(orderId, 'amount', 500);
     expect(win().widthSegments[1].width).toBe(100);
     expect(order().discount).toBeNull();
 
     ms().unlockOrder(orderId);
     ms().setSegmentWidth(win().id, win().widthSegments[1].id, 150);
-    ms().setOrderDiscount(orderId, 500);
+    ms().setOrderDiscount(orderId, 'amount', 500);
     expect(win().widthSegments[1].width).toBe(150);
     expect(order().discount).toBe(500);
     const roomCount = ms().rooms.length;

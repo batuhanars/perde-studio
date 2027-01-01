@@ -27,7 +27,7 @@ import {
 } from '@shared/domain/pricingPanel'
 import { pricingRowModel } from '@shared/domain/pricingRowModel'
 import { secondStepOf } from '@shared/domain/pricingSteps'
-import { isMechanicalLayer, rustikChoices } from '@shared/domain/product'
+import { isMechanicalLayer, isSizeOptional, rustikChoices } from '@shared/domain/product'
 import { optionsSummary } from '@shared/domain/productOptions'
 import {
   initialProductSection,
@@ -105,7 +105,7 @@ const edit = (updater: (rooms: Room[]) => Room[]) => props.quick.editRooms(updat
 
 const isLength = computed(() => sizes.value.height === null)
 const needsSize = computed(() => layerMissingSizes(main.value, win.value.productLayers) > 0)
-const optionalSize = computed(() => ['tul', 'guneslik', 'rustik'].includes(main.value.type))
+const optionalSize = computed(() => isSizeOptional(main.value))
 const sizeSummary = computed(() =>
   isLength.value && sizes.value.width.value === null
     ? t('light.measure.item.empty')

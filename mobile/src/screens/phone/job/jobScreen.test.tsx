@@ -139,16 +139,28 @@ it('adresi olmayan müşteride Yol Tarifi çizilmez', () => {
   expect(buttons('Yol Tarifi')).toEqual([]);
 });
 
-it('iskonto bölenle girilir, boş kaydedince kalkar; 1 ve altı kaydedilmez, onaylı işte kapalıdır', () => {
+it('iskonto tutar, yüzde ya da bölenle girilir, boş kaydedince kalkar; geçersizi kaydedilmez, onaylı işte kapalıdır', () => {
   seed();
   render();
   const rows = () => tree.root.findAll((node: Node) => node.props.accessibilityHint === 'İskontoyu düzenle' && typeof node.props.onPress === 'function');
-  const type = (value: string) => {
-    const [input] = tree.root.findAll((node: Node) => node.props.accessibilityLabel === 'İskonto (bölen)' && typeof node.props.onChangeText === 'function');
+  const type = (value: string, field = 'İskonto (bölen)') => {
+    const [input] = tree.root.findAll((node: Node) => node.props.accessibilityLabel === field && typeof node.props.onChangeText === 'function');
     act(() => (input.props.onChangeText as (text: string) => void)(value));
   };
 
   act(() => rows()[0].props.onPress());
+  type('2.000', 'İskonto (TL)');
+  press('Kaydet');
+  expect(job()).toMatchObject({ discount: 2000, discountPercent: null, discountDivisor: null });
+
+  act(() => rows()[0].props.onPress());
+  press('Yüzde');
+  type('10', 'İskonto (%)');
+  press('Kaydet');
+  expect(job()).toMatchObject({ discount: null, discountPercent: 10, discountDivisor: null });
+
+  act(() => rows()[0].props.onPress());
+  press('Bölen');
   type('1');
   expect(screenText()).toContain('büyük bir sayı girin');
   press('Kaydet');

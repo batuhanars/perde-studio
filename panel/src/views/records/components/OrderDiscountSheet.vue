@@ -1,53 +1,53 @@
 <script setup lang="ts">
 import OrderEditSheet from './OrderEditSheet.vue'
-import { parseNum } from '@shared/domain/measurement'
 import type { Order } from '@shared/domain/order'
-import { withDiscountDivisor } from '@shared/domain/orderMoney'
-import { formatDiscount, orderMoney } from '@shared/domain/orderSummary'
-import { formatMoney } from '@shared/domain/pricing'
+import {
+  DISCOUNT_CLEAR_HINT,
+  DISCOUNT_KINDS,
+  discountKindInfo,
+  discountPreview,
+  discountText,
+  initialDiscountKind,
+  readDiscountText,
+  withDiscount,
+  type DiscountKind,
+} from '@shared/domain/orderDiscount'
+import { useCompanyData } from '@/composables/useCompanyData'
 import type { useOrderEdit } from '@/composables/useOrderEdit'
 
 /**
- * İskonto penceresi (tablet: yalnız bölen girilir, `setOrderDiscountDivisor`). Eski tutar/yüzde iskontosu görünür
- * kalır (yeni değer yazılınca yerine geçer). Boş kaydetmek iskontoyu kaldırır. Hesap ve kural shared'dan.
+ * İskonto penceresi: tutar, yüzde ya da bölen. Tür değişince yazılan sayı taşınmaz. Boş kaydetmek iskontoyu kaldırır.
+ * Etiketler, sınırlar ve hesap shared'dan (`orderDiscount`).
  */
 const props = defineProps<{ open: boolean; order: Order; edit: ReturnType<typeof useOrderEdit> }>()
 const emit = defineEmits<{ close: [] }>()
 const { t } = useI18n()
+const { data: company } = useCompanyData()
 
+const kind = ref<DiscountKind>('amount')
 const text = ref('')
+function selectKind(next: DiscountKind): void {
+  kind.value = next
+  text.value = discountText(props.order, next)
+}
 watch(
   () => props.open,
   (isOpen) => {
-    if (isOpen)
-      text.value =
-        props.order.discountDivisor === null
-          ? ''
-          : String(props.order.discountDivisor).replace('.', ',')
+    if (isOpen) selectKind(initialDiscountKind(props.order, company.value?.orders ?? []))
   },
   { immediate: true },
 )
 
-const blank = computed(() => text.value.trim() === '')
-const divisor = computed(() => (blank.value ? null : parseNum(text.value)))
-const next = computed(() =>
-  divisor.value === null && !blank.value ? null : withDiscountDivisor(props.order, divisor.value),
+const info = computed(() => discountKindInfo(kind.value))
+const input = computed(() => readDiscountText(kind.value, text.value))
+const preview = computed(() =>
+  input.value.valid ? discountPreview(props.order, kind.value, input.value.value) : null,
 )
-const valid = computed(() => blank.value || (divisor.value !== null && divisor.value > 1))
-const hasOld = computed(
-  () =>
-    props.order.discountDivisor === null &&
-    (props.order.discount !== null || props.order.discountPercent !== null),
-)
-const preview = computed(() => {
-  if (blank.value || !valid.value || next.value === null) return null
-  const money = orderMoney(next.value)
-  return { discount: formatDiscount(money.discount), amount: formatMoney(money.agreed) }
-})
 
 async function save(): Promise<void> {
-  if (!valid.value || next.value === null) return
-  if (await props.edit.save(next.value, t('feedback.discountSaved'))) emit('close')
+  if (!input.value.valid) return
+  const next = withDiscount(props.order, kind.value, input.value.value)
+  if (await props.edit.save(next, t('feedback.discountSaved'))) emit('close')
 }
 async function cancel(): Promise<void> {
   await props.edit.cancel()
@@ -59,31 +59,37 @@ async function cancel(): Promise<void> {
   <OrderEditSheet
     :open="open"
     :title="$t('records.order.money.discount.title')"
-    :description="$t('records.order.money.discount.description')"
+    :description="DISCOUNT_CLEAR_HINT"
     :error-text="edit.errorText.value"
     :busy="edit.busy.value"
-    :can-save="valid"
+    :can-save="input.valid"
     @cancel="cancel"
     @save="save"
   >
     <div class="space-y-1.5">
-      <Label for="discount-divisor">{{ $t('records.order.money.discount.field') }}</Label>
-      <Input id="discount-divisor" v-model="text" inputmode="decimal" autocomplete="off" />
-      <p v-if="!valid" class="text-destructive text-sm">
-        {{ $t('records.order.money.discount.invalidDivisor') }}
-      </p>
-      <p v-else-if="preview" class="text-muted-foreground text-sm">
-        {{
-          $t('records.order.money.discount.preview', {
-            discount: preview.discount,
-            label: order.discountIncludesItems ? 'Genel Toplam' : 'Anlaşılan',
-            amount: preview.amount,
-          })
-        }}
-      </p>
-      <p v-if="hasOld" class="text-muted-foreground text-sm">
-        {{ $t('records.order.money.discount.old') }}
-      </p>
+      <Label>{{ $t('records.order.money.discount.kind') }}</Label>
+      <div
+        class="grid grid-cols-3 gap-2"
+        role="group"
+        :aria-label="$t('records.order.money.discount.kind')"
+      >
+        <Button
+          v-for="option in DISCOUNT_KINDS"
+          :key="option.kind"
+          type="button"
+          :variant="kind === option.kind ? 'default' : 'outline'"
+          :aria-pressed="kind === option.kind"
+          @click="selectKind(option.kind)"
+        >
+          {{ option.label }}
+        </Button>
+      </div>
+    </div>
+    <div class="space-y-1.5">
+      <Label for="discount-value">{{ info.fieldLabel }}</Label>
+      <Input id="discount-value" v-model="text" inputmode="decimal" autocomplete="off" />
+      <p v-if="!input.valid" class="text-destructive text-sm">{{ info.errorText }}</p>
+      <p v-else class="text-muted-foreground text-sm">{{ preview ?? info.hint }}</p>
     </div>
   </OrderEditSheet>
 </template>

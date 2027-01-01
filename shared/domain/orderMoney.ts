@@ -26,7 +26,6 @@ export type SupplyTarget =
  */
 export type MoneyAction =
   | 'discount'
-  | 'discountDivisor'
   | 'deposit'
   | 'addPayment'
   | 'updatePayment'
@@ -38,7 +37,6 @@ export type MoneyAction =
 
 export const MONEY_ALLOWED_WHEN_LOCKED: Readonly<Record<MoneyAction, boolean>> = {
   discount: false,
-  discountDivisor: false,
   deposit: true,
   addPayment: true,
   updatePayment: true,
@@ -74,24 +72,6 @@ export function normalizeItemInput(input: OrderItemInput): OrderItemInput | null
   const name = input.name.trim();
   if (name === '' || !isValidAmount(input.quantity) || !isValidAmount(input.unitPrice)) return null;
   return { name, quantity: input.quantity, unit: input.unit, unitPrice: input.unitPrice };
-}
-
-/** İskonto tutarı (eski kayıt düzeltmesi; yeni giriş arayüzde yok). Kilitliyken değişmez. */
-export function withDiscount(order: Order, amount: number | null): Order {
-  if (!isValidAmount(amount) || !canEditMoney(order, 'discount')) return order;
-  return order.discount === amount ? order : { ...order, discount: amount };
-}
-
-/**
- * İskonto böleni (Teslim Revize AG): `1` ve altı yok sayılır. Bölen yazılınca eski tutar ve yüzde temizlenir
- * (üçünden en fazla biri dolu); `null` üçünü de boşaltır. Kilitliyken değişmez.
- */
-export function withDiscountDivisor(order: Order, divisor: number | null): Order {
-  if (!isValidAmount(divisor) || !canEditMoney(order, 'discountDivisor')) return order;
-  if (divisor !== null && divisor <= 1) return order;
-  return order.discountDivisor === divisor && order.discountPercent === null && order.discount === null
-    ? order
-    : { ...order, discountDivisor: divisor, discountPercent: null, discount: null };
 }
 
 /**

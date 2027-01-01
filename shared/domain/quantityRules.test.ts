@@ -91,7 +91,7 @@ describe('suggestedQuantity: yuvarlama (V1)', () => {
     expect(suggestedQuantity(guneslik, windowOf([100]), PLEATS, STEP_10)).toBe(2.8);
     const rustik = { ...createRustik(), width: 364 };
     expect(suggestedQuantity(rustik, windowOf([100]), PLEATS, STEP_10)).toBe(3.7);
-    const wallpaper = { ...createWallpaper(), width: 100, height: 121 };
+    const wallpaper = { ...createWallpaper(), pricing: emptyPricing(), width: 100, height: 121 };
     expect(suggestedQuantity(wallpaper, windowOf([]), PLEATS, STEP_10)).toBe(1.3);
   });
 
@@ -136,7 +136,7 @@ describe('suggestedQuantity: minimum (V1)', () => {
     const rules = settings({ minPliseM2: 5, minMechanicalM2: 5 });
     const tul = { ...createTul(), width: 10, pricing: { ...emptyPricing(), pleatTypeId: 'p3' } };
     expect(suggestedQuantity(tul, windowOf([10]), PLEATS, rules)).toBeCloseTo(0.5, 10);
-    const wallpaper = { ...createWallpaper(), width: 100, height: 58 };
+    const wallpaper = { ...createWallpaper(), pricing: emptyPricing(), width: 100, height: 58 };
     expect(suggestedQuantity(wallpaper, windowOf([]), [], rules)).toBeCloseTo(0.58, 10);
   });
 

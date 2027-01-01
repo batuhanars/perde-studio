@@ -8,6 +8,7 @@ import { MaterialIcons } from '../../../components/ui/Icon';
 import { formatMeasurement } from '@shared/domain/measurement';
 import { optionsLabel, optionsOwner, productLayerLabels, productSizeChips, sizeEntryLayer } from '@shared/domain/product';
 import { hasOptions, optionsSummary } from '@shared/domain/productOptions';
+import { sizeChipTone } from '@shared/domain/productPanel';
 import { backQuickStep, initialQuickStep, nextSizeAxis, otherLayerIds, type QuickStep } from '@shared/domain/productQuickSteps';
 import type { Window } from '@shared/domain/types';
 import { useCatalogStore } from '../../../store/catalogStore';
@@ -223,7 +224,7 @@ export function ProductQuickModal({ win, layerIds, roomName, onClose }: ProductQ
 
           {step.kind === 'size' && sizeLayer !== null && (() => {
             const chips = productSizeChips(sizeLayer, win);
-            const tone = sizeLayer.type === 'tul' || sizeLayer.type === 'guneslik' || sizeLayer.type === 'rustik' ? 'neutral' : 'amber';
+            const tone = sizeChipTone(sizeLayer);
             const hasHeight = chips.height !== null;
             const label = labels[layers.indexOf(sizeLayer)];
             return (

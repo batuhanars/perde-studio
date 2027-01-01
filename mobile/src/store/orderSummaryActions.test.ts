@@ -26,55 +26,55 @@ describe('Sipariş Özeti store eylemleri', () => {
   });
 
   it('iskonto ve kapora yazılır, null ile boşaltılır, 0 ayrı saklanır', () => {
-    ms().setOrderDiscount(orderId, 22348);
+    ms().setOrderDiscount(orderId, 'amount', 22348);
     ms().setOrderDeposit(orderId, 73500);
     expect(order().discount).toBe(22348);
     expect(order().deposit).toBe(73500);
 
-    ms().setOrderDiscount(orderId, 0);
+    ms().setOrderDiscount(orderId, 'amount', 0);
     expect(order().discount).toBe(0);
-    ms().setOrderDiscount(orderId, null);
+    ms().setOrderDiscount(orderId, 'amount', null);
     expect(order().discount).toBeNull();
   });
 
   it('aynı değer ya da geçersiz sayı no-op: orders referansı değişmez', () => {
-    ms().setOrderDiscount(orderId, 100);
+    ms().setOrderDiscount(orderId, 'amount', 100);
     const before = ms().orders;
-    ms().setOrderDiscount(orderId, 100);
+    ms().setOrderDiscount(orderId, 'amount', 100);
     ms().setOrderDeposit(orderId, null);
-    ms().setOrderDiscount(orderId, Number.NaN);
+    ms().setOrderDiscount(orderId, 'amount', Number.NaN);
     ms().setOrderDeposit(orderId, Number.POSITIVE_INFINITY);
-    ms().setOrderDiscount('yok', 5);
+    ms().setOrderDiscount('yok', 'amount', 5);
     expect(ms().orders).toBe(before);
     expect(order().discount).toBe(100);
   });
 
   it('iskonto böleni: yazılınca eski tutarı ve yüzdeyi temizler, null üçünü de boşaltır', () => {
     expect(order().discountDivisor).toBeNull();
-    ms().setOrderDiscount(orderId, 500);
-    ms().setOrderDiscountDivisor(orderId, 1.2);
+    ms().setOrderDiscount(orderId, 'amount', 500);
+    ms().setOrderDiscount(orderId, 'divisor', 1.2);
     expect(order().discountDivisor).toBe(1.2);
     expect(order().discount).toBeNull();
     expect(order().discountPercent).toBeNull();
 
     // Eski yüzdeli sipariş: bölen yazılınca yüzde gider.
     useMeasurementStore.setState((state) => ({ orders: state.orders.map((o) => ({ ...o, discountDivisor: null, discountPercent: 10 })) }));
-    ms().setOrderDiscountDivisor(orderId, 1.5);
+    ms().setOrderDiscount(orderId, 'divisor', 1.5);
     expect(order()).toMatchObject({ discountDivisor: 1.5, discountPercent: null, discount: null });
 
-    ms().setOrderDiscountDivisor(orderId, null);
+    ms().setOrderDiscount(orderId, 'divisor', null);
     expect(order()).toMatchObject({ discountDivisor: null, discountPercent: null, discount: null });
   });
 
   it('iskonto böleni: aynı değer, NaN, 1 ve altı, bilinmeyen sipariş no-op', () => {
-    ms().setOrderDiscountDivisor(orderId, 1.2);
+    ms().setOrderDiscount(orderId, 'divisor', 1.2);
     const before = ms().orders;
-    ms().setOrderDiscountDivisor(orderId, 1.2);
-    ms().setOrderDiscountDivisor(orderId, Number.NaN);
-    ms().setOrderDiscountDivisor(orderId, 1);
-    ms().setOrderDiscountDivisor(orderId, 0.5);
-    ms().setOrderDiscountDivisor(orderId, -3);
-    ms().setOrderDiscountDivisor('yok', 2);
+    ms().setOrderDiscount(orderId, 'divisor', 1.2);
+    ms().setOrderDiscount(orderId, 'divisor', Number.NaN);
+    ms().setOrderDiscount(orderId, 'divisor', 1);
+    ms().setOrderDiscount(orderId, 'divisor', 0.5);
+    ms().setOrderDiscount(orderId, 'divisor', -3);
+    ms().setOrderDiscount('yok', 'divisor', 2);
     expect(ms().orders).toBe(before);
   });
 
@@ -88,7 +88,7 @@ describe('Sipariş Özeti store eylemleri', () => {
   it('başka siparişe dokunmaz', () => {
     const other = ms().createOrder('c1');
     const otherBefore = ms().orders.find((candidate) => candidate.id === other)!;
-    ms().setOrderDiscount(orderId, 5);
+    ms().setOrderDiscount(orderId, 'amount', 5);
     ms().addOrderItem(orderId, { name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 1 });
     expect(ms().orders.find((candidate) => candidate.id === other)).toBe(otherBefore);
   });
@@ -142,7 +142,7 @@ describe('Sipariş Özeti store eylemleri', () => {
     ms().addRoom();
     const roomsBefore = ms().rooms;
     const historyBefore = ms().historyByRoom;
-    ms().setOrderDiscount(orderId, 10);
+    ms().setOrderDiscount(orderId, 'amount', 10);
     ms().addOrderItem(orderId, { name: 'Korniş', quantity: 1, unit: 'mt', unitPrice: 1 });
     expect(ms().rooms).toBe(roomsBefore);
     expect(ms().historyByRoom).toBe(historyBefore);

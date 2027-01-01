@@ -1,26 +1,19 @@
-import { Fragment, useRef, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { MESSAGES } from '../../lib/messages';
-import { withOrderMessage } from '../../store/actionMessages';
-import type { Rect } from '../../components/shared/keypadPosition';
 import { confirmCancelOrder, confirmUncancelOrder } from '../../components/shared/confirmOrderLock';
-import { NumericKeypad } from '../../components/shared/NumericKeypad';
 import { ActionIcon } from '../../components/ui/actionIcons';
 import { AppText } from '../../components/ui/AppText';
 import { documentsAvailable } from '@shared/domain/jobPage';
 import { isOrderCancelled, isOrderLocked, type Order, type OrderPayment } from '@shared/domain/order';
-import { formatDiscount, orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
-import { formatMoney } from '@shared/domain/pricing';
+import { orderMoney, orderMoneyRows, type MoneySign } from '@shared/domain/orderSummary';
 import { useAccountReadOnly } from '../../store/authStore';
 import { useEditHolder } from '../../store/editHoldStore';
-import { useMeasurementStore } from '../../store/measurementStore';
 import { TOUCH } from '../../theme/layout';
 import { DepositFormBox } from './DepositFormBox';
+import { DiscountFormBox } from './DiscountFormBox';
 import { DocumentButtons } from './DocumentButtons';
 import { PaymentFormBox } from './PaymentFormBox';
-
-type KeypadField = { field: 'discount'; rect: Rect };
 
 const ROW_CLASS = 'flex-row items-center justify-between gap-2 rounded-[10px] border px-3.5';
 
@@ -67,21 +60,18 @@ function SignedRow({ sign, children }: { sign: MoneySign; children: React.ReactN
   );
 }
 
-/** Dokununca tuş takımı açan satır (İskonto, Alınan Kapora): beyaz zemin, altı çizili değer. */
+/** Dokununca penceresini açan satır (İskonto, Alınan Kapora): beyaz zemin, altı çizili değer. */
 function EditRow({
   label,
   value,
   onPress,
-  rowRef,
 }: {
   label: string;
   value: string;
   onPress: () => void;
-  rowRef?: React.RefObject<View | null>;
 }) {
   return (
     <Pressable
-      ref={rowRef}
       onPress={onPress}
       accessibilityLabel={label}
       className={`${ROW_CLASS} border-line-strong bg-white`}
@@ -120,8 +110,8 @@ function AddPaymentButton({ onPress }: { onPress: () => void }) {
 
 /**
  * "TUTAR ÖZETİ" kartı (Ö1, Ö7). Her satır `orderMoney`den türer (saklanan
- * toplam yok); sıra ve etiketler `orderMoneyRows`tan (Teslim J5). İskonto ve Alınan Kapora dokununca birimsiz tuş takımı
- * (`unitSuffix="TL"`) açar; "Sil" alanı boşaltır (`null`, `0` değil).
+ * toplam yok); sıra ve etiketler `orderMoneyRows`tan (Teslim J5). İskonto dokununca `DiscountFormBox`
+ * (tutar, yüzde ya da bölen) açılır.
  * `null` iskonto/kapora `—` gösterilir, hesapta 0 sayılır. Negatif sonuçlar
  * olduğu gibi gösterilir.
  *
@@ -141,28 +131,12 @@ export function MoneyCard({ order }: { order: Order }) {
   // İptal sipariş tamamen salt okunur (Teslim Revize BE): kapora/ödeme/iskonto, belge ve kilit düğmeleri kapalı; yalnız İptali Geri Al.
   const accountReadOnly = accountOnlyReadOnly || editBlocked || cancelled;
   const locked = isOrderLocked(order);
-  const setOrderDiscountDivisor = useMeasurementStore((state) => state.setOrderDiscountDivisor);
   const money = orderMoney(order);
 
-  const [keypad, setKeypad] = useState<KeypadField | null>(null);
-  const discountRef = useRef<View>(null);
+  const [editingDiscount, setEditingDiscount] = useState(false);
   const [editingPayment, setEditingPayment] = useState<OrderPayment | null>(null);
   const [addingPayment, setAddingPayment] = useState(false);
   const [editingDeposit, setEditingDeposit] = useState(false);
-
-  function openDiscountKeypad() {
-    discountRef.current?.measureInWindow((x, y, width, height) => setKeypad({ field: 'discount', rect: { x, y, width, height } }));
-  }
-
-  // Yazılan bölenin canlı TL karşılığı (A-d, AG): hesap `orderMoney` ile aynı fonksiyondan.
-  // J5: iskonto aksesuarı kapsıyorsa taban liste + aksesuar, sonuç satırı "Genel Toplam".
-  function discountHint(value: number | null): string | null {
-    const base = order.discountIncludesItems ? money.listTotal + money.accessories : money.listTotal;
-    if (value === null || value <= 1 || base <= 0) return null;
-    const preview = orderMoney({ ...order, discount: null, discountPercent: null, discountDivisor: value });
-    const label = order.discountIncludesItems ? 'Genel Toplam' : 'Anlaşılan';
-    return `= ${formatDiscount(preview.discount)} · ${label} ${formatMoney(preview.agreed)}`;
-  }
 
   return (
     <View className="gap-2.5">
@@ -178,7 +152,7 @@ export function MoneyCard({ order }: { order: Order }) {
                 {locked || accountReadOnly ? (
                   <ReadRow label={row.label} value={row.value} tone="plain" />
                 ) : (
-                  <EditRow label={row.label} value={row.value} onPress={openDiscountKeypad} rowRef={discountRef} />
+                  <EditRow label={row.label} value={row.value} onPress={() => setEditingDiscount(true)} />
                 )}
               </SignedRow>
             );
@@ -273,23 +247,7 @@ export function MoneyCard({ order }: { order: Order }) {
         </Pressable>
       )}
 
-      {keypad !== null && (
-        <NumericKeypad
-          key={keypad.field}
-          fieldLabel="İskonto (bölen)"
-          // Eski yüzdeli ya da tutarlı siparişte boş açılır (A-d): `discountDivisor` null.
-          currentValue={order.discountDivisor}
-          fieldRect={keypad.rect}
-          // Bölende birim eki yok ('' birimsiz kipi açar: ondalık girilir, değer olduğu gibi döner).
-          unitSuffix=""
-          min={1}
-          minMessage="1'den büyük olmalı"
-          hint={discountHint}
-          onSubmit={(value) => withOrderMessage(order.id, MESSAGES.discountSaved, () => setOrderDiscountDivisor(order.id, value))}
-          onClose={() => setKeypad(null)}
-        />
-      )}
-
+      <DiscountFormBox order={order} visible={editingDiscount} onClose={() => setEditingDiscount(false)} />
       <PaymentFormBox
         orderId={order.id}
         payment={editingPayment}

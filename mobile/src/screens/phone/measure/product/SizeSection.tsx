@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { formatMeasurement } from '@shared/domain/measurement';
 import { layerMissingSizes } from '@shared/domain/missing';
+import { isSizeOptional } from '@shared/domain/product';
 import { quickSizeSuggestions, type ProductField, type QuickSizeSuggestion } from '@shared/domain/quickProducts';
 import { AppText } from '../../../../components/ui/AppText';
 import { PhoneButton } from '../../PhoneButton';
@@ -29,7 +30,7 @@ export function SizeSection({ item, place, readOnly, open, onToggle, activeRef }
   const { win } = place;
   const active = keypad.session.target;
   const isLength = sizes.height === null;
-  const optional = main.type === 'tul' || main.type === 'guneslik' || main.type === 'rustik';
+  const optional = isSizeOptional(main);
   const suggestions = readOnly
     ? []
     : quickSizeSuggestions(win, main).filter(

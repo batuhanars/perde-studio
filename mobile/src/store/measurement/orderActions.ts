@@ -9,8 +9,6 @@ import {
   withAllOrdered,
   withLayersOrdered,
   withDeposit,
-  withDiscount,
-  withDiscountDivisor,
   withSupplyStatus,
   withUpdatedItem,
   withUpdatedPayment,
@@ -19,6 +17,7 @@ import {
 } from '@shared/domain/orderMoney';
 import { orderDay } from '@shared/domain/archiveSearch';
 import { orderDateFromDay } from '@shared/domain/orderSummary';
+import { withDiscount } from '@shared/domain/orderDiscount';
 import { applySupplyMarks, type SupplyMark } from '@shared/domain/supplyMarking';
 import { splitSupplyWrite } from '@shared/sync/supplyWrite';
 import { newId } from '@shared/lib/id';
@@ -88,7 +87,6 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
   | 'deleteOrdersOfCustomer'
   | 'hydrateOrders'
   | 'setOrderDiscount'
-  | 'setOrderDiscountDivisor'
   | 'setOrderDeposit'
   | 'addOrderPayment'
   | 'updateOrderPayment'
@@ -244,9 +242,8 @@ export function createOrderActions({ set, get }: StoreContext): Pick<
     // Para eylemlerinin kilit korumalı saf çekirdeği shared/domain/orderMoney.ts'te (Web D3a): web paneli aynısını kullanır.
     // `patchOrder` yalnız tutuş kapısı + yazım; kilit kuralı çekirdekte (`MONEY_ALLOWED_WHEN_LOCKED`), bu yüzden
     // her eylem `allowLocked = true` ile geçer ve karar çekirdeğe bırakılır.
-    setOrderDiscount: (orderId, amount) => patchOrder(orderId, (order) => withDiscount(order, amount), true),
+    setOrderDiscount: (orderId, kind, value) => patchOrder(orderId, (order) => withDiscount(order, kind, value), true),
 
-    setOrderDiscountDivisor: (orderId, divisor) => patchOrder(orderId, (order) => withDiscountDivisor(order, divisor), true),
 
     // Kapora + türü tek eylemde (Teslim Revize AU): ikisi aynı pencereden kaydedilir. Tutar `null` -> tür de `null`.
     setOrderDeposit: (orderId, amount, method = null, on) =>
