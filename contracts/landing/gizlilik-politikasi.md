@@ -17,7 +17,7 @@ Bu politika, Perde Studio tablet ve telefon uygulamasının ("Uygulama"), panel.
 
 **Onay kaydı:** Kayıtta KVKK Aydınlatma Metnini ve Kullanım Koşullarını onayladığınız, hangi sürümlerini onayladığınız ve onay tarihi saklanır.
 
-**Abonelik:** paketiniz (Deneme, Aylık, Yıllık), başlangıç ve bitiş tarihleri, firmanıza verilen ödeme referans kodu ve Panelden bildirdiğiniz havale ödemeleri (paket, tutar, varsa notunuz, onay durumu). Kart ya da banka hesap bilginiz bizde **tutulmaz**; ödemeyi kendi bankanızdan havale ile yaparsınız.
+**Abonelik:** paketiniz (Deneme, Aylık, Yıllık), başlangıç ve bitiş tarihleri ve firmanıza verilen ödeme referans kodu. Kart ya da banka hesap bilginiz bizde **tutulmaz**.
 
 **Destek talepleri:** Panelden açtığınız destek taleplerinin kategorisi, konusu ve yazışmaları, size cevap verebilmek için saklanır. Hesabınız açık olduğu sürece tutulur, hesabınız silinince silinir. Lütfen taleplere müşterilerinizin kişisel bilgilerini yazmayın.
 

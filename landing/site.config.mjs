@@ -12,9 +12,9 @@ export const site = {
   playLive: true,
   playUrl: 'https://play.google.com/store/apps/details?id=com.perdestudio.app',
   // Hukuki metin (contracts/landing) degisince burasi da degismeli: site yalniz landing/ degisince yayinlanir.
-  tarih: '26 Aralık 2026',
+  tarih: '1 Ocak 2027',
   /** Yalnız gizlilik politikasının son güncelleme tarihi. */
-  tarihGizlilik: '29 Aralık 2026',
+  tarihGizlilik: '1 Ocak 2027',
   /** Yalnız KVKK metninin son güncelleme tarihi. */
   tarihKvkk: '29 Aralık 2026',
   // PM yayindan once doldurur:
