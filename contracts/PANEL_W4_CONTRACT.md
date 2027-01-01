@@ -1,6 +1,6 @@
 # Web Panel W4: Ödeme Bildirimi + Sistem Yöneticisi + Hatırlatma E-postaları — Contract
 
-> **2027-01-01 değişti (sahibi):** Ödeme bildirimi, Ödemeler ve banka bilgisi ekranları panelden kaldırıldı. Şahıs şirketi kararı, 3 aylık denemede kalan firmalara göre verilecek; şirket kurulunca doğrudan sanal POS + e-fatura yapılacak. Sunucu tarafı (`payment_notices`, `billing_settings`, RPC'ler) duruyor ama kapalı: IBAN boşken `report_payment` reddeder.
+> **2027-01-01 değişti (sahibi):** Ödeme bildirimi, Ödemeler ve banka bilgisi ekranları panelden kaldırıldı. Sunucu tarafı (`payment_notices`, `billing_settings`, RPC'ler) duruyor ama kapalı: IBAN boşken `report_payment` reddeder.
 
 **Tarih:** 2026-12-06 · **PM:** Opus · **Dev:** Sonnet
 **Durum:** DEVREDİLDİ (2026-12-06, sahibi: "devredebilirsin").
@@ -178,7 +178,7 @@ Dev push etmez. **Uzak Supabase'e migration uygulamaz** (`db push` yok). Yalnız
 4. Panel → Yönetim → Ayarlar: banka bilgisi ve gerçek paket fiyatları.
 
 ## 8. Kapsam dışı
-- Kartla ödeme / sanal POS, e-fatura (şirket kurulunca).
+- Kartla ödeme.
 - Onay ya da red sonrası firmaya e-posta (panel gösterir; istenirse sonraki tur).
 - Tablette paket, sınır ya da hatırlatma (W5; kural 6 gereği tablette ödeme yönlendirmesi hiç yok).
 - Destek talepleri, çalışanlar, yöneticinin firma verisini açması (Aşama 2).

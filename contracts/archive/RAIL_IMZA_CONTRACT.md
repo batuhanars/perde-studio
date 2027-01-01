@@ -9,7 +9,7 @@ Sol menünün tepesi dükkânın kimliği olarak **kalır** (2026-09-15 kararı,
 - Menünün en altında, Yedekleme satırından bağımsız, alta yaslı (`mt-auto` ya da eşdeğeri; mevcut `withBottomInset` alt boşluğu korunur) tek satır metin: **`Perde Studio`**.
 - Görünüm: `font-sans-medium`, 12px, renk `RAIL_WHITE.role` (beyazın %60'ı, rail'in mevcut ikincil tonu; yeni renk açılmaz). Sola hizalı, menü öğeleriyle aynı sol kenar.
 - Dokunulmaz (düz metin, `Pressable` değil), erişilebilirlik etiketi gerekmez.
-- **Yok:** `©` işareti, yıl, sürüm numarası, web adresi, logo görseli. Gerekçe: şirket kurulmadı (telif sahibi adı belirsiz); web adresi/yönlendirme App Store 3.1.3 kuralıyla (CLAUDE.md kural 6) çatışabilir; sürüm için `expo-constants` henüz yok (iOS hazırlık §4 madde 0).
+- **Yok:** `©` işareti, yıl, sürüm numarası, web adresi, logo görseli. Gerekçe: web adresi/yönlendirme App Store 3.1.3 kuralıyla (CLAUDE.md kural 6) çatışabilir; sürüm için `expo-constants` henüz yok (iOS hazırlık §4 madde 0).
 - Bileşen yorumuna bir paragraf: alt imza, bu contract, sahibi kararı.
 
 ## 2. Kabul
