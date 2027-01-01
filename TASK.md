@@ -3145,3 +3145,4 @@ Taslak `contracts/TELEFON_T0_CONTRACT.md`. Aynı uygulama telefonda sade düzenl
 - [x] Büyük logo bulut sınırına sığana kadar küçülür (1.0.47)
 - [x] Telefonda (Android + panel) iş silme düğmesi, Müşteriler listesi ve müşteri sayfası (1.0.47)
 - [x] Tablet ve telefonda işlem mesajı yeşil, paneldeki gibi (1.0.47)
+- [x] İskonto Tutar / Yüzde / Bölen olarak girilir, duvar kağıdı adetle satılır (tablet, telefon, panel; 1.0.48)
