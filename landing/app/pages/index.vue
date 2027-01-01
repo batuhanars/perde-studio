@@ -72,7 +72,7 @@ const questions = [
   },
   {
     q: 'Nasıl ödeme yapıyorum?',
-    a: 'Havale ya da EFT ile. Panelden bize yazarsınız, hesap bilgilerini iletiriz. Ödemeniz onaylanınca süreniz uzar. Abonelik kendiliğinden yenilenmez.',
+    a: 'Şu an ödeme almıyoruz, deneme süreniz ücretsiz. Ödeme seçenekleri açılınca size haber veririz.',
   },
   {
     q: 'Müşterilerimin bilgilerini başkası görür mü?',
