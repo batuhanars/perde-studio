@@ -1,8 +1,3 @@
-<script lang="ts">
-/** ready: seçilebilir. pending: bekleyen bildirim var. no-billing: IBAN boş, firma bize yazar. */
-export type SelectState = 'loading' | 'ready' | 'pending' | 'no-billing'
-</script>
-
 <script setup lang="ts">
 import { Check } from 'lucide-vue-next'
 import type { PlanInfo } from '@/types/api'
@@ -11,11 +6,8 @@ import { formatCurrency, formatDate } from '@/lib/format'
 const props = defineProps<{
   plan: PlanInfo
   current: boolean
-  selectState: SelectState
   /** Yalnız deneme kartı: deneme sürüyorsa kalan gün ve bitiş, bittiyse `null`. */
   trial?: { days: number; endsOn: string } | null
-  /** Ücretli kartlarda: deneme sürerken "kalan süre korunur" notu. */
-  keepTrialNote?: boolean
 }>()
 
 const isTrialCard = computed(() => props.plan.code === 'trial')
@@ -58,24 +50,10 @@ const price = computed(() => {
       {{ $t('packages.trialUntil', { date: formatDate(trial.endsOn), days: trial.days }) }}
     </p>
 
-    <div v-if="plan.priceTry > 0" class="mt-auto space-y-1.5">
-      <Button v-if="selectState === 'ready'" class="w-full" as-child>
-        <RouterLink :to="{ name: 'package-pay', params: { code: plan.code } }">
-          {{ $t('packages.select') }}
-        </RouterLink>
-      </Button>
-      <Button v-else-if="selectState === 'no-billing'" class="w-full" as-child>
-        <RouterLink :to="{ name: 'support', query: { new: '1', plan: plan.code } }">
-          {{ $t('packages.contactForPayment') }}
-        </RouterLink>
-      </Button>
-      <Button v-else class="w-full" disabled>{{ $t('packages.select') }}</Button>
-      <p v-if="selectState === 'no-billing'" class="text-muted-foreground text-center text-xs">
-        {{ $t('packages.contactForPaymentHint') }}
-      </p>
-      <p v-else-if="keepTrialNote" class="text-muted-foreground text-center text-xs">
-        {{ $t('packages.keepTrial') }}
-      </p>
-    </div>
+    <Button v-if="plan.priceTry > 0" class="mt-auto w-full" as-child>
+      <RouterLink :to="{ name: 'support', query: { new: '1', plan: plan.code } }">
+        {{ $t('packages.contact') }}
+      </RouterLink>
+    </Button>
   </Card>
 </template>

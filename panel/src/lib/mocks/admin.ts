@@ -4,10 +4,7 @@ import type {
   AdminDeletionRequest,
   AdminCompanyDetail,
   AdminCompanyRow,
-  AdminPaymentNotice,
   AdminPlan,
-  BillingSettingsInput,
-  PaymentStatus,
   PlanUpdateInput,
 } from '@/types/api'
 import { accountState, buildUsage } from '@/lib/account-state'
@@ -19,7 +16,6 @@ import { newId, readState, sessionEmail, writeState } from './billing'
 
 const MAX_TRIAL_DAYS = 365
 const MAX_TRIAL_PLAN_DAYS = 90
-const IBAN_PATTERN = /^TR\d{24}$/
 
 function requireAdmin(): MockBillingState {
   const email = sessionEmail()
@@ -35,36 +31,6 @@ export async function mockIsSystemAdmin(): Promise<boolean> {
   await delay(100)
   const email = sessionEmail()
   return email !== null && ADMIN_EMAILS.has(email)
-}
-
-export async function mockNotices(status: PaymentStatus | 'all'): Promise<AdminPaymentNotice[]> {
-  await delay(250)
-  const state = requireAdmin()
-  return state.notices
-    .filter((n) => status === 'all' || n.status === status)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map((n) => {
-      const company = state.companies.find((c) => c.id === n.companyId)!
-      const plan = state.plans.find((p) => p.code === n.planCode)!
-      return {
-        id: n.id,
-        companyId: n.companyId,
-        companyName: company.name,
-        paymentReference: company.reference,
-        planCode: n.planCode,
-        planName: plan.name,
-        amountTry: n.amountTry,
-        planPriceTry: n.planPriceTry,
-        note: n.note,
-        status: n.status,
-        createdAt: n.createdAt,
-        decidedAt: n.decidedAt,
-        decisionNote: n.decisionNote,
-        currentEndsOn: company.endsOn,
-        newEndsOn:
-          n.status === 'pending' ? extendedEndsOn(company.endsOn, plan.durationDays ?? 0) : null,
-      }
-    })
 }
 
 function applyExtension(
@@ -95,39 +61,6 @@ function applyExtension(
       ? change.planCode
       : 'trial'
   return newEnds
-}
-
-export async function mockApprove(id: string): Promise<string> {
-  await delay(300)
-  const state = requireAdmin()
-  const notice = state.notices.find((n) => n.id === id)
-  if (!notice) throw new ApiError('not_found')
-  if (notice.status !== 'pending') throw new ApiError('not_pending')
-  const company = state.companies.find((c) => c.id === notice.companyId)!
-  const plan = state.plans.find((p) => p.code === notice.planCode)!
-  const newEnds = applyExtension(state, company, plan.durationDays ?? 0, {
-    kind: 'payment',
-    planCode: notice.planCode,
-    note: null,
-  })
-  notice.status = 'approved'
-  notice.decidedAt = new Date().toISOString()
-  writeState(state)
-  return newEnds
-}
-
-export async function mockReject(id: string, note: string): Promise<void> {
-  await delay(300)
-  const state = requireAdmin()
-  const trimmed = note.trim()
-  if (!trimmed || trimmed.length > 500) throw new ApiError('invalid_input')
-  const notice = state.notices.find((n) => n.id === id)
-  if (!notice) throw new ApiError('not_found')
-  if (notice.status !== 'pending') throw new ApiError('not_pending')
-  notice.status = 'rejected'
-  notice.decidedAt = new Date().toISOString()
-  notice.decisionNote = trimmed
-  writeState(state)
 }
 
 export async function mockCompanies(search: string): Promise<AdminCompanyRow[]> {
@@ -232,10 +165,6 @@ export async function mockCompany(id: string): Promise<AdminCompanyDetail> {
       const d = state.deletions.find((x) => x.companyId === id && x.status === 'pending')
       return d ? { id: d.id, requestedAt: d.requestedAt, deleteAfter: d.deleteAfter } : null
     })(),
-    notices: byNewest(state.notices.filter((n) => n.companyId === id)).map((n) => {
-      const { companyId: _companyId, ...rest } = n
-      return rest
-    }),
     changes: byNewest(state.changes.filter((x) => x.companyId === id)).map((x) => {
       const { companyId: _companyId, ...rest } = x
       return rest
@@ -321,19 +250,6 @@ export async function mockGrantTrial(
   })
   writeState(state)
   return newEnds
-}
-
-export async function mockUpdateBilling(input: BillingSettingsInput): Promise<void> {
-  await delay(300)
-  const state = requireAdmin()
-  const iban = input.iban.replace(/\s+/g, '').toUpperCase()
-  if (iban !== '' && !IBAN_PATTERN.test(iban)) throw new ApiError('invalid_iban')
-  state.settings = {
-    accountHolder: input.accountHolder.trim(),
-    bankName: input.bankName.trim(),
-    iban,
-  }
-  writeState(state)
 }
 
 export async function mockPlansAll(): Promise<AdminPlan[]> {

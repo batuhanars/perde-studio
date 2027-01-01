@@ -1,4 +1,4 @@
-import type { PlanInfo, UsagePlanCode, PaymentStatus, PlanCode } from '@/types/api'
+import type { PlanInfo, UsagePlanCode, PlanCode } from '@/types/api'
 import { addDays, istanbulToday } from '@/lib/dates'
 
 export interface MockCompany {
@@ -20,19 +20,6 @@ export interface MockCompany {
   /** Sahibi pasif: sunucu duyuru alıcısı saymaz, panelin firma listesinden anlaşılmaz. */
   ownerInactive?: boolean
   isFirstHundred?: boolean
-}
-
-export interface MockNotice {
-  id: string
-  companyId: string
-  planCode: PlanCode
-  amountTry: number
-  planPriceTry: number
-  note: string | null
-  status: PaymentStatus
-  createdAt: string
-  decidedAt: string | null
-  decisionNote: string | null
 }
 
 export interface MockChange {
@@ -67,10 +54,8 @@ export interface MockDeletedCompany {
 }
 
 export interface MockBillingState {
-  settings: { accountHolder: string; bankName: string; iban: string }
   plans: Array<PlanInfo & { active: boolean }>
   companies: MockCompany[]
-  notices: MockNotice[]
   changes: MockChange[]
   deletions: MockDeletion[]
   deletedCompanies: MockDeletedCompany[]
@@ -228,43 +213,6 @@ const COMPANIES: MockCompany[] = [
   ),
 ]
 
-function notice(
-  id: string,
-  companyId: string,
-  planCode: PlanCode,
-  amount: number,
-  price: number,
-  status: PaymentStatus,
-  daysAgo: number,
-  extra: Partial<MockNotice> = {},
-): MockNotice {
-  return {
-    id,
-    companyId,
-    planCode,
-    amountTry: amount,
-    planPriceTry: price,
-    note: null,
-    status,
-    createdAt: iso(daysAgo),
-    decidedAt: status === 'pending' ? null : iso(daysAgo - 1),
-    decisionNote: null,
-    ...extra,
-  }
-}
-
-const NOTICES: MockNotice[] = [
-  notice('n-1', 'mock-company-bekleyen', 'monthly', 999, 999, 'pending', 0, {
-    note: 'Dekont WhatsApp ile gönderildi.',
-  }),
-  notice('n-2', 'mock-company-aksoy', 'yearly', 9000, 9990, 'pending', 1),
-  notice('n-3', 'mock-company-bitiyor', 'monthly', 999, 999, 'approved', 35),
-  notice('n-4', 'mock-company-bitiyor', 'yearly', 9990, 9990, 'rejected', 20, {
-    decisionNote: 'Havale görünmüyor, tekrar kontrol edin.',
-  }),
-  notice('n-5', 'mock-company-bitiyor', 'monthly', 999, 999, 'cancelled', 10),
-]
-
 const CHANGES: MockChange[] = [
   {
     id: 'c-1',
@@ -385,14 +333,8 @@ const PLANS: MockBillingState['plans'] = [
 
 export function seedBillingState(): MockBillingState {
   return {
-    settings: {
-      accountHolder: 'Perde Studio',
-      bankName: 'Örnek Bankası',
-      iban: 'TR330006100519786457841326',
-    },
     plans: PLANS,
     companies: COMPANIES,
-    notices: NOTICES,
     changes: CHANGES,
     deletions: DELETIONS,
     deletedCompanies: DELETED_COMPANIES,

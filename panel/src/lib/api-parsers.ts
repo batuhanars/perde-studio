@@ -6,10 +6,7 @@ import type {
   DeletionRequest,
   AdminCompanyDetail,
   AdminCompanyRow,
-  AdminPaymentNotice,
   AdminSubscriptionChange,
-  PaymentNotice,
-  PaymentStatus,
   PlanCode,
   PlanInfo,
   UsagePlanCode,
@@ -53,52 +50,6 @@ export function parsePlan(r: PlanRow): PlanInfo {
     priceTry: Number(r.price_try),
     durationDays: r.duration_days,
     sort: r.sort,
-  }
-}
-
-export interface NoticeRow {
-  id: string
-  plan_code: PlanCode
-  amount_try: number | string
-  plan_price_try: number | string
-  note: string | null
-  status: PaymentStatus
-  created_at: string
-  decided_at: string | null
-  decision_note: string | null
-}
-
-export function parseNotice(r: NoticeRow): PaymentNotice {
-  return {
-    id: r.id,
-    planCode: r.plan_code,
-    amountTry: num(r.amount_try),
-    planPriceTry: num(r.plan_price_try),
-    note: r.note,
-    status: r.status,
-    createdAt: r.created_at,
-    decidedAt: r.decided_at,
-    decisionNote: r.decision_note,
-  }
-}
-
-export function parseAdminNotice(r: Row): AdminPaymentNotice {
-  return {
-    id: str(r.id),
-    companyId: str(r.company_id),
-    companyName: str(r.company_name),
-    paymentReference: str(r.payment_reference),
-    planCode: r.plan_code as PlanCode,
-    planName: str(r.plan_name),
-    amountTry: num(r.amount_try),
-    planPriceTry: num(r.plan_price_try),
-    note: strOrNull(r.note),
-    status: r.status as PaymentStatus,
-    createdAt: str(r.created_at),
-    decidedAt: strOrNull(r.decided_at),
-    decisionNote: strOrNull(r.decision_note),
-    currentEndsOn: day(r.current_ends_on),
-    newEndsOn: r.new_ends_on ? day(r.new_ends_on) : null,
   }
 }
 
@@ -174,7 +125,6 @@ export function parseAdminCompany(r: Row): AdminCompanyDetail {
       ordersCreated: num(counts.orders_created),
     },
     deletion: parseDeletionSummary(r.deletion),
-    notices: ((r.notices ?? []) as NoticeRow[]).map(parseNotice),
     changes: ((r.changes ?? []) as Row[]).map(parseChange),
   }
 }

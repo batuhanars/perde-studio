@@ -386,31 +386,10 @@ const router = createRouter({
             light: 'wrapped',
           },
         },
-        {
-          path: 'packages/:code/pay',
-          name: 'package-pay',
-          component: () => import('@/views/packages/PackagePayView.vue'),
-          meta: {
-            requiresAuth: true,
-            companyOnly: true,
-            openInApp: true,
-            titleKey: 'packages.pay.crumb',
-            light: 'wrapped',
-            navName: 'packages',
-          },
-        },
-        {
-          path: 'payments',
-          name: 'payments',
-          component: () => import('@/views/payments/PaymentsView.vue'),
-          meta: {
-            requiresAuth: true,
-            companyOnly: true,
-            openInApp: true,
-            titleKey: 'nav.payments',
-            light: 'wrapped',
-          },
-        },
+        // Kaldırılan ödeme sayfalarının eski adresleri.
+        { path: 'packages/:code/pay', redirect: { name: 'packages' } },
+        { path: 'payments', redirect: { name: 'packages' } },
+        { path: 'admin/payments', redirect: { name: 'admin-home' } },
         {
           path: 'support',
           name: 'support',
@@ -445,12 +424,6 @@ const router = createRouter({
           name: 'admin-home',
           component: () => import('@/views/admin/overview/AdminOverviewView.vue'),
           meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.home' },
-        },
-        {
-          path: 'admin/payments',
-          name: 'admin-payments',
-          component: () => import('@/views/admin/payments/AdminPaymentsView.vue'),
-          meta: { requiresAuth: true, requiresAdmin: true, titleKey: 'nav.adminPayments' },
         },
         {
           path: 'admin/companies',

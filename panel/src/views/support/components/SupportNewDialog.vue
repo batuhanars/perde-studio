@@ -31,14 +31,14 @@ const dirty = computed(() => Object.values(draft.value).some((v) => v.trim() !==
 
 watch(open, () => (error.value = ''))
 
-const PAYMENT_PLANS = ['monthly', 'yearly'] as const
+const REQUEST_PLANS = ['monthly', 'yearly'] as const
 
-function paymentRequest(code: (typeof PAYMENT_PLANS)[number]) {
-  const plan = t(`support.paymentRequest.${code}`)
+function planRequest(code: (typeof REQUEST_PLANS)[number]) {
+  const plan = t(`support.planRequest.${code}`)
   return {
     category: 'billing' as const,
-    subject: t('support.paymentRequest.subject', { plan }),
-    body: t('support.paymentRequest.body', { plan }),
+    subject: t('support.planRequest.subject', { plan }),
+    body: t('support.planRequest.body', { plan }),
   }
 }
 
@@ -46,10 +46,10 @@ function paymentRequest(code: (typeof PAYMENT_PLANS)[number]) {
 watch(
   () => [open.value, route.query.plan] as const,
   ([isOpen, queryPlan]) => {
-    const code = PAYMENT_PLANS.find((p) => p === queryPlan)
+    const code = REQUEST_PLANS.find((p) => p === queryPlan)
     if (!isOpen || !code) return
-    const untouched = PAYMENT_PLANS.some((p) => paymentRequest(p).body === draft.value.body)
-    if (!dirty.value || untouched) draft.value = paymentRequest(code)
+    const untouched = REQUEST_PLANS.some((p) => planRequest(p).body === draft.value.body)
+    if (!dirty.value || untouched) draft.value = planRequest(code)
   },
   { immediate: true },
 )

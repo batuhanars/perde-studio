@@ -14,13 +14,10 @@ export type ApiErrorKind =
   | 'forbidden'
   | 'not_found'
   | 'plan_unavailable'
-  | 'billing_not_ready'
   | 'pending_exists'
   | 'not_pending'
   | 'too_early'
   | 'protected_admin'
-  | 'invalid_amount'
-  | 'invalid_iban'
   | 'invalid_input'
   | 'update_required'
   | 'no_recipients'
@@ -84,13 +81,10 @@ const BILLING_MESSAGE_KINDS: Record<string, ApiErrorKind> = {
   forbidden: 'forbidden',
   not_found: 'not_found',
   plan_unavailable: 'plan_unavailable',
-  billing_not_ready: 'billing_not_ready',
   pending_exists: 'pending_exists',
   not_pending: 'not_pending',
   too_early: 'too_early',
   protected_admin: 'protected_admin',
-  invalid_amount: 'invalid_amount',
-  invalid_iban: 'invalid_iban',
   invalid_note: 'invalid_input',
   invalid_days: 'invalid_input',
   invalid_price: 'invalid_input',

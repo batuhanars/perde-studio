@@ -45,16 +45,6 @@ export function formatMoney(amount: number): string {
   }).format(amount)
 }
 
-/** Boşluksuz IBAN'ı dörderli gruplar: TR33 0006 1005 … */
-export function formatIban(iban: string): string {
-  return (
-    iban
-      .replace(/\s+/g, '')
-      .match(/.{1,4}/g)
-      ?.join(' ') ?? ''
-  )
-}
-
 /** Tarih ve saat: 06.12.2026 14:30 */
 export function formatDateTime(value: string | null | undefined): string {
   if (!value) return '—'

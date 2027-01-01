@@ -191,8 +191,6 @@
       "records": "Kayıtlar"
     },
     "packages": "Paketler",
-    "payments": "Ödemeler",
-    "adminPayments": "Ödeme Bildirimleri",
     "adminCompanies": "Firmalar",
     "adminDeletions": "Silme Talepleri",
     "adminSettings": "Ayarlar",
@@ -438,10 +436,7 @@
       "daysLeft": "{count} gün kaldı",
       "renew": "Paketi Yenile",
       "choose": "Paket Seç",
-      "unavailable": "Abonelik bilgisi alınamadı",
-      "recent": "Son ödemeler",
-      "seeAll": "Tümünü gör",
-      "noPayments": "Henüz ödeme yok."
+      "unavailable": "Abonelik bilgisi alınamadı"
     },
     "password": {
       "button": "Parolayı Değiştir",
@@ -526,73 +521,11 @@
     "perMonth": "{price} / ay",
     "perYear": "{price} / yıl",
     "current": "Mevcut paketiniz",
-    "select": "Paketi Seç",
     "welcome": "Hesabınız hazır, 30 günlük denemeniz başladı.",
     "loadError": "Paketler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-    "contactForPayment": "Ödeme İçin Bize Yazın",
-    "contactForPaymentHint": "Hesap bilgilerini size iletiriz.",
     "trialUntil": "Deneme süreniz: {date}'e kadar ({days} gün kaldı)",
     "subscriptionUntil": "Abonelik: {date}'e kadar",
-    "pay": {
-      "crumb": "Ödeme",
-      "back": "Paketlere dön",
-      "title": "{plan} paketi için ödeme",
-      "loadError": "Ödeme bilgileri alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-      "bankTitle": "Banka bilgileri",
-      "holder": "Alıcı adı",
-      "bank": "Banka",
-      "iban": "IBAN",
-      "amount": "Tutar",
-      "reference": "Referans kodu",
-      "copy": "Kopyala",
-      "copied": "Kopyalandı",
-      "warning": "Havale/EFT açıklamasına referans kodunuzu yazın. Ödemeniz onaylanınca süreniz bitiş tarihinin üstüne eklenir.",
-      "amountLabel": "Ödediğiniz tutar",
-      "noteLabel": "Not (isteğe bağlı)",
-      "amountInvalid": "Geçerli bir tutar girin (örn. 999,00).",
-      "submit": "Ödemeyi Bildirdim",
-      "errors": {
-        "forbidden": "Bu işlemi yalnız firma sahibi yapabilir.",
-        "plan_unavailable": "Bu paket şu an seçilemiyor.",
-        "billing_not_ready": "Ödeme bilgileri henüz hazır değil.",
-        "pending_exists": "Bekleyen bir ödeme bildiriminiz var.",
-        "invalid_amount": "Geçerli bir tutar girin.",
-        "invalid_input": "Girdiğiniz bilgiler geçersiz.",
-        "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
-        "unknown": "Ödeme bildirilemedi. Tekrar deneyin."
-      }
-    },
-    "keepTrial": "Şimdi alırsanız kalan deneme süreniz korunur."
-  },
-  "payments": {
-    "title": "Ödemeler",
-    "empty": "Henüz ödeme bildiriminiz yok.",
-    "loadError": "Ödemeler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
-    "pendingNotice": "Ödeme bildiriminiz alındı, onay bekleniyor.",
-    "pendingDetail": "{plan} · {amount} · {date}",
-    "seeAll": "Ödemelerim",
-    "adminNote": "Yönetici notu: {note}",
-    "columns": {
-      "date": "Tarih",
-      "plan": "Paket",
-      "amount": "Tutar",
-      "status": "Durum"
-    },
-    "status": {
-      "pending": "Beklemede",
-      "approved": "Onaylandı",
-      "rejected": "Reddedildi",
-      "cancelled": "Geri çekildi"
-    },
-    "cancel": {
-      "action": "Bildirimi Geri Çek",
-      "title": "Bildirim geri çekilsin mi?",
-      "description": "Ödeme bildiriminiz geri çekilir. Havaleyi yaptıysanız bildirimi yeniden açmanız gerekir.",
-      "confirm": "Geri Çek",
-      "keep": "Vazgeç",
-      "notPending": "Bildirim artık beklemede değil.",
-      "failed": "Bildirim geri çekilemedi. Tekrar deneyin."
-    }
+    "contact": "Bize Yazın"
   },
   "admin": {
     "loadError": "Bilgiler alınamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
@@ -608,43 +541,13 @@
     "errors": {
       "forbidden": "Bu işlem için yetkiniz yok.",
       "not_found": "Kayıt bulunamadı.",
-      "not_pending": "Bu bildirim artık beklemede değil. Liste yenilendi.",
+      "not_pending": "Bu talep artık beklemede değil. Liste yenilendi.",
       "too_early": "Silme için 30 günlük süre henüz dolmadı.",
       "protected_admin": "Sistem yöneticisi hesabı olan firma silinemez.",
       "plan_unavailable": "Bu paket şu an kullanılamıyor.",
       "invalid_input": "Girdiğiniz bilgiler geçersiz.",
-      "invalid_iban": "IBAN, TR ile başlayan 26 karakter olmalı.",
       "network": "İnternet bağlantısı yok. Bağlantınızı kontrol edip tekrar deneyin.",
       "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
-    },
-    "payments": {
-      "title": "Ödeme Bildirimleri",
-      "filter": {
-        "pending": "Beklemede",
-        "all": "Tümü"
-      },
-      "empty": "Ödeme bildirimi yok.",
-      "emptyPending": "Onay bekleyen ödeme bildirimi yok.",
-      "columns": {
-        "company": "Firma",
-        "reference": "Referans",
-        "plan": "Paket",
-        "reported": "Bildirilen tutar",
-        "price": "Paket fiyatı",
-        "date": "Tarih",
-        "note": "Not",
-        "action": "İşlem"
-      },
-      "priceDiffers": "Bildirilen tutar paket fiyatından farklı.",
-      "approve": "Onayla",
-      "reject": "Reddet",
-      "approveTitle": "Ödeme onaylansın mı?",
-      "approveDescription": "{company}: Bitiş {old} → {new}",
-      "approved": "Ödeme onaylandı. Yeni bitiş: {date}.",
-      "rejected": "Bildirim reddedildi.",
-      "rejectTitle": "Bildirimi reddet",
-      "rejectLabel": "Red notu (firmaya gösterilir)",
-      "rejectConfirm": "Reddet"
     },
     "deletions": {
       "title": "Silme Talepleri",
@@ -712,8 +615,6 @@
       "orders": "Sipariş",
       "ordersCreated": "Açılan sipariş",
       "privacy": "Müşteri adı ve sipariş içeriği yönetici panelinde gösterilmez.",
-      "notices": "Ödeme bildirimleri",
-      "noNotices": "Ödeme bildirimi yok.",
       "changes": "Abonelik değişiklikleri",
       "noChanges": "Abonelik değişikliği yok.",
       "devices": {
@@ -746,17 +647,12 @@
       },
       "remaining": "Kalan süre",
       "daysValue": "{days} gün",
-      "endedValue": "Bitti"
+      "endedValue": "Bitti",
+      "date": "Tarih",
+      "note": "Not"
     },
     "settings": {
       "title": "Ayarlar",
-      "bankTab": "Banka bilgisi",
-      "plansTab": "Paketler",
-      "holder": "Alıcı adı",
-      "bankName": "Banka adı",
-      "iban": "IBAN",
-      "ibanHint": "TR ile başlayan 26 karakter. Boş bırakırsanız firmalar ödeme bildirimi açamaz.",
-      "ibanInvalid": "IBAN, TR ile başlayan 26 karakter olmalı.",
       "save": "Kaydet",
       "saved": "Kaydedildi.",
       "name": "Ad",
@@ -768,7 +664,8 @@
       "nameRequired": "Ad boş olamaz.",
       "priceInvalid": "Geçerli bir fiyat girin (0 ya da daha büyük).",
       "durationInvalid": "Süre en az 1 gün olmalı.",
-      "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı."
+      "trialDurationInvalid": "Deneme süresi 1 ile 90 gün arasında olmalı.",
+      "plansTitle": "Paketler"
     },
     "overview": {
       "total": "Toplam firma",
@@ -781,7 +678,6 @@
       "weeklySignedIn": "Yalnız giren: {count}",
       "waiting": "Sizi bekleyenler",
       "wait": {
-        "payments": "Onay bekleyen ödeme",
         "support": "Cevap bekleyen destek talebi",
         "deletions": "Silme talebi"
       },
@@ -1771,12 +1667,6 @@
   },
   "support": {
     "title": "Destek",
-    "paymentRequest": {
-      "subject": "{plan} paket ödemesi",
-      "body": "{plan} paketi almak istiyorum. Ödeme için hesap bilgilerini iletir misiniz?",
-      "monthly": "Aylık",
-      "yearly": "Yıllık"
-    },
     "newReply": "Yeni cevap",
     "newMark": "Yeni",
     "newMessage": "Yeni mesaj",
@@ -1850,7 +1740,13 @@
     },
     "answer": "Cevapla",
     "discard": "Vazgeç",
-    "back": "Destek taleplerine dön"
+    "back": "Destek taleplerine dön",
+    "planRequest": {
+      "subject": "{plan} paket",
+      "body": "{plan} paketle devam etmek istiyorum. Bilgi verir misiniz?",
+      "monthly": "Aylık",
+      "yearly": "Yıllık"
+    }
   },
   "adminSupport": {
     "title": "Destek Talepleri",
@@ -2117,8 +2013,6 @@
     "clauseAdded": "Sözleşme maddesi eklendi.",
     "clauseSaved": "Sözleşme maddesi kaydedildi.",
     "clauseDeleted": "Sözleşme maddesi silindi.",
-    "noticeSent": "Ödeme bildiriminiz gönderildi.",
-    "noticeWithdrawn": "Ödeme bildirimi geri çekildi.",
     "supportSent": "Destek talebiniz gönderildi.",
     "replySent": "Cevabınız gönderildi.",
     "replySentAndClosed": "Cevap gönderildi, talep kapatıldı.",

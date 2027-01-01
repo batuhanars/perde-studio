@@ -7,7 +7,6 @@ import AdminCompanyChanges from './components/AdminCompanyChanges.vue'
 import AdminCompanyDevices from './components/AdminCompanyDevices.vue'
 import AdminCompanyCounts from './components/AdminCompanyCounts.vue'
 import AdminCompanyNotes from './components/AdminCompanyNotes.vue'
-import AdminCompanyNotices from './components/AdminCompanyNotices.vue'
 import AdminCompanyProfile from './components/AdminCompanyProfile.vue'
 import AdminCompanyWebDevices from './components/AdminCompanyWebDevices.vue'
 import AdminTrialForm from './components/AdminTrialForm.vue'
@@ -28,10 +27,9 @@ const announcementPreset = computed(() => ({
   companyIds: [companyId.value],
 }))
 
-const tab = useQueryTab(['notes', 'notices', 'changes', 'devices'])
+const tab = useQueryTab(['notes', 'changes', 'devices'])
 const tabItems = computed(() => [
   { value: 'notes' as const, label: t('admin.notes.title') },
-  { value: 'notices' as const, label: t('admin.company.notices') },
   { value: 'changes' as const, label: t('admin.company.changes') },
   { value: 'devices' as const, label: t('admin.company.devices.title') },
 ])
@@ -102,10 +100,6 @@ const tabItems = computed(() => [
           <FolderTabs v-model="tab" :items="tabItems" class="min-w-0">
             <Card class="gap-0 overflow-hidden p-0">
               <AdminCompanyNotes v-if="tab === 'notes'" :company-id="company.data.value.id" />
-              <AdminCompanyNotices
-                v-else-if="tab === 'notices'"
-                :notices="company.data.value.notices"
-              />
               <AdminCompanyChanges
                 v-else-if="tab === 'changes'"
                 :changes="company.data.value.changes"

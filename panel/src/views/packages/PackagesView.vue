@@ -2,12 +2,11 @@
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
 import { remainingDays } from '@/lib/account'
-import PackageCard, { type SelectState } from './components/PackageCard.vue'
+import PackageCard from './components/PackageCard.vue'
 import PackageSubscriptionInfo from './components/PackageSubscriptionInfo.vue'
 
 const route = useRoute()
 const { usage } = storeToRefs(useAuthStore())
-const { pending, billing, billingReady } = usePayments()
 
 const welcome = computed(() => route.query.welcome === '1')
 const {
@@ -22,7 +21,7 @@ const {
 
 const { status } = storeToRefs(useAuthStore())
 
-// Deneme sürüyor: ücretli kartlarda "kalan süre korunur" notu, deneme kartında kalan gün.
+// Deneme sürüyorsa deneme kartında kalan gün yazar.
 const trialActive = computed(
   () => usage.value?.planCode === 'trial' && usage.value.status === 'active',
 )
@@ -38,16 +37,6 @@ const sortedPlans = computed(() =>
     .filter((p) => p.code !== 'trial' || trialActive.value)
     .sort((a, b) => a.sort - b.sort),
 )
-const pendingPlanName = computed(
-  () => sortedPlans.value.find((p) => p.code === pending.value?.planCode)?.name ?? '',
-)
-
-const selectState = computed<SelectState>(() => {
-  if (pending.value) return 'pending'
-  // Banka bilgisi yüklenene kadar düğme kapalı kalır.
-  if (billing.isPending.value) return 'loading'
-  return billingReady.value ? 'ready' : 'no-billing'
-})
 </script>
 
 <template>
@@ -55,8 +44,6 @@ const selectState = computed<SelectState>(() => {
     <h1 class="text-foreground text-2xl font-bold tracking-tight">{{ $t('packages.title') }}</h1>
 
     <WelcomeSteps v-if="welcome" :title="$t('packages.welcome')" />
-
-    <PendingPaymentNotice v-if="pending" :notice="pending" :plan-name="pendingPlanName" />
 
     <PackageSubscriptionInfo v-if="usage" :usage="usage" />
 
@@ -77,8 +64,6 @@ const selectState = computed<SelectState>(() => {
         :plan="plan"
         :current="plan.code === 'trial' ? trialActive : usage?.planCode === plan.code"
         :trial="plan.code === 'trial' ? trialInfo : undefined"
-        :keep-trial-note="trialActive && plan.code !== 'trial'"
-        :select-state="selectState"
       />
     </div>
   </div>

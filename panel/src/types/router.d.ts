@@ -5,7 +5,7 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     /** Yalnız sistem yöneticisi (arayüz kolaylığı; sunucu ayrıca denetler). */
     requiresAdmin?: boolean
-    /** Firma modülü rotası: firmasız yönetici `/admin/payments`'a yönlenir. */
+    /** Firma modülü rotası: firmasız yönetici `/admin`'e yönlenir. */
     companyOnly?: boolean
     layout?: 'auth' | 'dashboard'
     titleKey?: string

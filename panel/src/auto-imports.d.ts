@@ -623,8 +623,6 @@ declare module 'vue' {
     readonly useActivityLog: UnwrapRef<typeof import('./composables/useAdminLogs')['useActivityLog']>
     readonly useAdminDeletions: UnwrapRef<typeof import('./composables/useAdminDeletions')['useAdminDeletions']>
     readonly useAdminLiveSignals: UnwrapRef<typeof import('./composables/useLiveSignals')['useAdminLiveSignals']>
-    readonly useAdminNotices: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminNotices']>
-    readonly useAdminPaymentDecisions: UnwrapRef<typeof import('./composables/useAdminPayments')['useAdminPaymentDecisions']>
     readonly useAdminSupportActions: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportActions']>
     readonly useAdminSupportList: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportList']>
     readonly useAdminSupportThread: UnwrapRef<typeof import('./composables/useSupport')['useAdminSupportThread']>
@@ -779,11 +777,9 @@ declare module 'vue' {
     readonly usePanelView: UnwrapRef<typeof import('./composables/usePanelView')['usePanelView']>
     readonly useParallax: UnwrapRef<typeof import('@vueuse/core')['useParallax']>
     readonly useParentElement: UnwrapRef<typeof import('@vueuse/core')['useParentElement']>
-    readonly usePayments: UnwrapRef<typeof import('./composables/usePayments')['usePayments']>
     readonly usePendingDeletionCount: UnwrapRef<typeof import('./composables/useAdminDeletions')['usePendingDeletionCount']>
     readonly usePendingMeasureSender: UnwrapRef<typeof import('./composables/usePendingMeasures')['usePendingMeasureSender']>
     readonly usePendingMeasures: UnwrapRef<typeof import('./composables/usePendingMeasures')['usePendingMeasures']>
-    readonly usePendingPaymentCount: UnwrapRef<typeof import('./composables/useAdminPayments')['usePendingPaymentCount']>
     readonly usePerformanceObserver: UnwrapRef<typeof import('@vueuse/core')['usePerformanceObserver']>
     readonly usePermission: UnwrapRef<typeof import('@vueuse/core')['usePermission']>
     readonly usePointer: UnwrapRef<typeof import('@vueuse/core')['usePointer']>

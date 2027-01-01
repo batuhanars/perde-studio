@@ -10,7 +10,6 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const router = useRouter()
 const { isScreenClosed } = usePanelView()
-const pendingPayments = usePendingPaymentCount()
 const pendingDeletions = usePendingDeletionCount()
 const waitingSupport = useWaitingSupportCount()
 const { count: newReplies } = useUnreadSupportReplies()
@@ -31,7 +30,6 @@ const visibleGroups = computed(() =>
 )
 
 function badgeCount(item: NavItem): number {
-  if (item.badge === 'pendingPayments') return pendingPayments.value
   if (item.badge === 'pendingDeletions') return pendingDeletions.value
   if (item.badge === 'waitingSupport') return waitingSupport.value
   if (item.badge === 'newReplies') return newReplies.value

@@ -9,7 +9,6 @@ import {
   LogOut,
   Moon,
   Package,
-  Receipt,
   Ruler,
   Smartphone,
   Store,
@@ -153,7 +152,6 @@ async function logout(): Promise<void> {
     <SettingsGroup :title="t('light.settings.account')">
       <SettingsRow :icon="UserRound" :label="t('nav.account')" :to="{ name: 'account' }" />
       <SettingsRow :icon="Package" :label="t('nav.packages')" :to="{ name: 'packages' }" />
-      <SettingsRow :icon="Receipt" :label="t('nav.payments')" :to="{ name: 'payments' }" />
       <SettingsRow :icon="LifeBuoy" :label="t('nav.support')" :to="{ name: 'support' }" />
       <SettingsRow :icon="LogOut" :label="t('auth.logout')" action danger @press="logout" />
     </SettingsGroup>

@@ -6,17 +6,11 @@ import type {
   AdminCompanyRow,
   AdminDeletedCompany,
   AdminDeletionRequest,
-  AdminPaymentNotice,
   AdminPlan,
   AuthUser,
-  BillingInfo,
-  BillingSettingsInput,
   DeletionRequest,
   LoginRequest,
   NotificationList,
-  PaymentNotice,
-  PaymentStatus,
-  PlanCode,
   PlanInfo,
   PlanUpdateInput,
   SignUpRequest,
@@ -60,12 +54,9 @@ import {
   parseDeletion,
   parseAdminCompanyRow,
   parseAdminDevice,
-  parseAdminNotice,
-  parseNotice,
   parseNotificationList,
   parsePlan,
   parseState,
-  type NoticeRow,
   type PlanRow,
   type PushRejection,
 } from '@/lib/api-parsers'
@@ -345,64 +336,15 @@ const realPlans = {
   },
 }
 
-interface BillingInfoRow {
-  account_holder: string
-  bank_name: string
-  iban: string
-  payment_reference: string | null
-  /** Eski sunucuda alan yok. */
-  is_first_hundred?: boolean
-}
-
 const realBilling = {
-  async info(): Promise<BillingInfo> {
+  /** Firma açılış kampanyasının ilk 100'ünde mi (`billing_info` satırından yalnız bu alan okunur). */
+  async isFirstHundred(): Promise<boolean> {
     try {
       const { data, error } = await getSupabase().rpc('billing_info')
       if (error) throw error
-      const first = (Array.isArray(data) ? data[0] : data) as BillingInfoRow | undefined
-      return {
-        accountHolder: first?.account_holder ?? '',
-        bankName: first?.bank_name ?? '',
-        iban: first?.iban ?? '',
-        paymentReference: first?.payment_reference ?? null,
-        isFirstHundred: first?.is_first_hundred === true,
-      }
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
-  /** Firmanın kendi bildirimleri (RLS: yalnız kendi firması), en yeni üstte. */
-  async myPayments(): Promise<PaymentNotice[]> {
-    try {
-      const { data, error } = await getSupabase()
-        .from('payment_notices')
-        .select(
-          'id, plan_code, amount_try, plan_price_try, note, status, created_at, decided_at, decision_note',
-        )
-        .order('created_at', { ascending: false })
-      if (error) throw error
-      return (data as NoticeRow[]).map(parseNotice)
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
-  async reportPayment(planCode: PlanCode, amount: number, note: string | null): Promise<string> {
-    try {
-      const { data, error } = await getSupabase().rpc('report_payment', {
-        p_plan_code: planCode,
-        p_amount: amount,
-        p_note: note,
-      })
-      if (error) throw error
-      return String(data)
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
-  async cancelPayment(id: string): Promise<void> {
-    try {
-      const { error } = await getSupabase().rpc('cancel_payment', { p_id: id })
-      if (error) throw error
+      const first = (Array.isArray(data) ? data[0] : data) as
+        { is_first_hundred?: boolean } | undefined
+      return first?.is_first_hundred === true
     } catch (error) {
       throw toApiError(error)
     }
@@ -666,33 +608,6 @@ const realAdmin = {
       throw toApiError(error)
     }
   },
-  async notices(status: PaymentStatus | 'all'): Promise<AdminPaymentNotice[]> {
-    try {
-      const { data, error } = await getSupabase().rpc('admin_payment_notices', { p_status: status })
-      if (error) throw error
-      return (data as Record<string, unknown>[]).map(parseAdminNotice)
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
-  /** Yeni bitiş tarihini (YYYY-MM-DD) döner. */
-  async approve(id: string): Promise<string> {
-    try {
-      const { data, error } = await getSupabase().rpc('admin_approve_payment', { p_id: id })
-      if (error) throw error
-      return String(data).slice(0, 10)
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
-  async reject(id: string, note: string): Promise<void> {
-    try {
-      const { error } = await getSupabase().rpc('admin_reject_payment', { p_id: id, p_note: note })
-      if (error) throw error
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
   async companies(search: string): Promise<AdminCompanyRow[]> {
     try {
       const { data, error } = await getSupabase().rpc('admin_companies', {
@@ -732,18 +647,6 @@ const realAdmin = {
       })
       if (error) throw error
       return String(data).slice(0, 10)
-    } catch (error) {
-      throw toApiError(error)
-    }
-  },
-  async updateBilling(input: BillingSettingsInput): Promise<void> {
-    try {
-      const { error } = await getSupabase().rpc('admin_update_billing', {
-        p_account_holder: input.accountHolder,
-        p_bank_name: input.bankName,
-        p_iban: input.iban,
-      })
-      if (error) throw error
     } catch (error) {
       throw toApiError(error)
     }
@@ -837,14 +740,7 @@ export const api = {
 
   plans: USE_MOCKS ? { list: mockBilling.mockPlans } : realPlans,
 
-  billing: USE_MOCKS
-    ? {
-        info: mockBilling.mockBillingInfo,
-        myPayments: mockBilling.mockMyPayments,
-        reportPayment: mockBilling.mockReportPayment,
-        cancelPayment: mockBilling.mockCancelPayment,
-      }
-    : realBilling,
+  billing: USE_MOCKS ? { isFirstHundred: mockBilling.mockIsFirstHundred } : realBilling,
   companyData: USE_MOCKS ? mockCompanyData : realCompanyData,
 
   orders: USE_MOCKS ? { reserveNumber: mockReserveOrderNumber } : realOrders,
@@ -879,14 +775,10 @@ export const api = {
         deletions: mockAdmin.mockDeletions,
         completeDeletion: mockAdmin.mockCompleteDeletion,
         deletedCompanies: mockAdmin.mockDeletedCompanies,
-        notices: mockAdmin.mockNotices,
-        approve: mockAdmin.mockApprove,
-        reject: mockAdmin.mockReject,
         companies: mockAdmin.mockCompanies,
         company: mockAdmin.mockCompany,
         companyDevices: mockAdmin.mockCompanyDevices,
         grantTrial: mockAdmin.mockGrantTrial,
-        updateBilling: mockAdmin.mockUpdateBilling,
         plans: mockAdmin.mockPlansAll,
         updatePlan: mockAdmin.mockUpdatePlan,
       }

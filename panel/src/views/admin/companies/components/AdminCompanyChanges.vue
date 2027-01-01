@@ -10,10 +10,10 @@ defineProps<{ changes: AdminSubscriptionChange[] }>()
   <Table v-else>
     <TableHeader>
       <TableRow>
-        <TableHead>{{ $t('payments.columns.date') }}</TableHead>
+        <TableHead>{{ $t('admin.company.date') }}</TableHead>
         <TableHead>{{ $t('admin.company.kind') }}</TableHead>
         <TableHead>{{ $t('admin.company.change') }}</TableHead>
-        <TableHead>{{ $t('admin.payments.columns.note') }}</TableHead>
+        <TableHead>{{ $t('admin.company.note') }}</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>

@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { formatDate } from '@/lib/format'
-import { BellRing, Banknote, ChevronRight, MessagesSquare, Trash2 } from 'lucide-vue-next'
+import { BellRing, ChevronRight, MessagesSquare, Trash2 } from 'lucide-vue-next'
 import { useWaitingSupportCount } from '@/composables/useSupport'
 
 /** Yöneticiyi bekleyen işler; sayılar sol menü rozetleriyle aynı kaynaktan. */
-const payments = usePendingPaymentCount()
 const support = useWaitingSupportCount()
 const deletions = usePendingDeletionCount()
 
 const reminders = useDueReminders()
 
 const items = computed(() => [
-  { name: 'admin-payments', key: 'payments', icon: Banknote, count: payments.value },
   { name: 'admin-support', key: 'support', icon: MessagesSquare, count: support.value },
   { name: 'admin-deletions', key: 'deletions', icon: Trash2, count: deletions.value },
 ])

@@ -1,17 +1,8 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
 import { api } from '@/lib/api'
-import BankSettingsForm from './components/BankSettingsForm.vue'
 import PlanSettingsCard from './components/PlanSettingsCard.vue'
 
-const { t } = useI18n()
-const tabItems = computed(() => [
-  { value: 'bank' as const, label: t('admin.settings.bankTab') },
-  { value: 'plans' as const, label: t('admin.settings.plansTab') },
-])
-const tab = useQueryTab(['bank', 'plans'])
-
-const billing = useQuery({ queryKey: ['billing', 'info'], queryFn: () => api.billing.info() })
 const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.plans() })
 </script>
 
@@ -21,22 +12,11 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
       {{ $t('admin.settings.title') }}
     </h1>
 
-    <FolderTabs v-model="tab" :items="tabItems">
+    <section class="space-y-3">
+      <h2 class="text-foreground text-base font-semibold">{{ $t('admin.settings.plansTitle') }}</h2>
       <Card class="gap-0 overflow-hidden p-0">
         <QueryState
           skeleton="fields"
-          v-if="tab === 'bank'"
-          padded
-          :pending="billing.isPending.value"
-          :failed="billing.isError.value"
-          :error-text="$t('admin.loadError')"
-          @retry="billing.refetch()"
-        >
-          <BankSettingsForm v-if="billing.data.value" :billing="billing.data.value" />
-        </QueryState>
-        <QueryState
-          skeleton="fields"
-          v-else
           padded
           :pending="plans.isPending.value"
           :failed="plans.isError.value"
@@ -52,6 +32,6 @@ const plans = useQuery({ queryKey: ['admin', 'plans'], queryFn: () => api.admin.
           </div>
         </QueryState>
       </Card>
-    </FolderTabs>
+    </section>
   </div>
 </template>

@@ -62,32 +62,6 @@ export interface AccountUsage {
   readOnlyFrom: string
 }
 
-/** `public.billing_info()`: banka bilgisi + çağıranın firmasının referans kodu. */
-export interface BillingInfo {
-  accountHolder: string
-  bankName: string
-  /** Boşluksuz; boş string = henüz girilmemiş. */
-  iban: string
-  paymentReference: string | null
-  /** Açılış kampanyasının ilk 100 firmasından biri. */
-  isFirstHundred: boolean
-}
-
-export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
-
-/** Firmanın kendi ödeme bildirimi (`payment_notices`, firma sütunları). */
-export interface PaymentNotice {
-  id: string
-  planCode: PlanCode
-  amountTry: number
-  planPriceTry: number
-  note: string | null
-  status: PaymentStatus
-  createdAt: string
-  decidedAt: string | null
-  decisionNote: string | null
-}
-
 export type MemberRole = 'owner' | 'staff'
 
 /** `public.account_status()` satırı (must_change_password panelde kullanılmaz). */
@@ -104,27 +78,6 @@ export interface AccountStatus {
 }
 
 // ── Sistem yöneticisi (`admin_*` RPC'leri) ──────────────────────────────────
-
-/** `admin_payment_notices` satırı. */
-export interface AdminPaymentNotice {
-  id: string
-  companyId: string
-  companyName: string
-  paymentReference: string
-  planCode: PlanCode
-  planName: string
-  amountTry: number
-  planPriceTry: number
-  note: string | null
-  status: PaymentStatus
-  createdAt: string
-  decidedAt: string | null
-  decisionNote: string | null
-  /** YYYY-MM-DD, firmanın bugünkü bitişi */
-  currentEndsOn: string
-  /** Bekleyen bildirim onaylanırsa yeni bitiş; diğerlerinde `null`. */
-  newEndsOn: string | null
-}
 
 /** `admin_companies` satırı. */
 export interface AdminCompanyRow {
@@ -218,7 +171,6 @@ export interface AdminCompanyDetail {
   createdAt: string
   owner: { name: string | null; email: string | null; phone: string | null; active: boolean }
   counts: { customers: number; orders: number; ordersCreated: number }
-  notices: PaymentNotice[]
   changes: AdminSubscriptionChange[]
   /** Bekleyen silme talebi; yoksa `null`. */
   deletion: { id: string; requestedAt: string; deleteAfter: string } | null
@@ -227,13 +179,6 @@ export interface AdminCompanyDetail {
 /** `admin_plans()` satırı: pasif paketler dahil. */
 export interface AdminPlan extends PlanInfo {
   active: boolean
-}
-
-export interface BillingSettingsInput {
-  accountHolder: string
-  bankName: string
-  /** Boşluklu ya da boşluksuz; sunucu normalize eder. Boş = ödeme bildirimi kapalı. */
-  iban: string
 }
 
 export interface PlanUpdateInput {

@@ -1,5 +1,4 @@
 import {
-  Banknote,
   Calculator,
   CalendarDays,
   Archive,
@@ -12,7 +11,6 @@ import {
   Megaphone,
   Package,
   PackageSearch,
-  Receipt,
   ScrollText,
   Settings,
   SlidersHorizontal,
@@ -34,7 +32,7 @@ export interface NavItem {
   /** Firma modülü: firmasız yöneticiye gösterilmez. */
   companyOnly?: boolean
   /** Menü satırında sayı rozeti gösterilecek kaynak. */
-  badge?: 'pendingPayments' | 'pendingDeletions' | 'waitingSupport' | 'newReplies'
+  badge?: 'pendingDeletions' | 'waitingSupport' | 'newReplies'
 }
 
 export interface NavGroup {
@@ -131,13 +129,6 @@ export const navGroups: NavGroup[] = [
         quickLink: true,
         companyOnly: true,
       },
-      {
-        name: 'payments',
-        labelKey: 'nav.payments',
-        icon: Receipt,
-        path: '/payments',
-        companyOnly: true,
-      },
     ],
   },
   {
@@ -149,14 +140,6 @@ export const navGroups: NavGroup[] = [
         icon: LayoutDashboard,
         path: '/admin',
         adminOnly: true,
-      },
-      {
-        name: 'admin-payments',
-        labelKey: 'nav.adminPayments',
-        icon: Banknote,
-        path: '/admin/payments',
-        adminOnly: true,
-        badge: 'pendingPayments',
       },
       {
         name: 'admin-companies',
