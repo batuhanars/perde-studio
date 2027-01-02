@@ -671,12 +671,16 @@ select is((select order_id::text from public.rooms where id = md5('D:o2:room')::
 -- 10. Silme
 -- ---------------------------------------------------------------------------
 
+-- Canlı işi olan müşteri tek başına silinmez (20270119000000, bkz. sticky_deletes.test.sql): burada işi olmayan müşteri.
+insert into t.res select 'push10a', t.push(jsonb_build_object('tables', jsonb_build_object(
+  'customers', jsonb_build_array(jsonb_build_object('id', md5('D:c-sil'), 'name', 'Ahmet', 'phone', '0555', 'address', 'x',
+    'created_at', '2026-11-01T10:00:00Z')))));
 insert into t.res select 'push10', t.push(jsonb_build_object('tables', jsonb_build_object(
-  'customers', jsonb_build_array(jsonb_build_object('id', md5('D:c2'), 'name', 'Ahmet', 'phone', '0555', 'address', 'x',
+  'customers', jsonb_build_array(jsonb_build_object('id', md5('D:c-sil'), 'name', 'Ahmet', 'phone', '0555', 'address', 'x',
     'created_at', '2026-11-01T10:00:00Z', 'deleted', true)))));
 select is(jsonb_array_length(v -> 'accepted'), 1, '10a: silinmiş müşteri kabul') from t.res where k = 'push10';
 select is((select name || '/' || coalesce(phone, 'null') || '/' || coalesce(address, 'null') || '/' || deleted::text
-           from public.customers where id = md5('D:c2')::uuid), '/null/null/true', '10b: silinen müşteri purge edildi');
+           from public.customers where id = md5('D:c-sil')::uuid), '/null/null/true', '10b: silinen müşteri purge edildi');
 -- sunucuda hiç olmayan satırın silinmiş hâli de yazılabilir
 insert into t.res select 'push10b', t.push(jsonb_build_object('tables', jsonb_build_object(
   'customers', jsonb_build_array(jsonb_build_object('id', md5('D:c-hic'), 'name', 'Hic', 'created_at', '2026-11-01T10:00:00Z', 'deleted', true)))));
