@@ -2450,5 +2450,11 @@
       "rate_limited": "Çok sık denendi. Birkaç dakika sonra tekrar deneyin.",
       "unknown": "İşlem tamamlanamadı. Tekrar deneyin."
     }
+  },
+  "syncConflict": {
+    "confirm": "Sil",
+    "cancel": "Vazgeç",
+    "kept": "Kayıt korundu.",
+    "deleted": "Kayıt silindi."
   }
 }

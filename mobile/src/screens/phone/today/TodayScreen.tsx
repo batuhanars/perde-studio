@@ -19,6 +19,7 @@ import { useOnFocusAndResume } from '../calendar/useOnFocusAndResume';
 import { FAB_CLEARANCE, PhoneFab, type FabAction } from '../PhoneFab';
 import { PhoneHeader } from '../PhoneHeader';
 import { SETTINGS_HREF } from '../phoneTabs';
+import { ConflictBar } from '../../sync/ConflictBar';
 import { PhoneSyncBar } from './PhoneSyncBar';
 import { PushCard } from './PushCard';
 import { StartCard } from './StartCard';
@@ -88,6 +89,7 @@ export function TodayScreen() {
         refreshControl={<RefreshControl refreshing={pulled} onRefresh={() => void pull()} />}
       >
         <PhoneSyncBar onDetails={() => router.push(SETTINGS_HREF)} />
+        <ConflictBar />
         {/* Başlangıç kartı dururken bildirim daveti bekler (seçim kaybolmaz). */}
         {setup.cardVisible ? <StartCard card={setup.card} onClose={setup.closeCard} /> : <PushCard />}
         <PendingInstallations scope="today" rows={waiting} onOpen={(orderId) => router.push(`/orders/${orderId}/summary`)} />

@@ -16,6 +16,8 @@ const { days, expiring } = useExpiryNotice(status, usage)
     <HomeInactiveBanner v-if="status && !status.active" />
     <DeletionPendingNotice v-if="deletion.data.value" :request="deletion.data.value" />
 
+    <SyncConflictNotice />
+
     <LoadingSkeleton v-if="statusState === 'loading'" variant="card" />
     <div v-else-if="statusState === 'error'" class="space-y-3">
       <AlertMessage variant="error">{{ t('home.statusError') }}</AlertMessage>

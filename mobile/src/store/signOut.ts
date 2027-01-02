@@ -75,6 +75,7 @@ export async function performSignOut(): Promise<SignOutResult> {
     pendingSettings: false,
     oldestPendingAt: null,
     rejections: [],
+    conflicts: [],
   });
   await releaseBeforeSignOut(); // oturum açıkken: eski hesabın bildirimi bu cihaza gelmesin
   await useAuthStore.getState().completeSignOut();

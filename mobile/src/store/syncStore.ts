@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import { getAppDb, reloadFromDb } from '../persistence/startPersistence';
 import { readPendingSummary } from '../persistence/syncState';
+import type { SyncConflict } from '@shared/sync/conflicts';
 import type { TableName } from '@shared/persistence/rows';
 import { AUTH_ENABLED } from '../remote/config';
 import {
@@ -12,6 +13,8 @@ import {
   type InitialUploadOutcome,
   type SyncRejection,
 } from '../remote/sync/engine';
+import { reportSyncError } from '../remote/reportClientError';
+import { resolveSyncConflict, type ResolveOutcome } from '../remote/sync/resolveConflict';
 import { createRemoteTransport } from '../remote/sync/transport';
 import { useAuthStore } from './authStore';
 import { useEditHoldStore } from './editHoldStore';
@@ -39,6 +42,10 @@ interface SyncStore {
   pendingSettings: boolean;
   oldestPendingAt: string | null;
   rejections: SyncRejection[];
+  /** Cevap bekleyen silme soruları. */
+  conflicts: SyncConflict[];
+  /** Soruyu cevaplar (`remove`: Yine de Sil); kapanınca eşitler. */
+  resolveConflict: (id: string, remove: boolean) => Promise<ResolveOutcome>;
   /** Eşitle (açılış, öne geliş, yazımdan sonra). Tur sürüyorsa bir sonraki tura katlanır. */
   syncNow: () => Promise<void>;
   /** Reddi "Tamam" der; satırın bekleme işareti kalkar. */
@@ -102,7 +109,13 @@ export const useSyncStore = create<SyncStore>((set, get) => {
 
   function syncFromCache(): void {
     const cache = readSyncCache();
-    set({ lastSuccessAt: cache.lastSuccessAt, initialSyncDone: cache.initialSyncDone, rejections: cache.rejections });
+    set({ lastSuccessAt: cache.lastSuccessAt, initialSyncDone: cache.initialSyncDone, rejections: cache.rejections, conflicts: cache.conflicts });
+    if (cache.initialSyncDone) set({ awaitingInitialUpload: false });
+  }
+
+  function fail(message: string): void {
+    set({ status: 'error', errorMessage: message });
+    void reportSyncError(message);
   }
 
   async function runOnce(): Promise<void> {
@@ -119,7 +132,7 @@ export const useSyncStore = create<SyncStore>((set, get) => {
     else if (outcome.kind === 'awaiting_initial_upload') set({ status: 'idle', awaitingInitialUpload: true });
     else if (outcome.kind === 'offline') set({ status: 'offline' });
     else if (outcome.kind === 'update_required') set({ status: 'update_required' });
-    else set({ status: 'error', errorMessage: outcome.message });
+    else fail(outcome.message);
   }
 
   return {
@@ -133,6 +146,17 @@ export const useSyncStore = create<SyncStore>((set, get) => {
     pendingSettings: false,
     oldestPendingAt: null,
     rejections: [],
+    conflicts: [],
+
+    resolveConflict: async (id, remove) => {
+      const outcome = await resolveSyncConflict(id, remove);
+      if (outcome !== 'done') return outcome;
+      const conflicts = readSyncCache().conflicts.filter((item) => item.id !== id);
+      syncCachePort.write({ conflicts });
+      set({ conflicts });
+      void get().syncNow();
+      return outcome;
+    },
 
     syncNow: async () => {
       if (!isSyncEligible()) return;
@@ -179,7 +203,7 @@ export const useSyncStore = create<SyncStore>((set, get) => {
         else if (outcome.kind === 'rejected') set({ status: 'idle', awaitingInitialUpload: true });
         else if (outcome.kind === 'offline') set({ status: 'offline' });
         else if (outcome.kind === 'update_required') set({ status: 'update_required', awaitingInitialUpload: true });
-        else set({ status: 'error', errorMessage: outcome.message });
+        else fail(outcome.message);
       })().finally(() => {
         inFlight = null;
       });

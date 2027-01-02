@@ -3,7 +3,7 @@
 --   * Silinmis siparis eski kopyadan dirilmez; altina gelen satir silinmis yazilir. Istisna: yukte `restore: true`.
 --   * Silinen siparis / oda / pencere / katman / kalemin altinda kalan canli satirlar da silinir.
 --   * Silinmis musteride canli siparis ya da silinmis odada canli pencere kalirsa ust kayit geri gelir ve
---     sync_conflicts'e yazilir. "Kalsin" = sync_conflict_keep; "Yine de Sil" = bilinen silme yolu.
+--     sync_conflicts'e yazilir. Cevap: sync_conflict_resolve.
 -- Katalog (kumas, marka, tur) kapsam disi. Yukteki yeni alanlar (`restore`, `parents`) istege bagli.
 
 -- ---------------------------------------------------------------------------
@@ -141,45 +141,37 @@ $$;
 revoke execute on function app.settle_deletions(uuid, uuid[], uuid[], jsonb, jsonb) from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- 3. RPC'ler. Hata kodlari: PY401 not_authenticated, PY403 forbidden.
+-- 3. Acik sorular sync_pull cevabinda gider (`conflicts`): istemci ayri sorgu yapmaz. Yalniz isin sorumlusu gorur.
+-- Kayit o arada silindiyse soru kendiliginden duser.
 -- ---------------------------------------------------------------------------
-create function public.sync_conflicts_list()
+create function app.open_sync_conflicts()
 returns jsonb
-language plpgsql
+language sql
 stable
 security definer
 set search_path = ''
 as $$
-declare
-  v_member uuid := app.current_member_id();
-  v_company uuid := app.current_company_id();
-begin
-  if v_member is null then
-    raise exception 'not_authenticated' using errcode = 'PY401';
-  end if;
-  if v_company is null then
-    raise exception 'forbidden' using errcode = 'PY403';
-  end if;
-
-  -- Kayit o arada silindiyse (Yine de Sil) soru kendiliginden duser.
-  return coalesce((
-    select jsonb_agg(jsonb_build_object(
-             'id', s.id,
-             'kind', case when s.customer_id is not null then 'customer' else 'room' end,
-             'customer_id', o.customer_id, 'room_id', s.room_id,
-             'name', coalesce(c.name, r.name),
-             'order_id', s.order_id, 'order_number', o.number, 'created_at', s.created_at)
-           order by s.created_at desc, s.id)
-    from public.sync_conflicts s
-    join public.orders o on o.id = s.order_id and not o.deleted and o.assignee_id = v_member
-    left join public.customers c on c.id = s.customer_id and not c.deleted
-    left join public.rooms r on r.id = s.room_id and not r.deleted
-    where s.company_id = v_company and s.kept_at is null and (c.id is not null or r.id is not null)
-  ), '[]'::jsonb);
-end;
+  select coalesce(jsonb_agg(jsonb_build_object(
+           'id', s.id,
+           'kind', case when s.customer_id is not null then 'customer' else 'room' end,
+           'customer_id', o.customer_id, 'room_id', s.room_id,
+           'name', coalesce(c.name, r.name),
+           'order_id', s.order_id, 'order_number', o.number, 'created_at', s.created_at)
+         order by s.created_at desc, s.id), '[]'::jsonb)
+  from public.sync_conflicts s
+  join public.orders o on o.id = s.order_id and not o.deleted and o.assignee_id = app.current_member_id()
+  left join public.customers c on c.id = s.customer_id and not c.deleted
+  left join public.rooms r on r.id = s.room_id and not r.deleted
+  where s.company_id = app.current_company_id() and s.kept_at is null and (c.id is not null or r.id is not null);
 $$;
 
-create function public.sync_conflict_keep(p_id uuid)
+revoke execute on function app.open_sync_conflicts() from public, anon;
+grant execute on function app.open_sync_conflicts() to authenticated;
+
+-- Cevap: p_delete = false "Kalsin" (kayda dokunmaz), true "Yine de Sil" (musteri + canli isleri / oda + alti, tek islemde).
+-- Hata kodlari: PY401 not_authenticated, PY403 forbidden (abonelik salt okunur dahil), PY409 is baska cihazda acik,
+-- baskasinin ya da (odada) tamamlanmis. Soru zaten kapanmissa sessizce doner.
+create function public.sync_conflict_resolve(p_id uuid, p_delete boolean, p_client_id uuid)
 returns void
 language plpgsql
 security definer
@@ -188,21 +180,60 @@ as $$
 declare
   v_member uuid := app.current_member_id();
   v_company uuid := app.current_company_id();
+  v_conflict public.sync_conflicts%rowtype;
+  v_orders uuid[];
 begin
   if v_member is null then
     raise exception 'not_authenticated' using errcode = 'PY401';
   end if;
-  if v_company is null then
+  if v_company is null or not app.company_writable(v_company) then
     raise exception 'forbidden' using errcode = 'PY403';
   end if;
-  update public.sync_conflicts s set kept_at = now(), kept_by = v_member
-   where s.id = p_id and s.company_id = v_company and s.kept_at is null
-     and exists (select 1 from public.orders o where o.id = s.order_id and o.assignee_id = v_member);
+  perform set_config('app.client_id', p_client_id::text, true);
+
+  select s.* into v_conflict
+  from public.sync_conflicts s
+  join public.orders o on o.id = s.order_id and o.assignee_id = v_member
+  where s.id = p_id and s.company_id = v_company and s.kept_at is null;
+  if not found then
+    return;
+  end if;
+
+  if not coalesce(p_delete, false) then
+    update public.sync_conflicts s set kept_at = now(), kept_by = v_member where s.id = p_id;
+    perform app.signal_company_change(v_company, 'data', array[v_conflict.order_id], p_client_id);
+    return;
+  end if;
+
+  select coalesce(array_agg(o.id order by o.id), '{}') into v_orders
+  from public.orders o
+  where not o.deleted and o.company_id = v_company
+    and (o.customer_id = v_conflict.customer_id or (v_conflict.room_id is not null and o.id = v_conflict.order_id));
+  perform 1 from public.orders o where o.id = any (v_orders) order by o.id for no key update;
+  if exists (select 1 from public.orders o
+             where o.id = any (v_orders)
+               and (o.assignee_id is distinct from v_member
+                    or app.edit_hold_conflict(o.id, p_client_id) is not null
+                    or (v_conflict.room_id is not null and o.locked_at is not null))) then
+    raise exception 'conflict_busy' using errcode = 'PY409';
+  end if;
+
+  if v_conflict.customer_id is not null then
+    update public.orders o set deleted = true where o.id = any (v_orders);
+    update public.customers c set deleted = true where c.id = v_conflict.customer_id;
+    delete from public.order_edit_holds h where h.order_id = any (v_orders);
+  else
+    update public.windows w set deleted = true
+     where w.order_id = v_conflict.order_id and w.room_id = v_conflict.room_id and not w.deleted;
+    update public.rooms r set deleted = true where r.id = v_conflict.room_id;
+  end if;
+  perform app.settle_deletions(v_company, v_orders, '{}', '{}', '{}');
+  perform app.signal_company_change(v_company, 'data', v_orders, p_client_id);
 end;
 $$;
 
-revoke execute on function public.sync_conflicts_list(), public.sync_conflict_keep(uuid) from public, anon;
-grant execute on function public.sync_conflicts_list(), public.sync_conflict_keep(uuid) to authenticated;
+revoke execute on function public.sync_conflict_resolve(uuid, boolean, uuid) from public, anon;
+grant execute on function public.sync_conflict_resolve(uuid, boolean, uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4. sync_push. Govde 20270115000000 ile ayni; fark: siparis kilidi, kalici silme, v_saved ve settle_deletions.
@@ -623,5 +654,134 @@ begin
   end if;
 
   return jsonb_build_object('accepted', v_acc, 'rejected', v_rej, 'server_now', to_jsonb(now()));
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- 5. sync_pull. Govde 20270118000000 ile ayni; fark: `conflicts`.
+-- ---------------------------------------------------------------------------
+create or replace function public.sync_pull(p_after text default null, p_client int default null)
+returns jsonb
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  -- Bundan küçük her işlem bitmiştir (commit ya da iptal); imleç bu.
+  v_upper xid8 := pg_snapshot_xmin(pg_current_snapshot());
+  v_after xid8 := p_after::xid8;
+  v_tables text[] := array[
+    'suppliers', 'brands', 'fabrics', 'pleat_types', 'product_variants', 'contract_clauses',
+    'customers', 'orders', 'rooms', 'windows', 'width_segments', 'product_layers',
+    'layer_addons', 'rustik_attachments', 'order_items', 'order_payments', 'order_contracts',
+    'fabric_prices', 'variant_prices', 'layer_prices', 'addon_prices', 'order_item_prices', 'order_prices'
+  ];
+  v_table text;
+  v_cond text;
+  v_dead text;
+  v_row text;
+  v_del_orders uuid[];
+  v_del_rooms uuid[];
+  v_del_windows uuid[];
+  v_del_segments uuid[];
+  v_del_layers uuid[];
+  v_del_addons uuid[];
+  v_del_items uuid[];
+  v_del_brands uuid[];
+  v_del_fabrics uuid[];
+  v_del_variants uuid[];
+  v_rows jsonb;
+  v_out jsonb := '{}'::jsonb;
+  v_settings jsonb;
+begin
+  -- K5 sürüm kapısı: istemci sürümü yok ya da eski ise hiçbir şey okunmadan reddedilir.
+  if p_client is null or p_client < app.min_client_schema() then
+    raise exception 'update_required' using errcode = 'SY426';
+  end if;
+
+  -- Silinmiş üst kayıtlar. Oda -> pencere -> katman -> ek zinciri aşağı taşınır; sipariş her altta ayrıca denetlenir.
+  select coalesce(array_agg(o.id), '{}') into v_del_orders from public.orders o where o.deleted;
+  select coalesce(array_agg(r.id), '{}') into v_del_rooms from public.rooms r where r.deleted;
+  select coalesce(array_agg(x.id), '{}') into v_del_windows from (
+    select w.id from public.windows w where w.deleted
+    union
+    select w.id from public.rooms r join public.windows w on w.order_id = r.order_id and w.room_id = r.id where r.deleted
+  ) x;
+  select coalesce(array_agg(s.id), '{}') into v_del_segments from public.width_segments s where s.deleted;
+  select coalesce(array_agg(x.id), '{}') into v_del_layers from (
+    select l.id from public.product_layers l where l.deleted
+    union
+    select l.id from public.product_layers l where l.window_id = any (v_del_windows)
+  ) x;
+  select coalesce(array_agg(x.id), '{}') into v_del_addons from (
+    select a.id from public.layer_addons a where a.deleted
+    union
+    select a.id from public.layer_addons a where a.layer_id = any (v_del_layers)
+  ) x;
+  select coalesce(array_agg(i.id), '{}') into v_del_items from public.order_items i where i.deleted;
+  select coalesce(array_agg(b.id), '{}') into v_del_brands from public.brands b where b.deleted;
+  select coalesce(array_agg(f.id), '{}') into v_del_fabrics from public.fabrics f where f.deleted;
+  select coalesce(array_agg(v.id), '{}') into v_del_variants from public.product_variants v where v.deleted;
+
+  foreach v_table in array v_tables loop
+    v_dead := case
+      when v_table = 'fabric_prices' then 't.id = any ($11)'
+      when v_table = 'variant_prices' then 't.id = any ($12)'
+      when v_table in ('suppliers', 'brands', 'fabrics', 'pleat_types', 'product_variants', 'contract_clauses',
+                       'customers', 'orders') then 'false'
+      else 't.order_id = any ($3)' || case v_table
+        when 'windows' then ' or t.room_id = any ($4)'
+        when 'width_segments' then ' or t.window_id = any ($5)'
+        when 'product_layers' then ' or t.window_id = any ($5)'
+        when 'layer_prices' then ' or t.id = any ($7)'
+        when 'layer_addons' then ' or t.layer_id = any ($7)'
+        when 'rustik_attachments' then ' or t.id = any ($7) or t.rustik_layer_id = any ($7)'
+        when 'addon_prices' then ' or t.id = any ($8)'
+        when 'order_item_prices' then ' or t.id = any ($9)'
+        else ''
+      end
+    end;
+    v_row := 'to_jsonb(t) - ''sync_txid''';
+
+    -- İsteğe bağlı bağ silinmiş kayda bakıyorsa boş gönderilir.
+    if v_table = 'fabrics' then
+      v_row := v_row || ' || case when t.brand_id = any ($10) then ''{"brand_id": null}''::jsonb else ''{}''::jsonb end';
+    elsif v_table = 'product_layers' then
+      v_row := v_row || ' || case when t.segment_id = any ($6) then ''{"segment_id": null}''::jsonb else ''{}''::jsonb end';
+    end if;
+
+    if v_after is null then
+      -- tam indirme: silinmişler ve üst kaydı silinmiş olanlar gelmez
+      v_cond := format('t.sync_txid < $1 and not t.deleted and not (%s)', v_dead);
+    else
+      v_cond := 't.sync_txid >= $2 and t.sync_txid < $1';
+      if v_dead <> 'false' then
+        v_row := v_row || format(' || case when not t.deleted and (%s) then ''{"deleted": true}''::jsonb else ''{}''::jsonb end', v_dead);
+      end if;
+    end if;
+
+    execute format(
+      'select coalesce(jsonb_agg(%s order by t.row_version), ''[]''::jsonb) from public.%I t where %s',
+      v_row, v_table, v_cond)
+    into v_rows using v_upper, v_after, v_del_orders, v_del_rooms, v_del_windows, v_del_segments, v_del_layers,
+      v_del_addons, v_del_items, v_del_brands, v_del_fabrics, v_del_variants;
+    v_out := v_out || jsonb_build_object(v_table, v_rows);
+  end loop;
+
+  if v_after is null then
+    select to_jsonb(s) - 'sync_txid' into v_settings from public.company_settings s;
+  else
+    select to_jsonb(s) - 'sync_txid' into v_settings
+    from public.company_settings s
+    where s.sync_txid >= v_after and s.sync_txid < v_upper;
+  end if;
+
+  return jsonb_build_object(
+    'cursor', v_upper::text,
+    'server_now', to_jsonb(now()),
+    'company_settings', v_settings,
+    'tables', v_out,
+    'conflicts', app.open_sync_conflicts()
+  );
 end;
 $$;

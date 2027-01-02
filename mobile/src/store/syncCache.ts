@@ -1,5 +1,7 @@
 import KvStore from 'expo-sqlite/kv-store';
 
+import type { SyncConflict } from '@shared/sync/conflicts';
+
 import type { SyncCachePort, SyncCacheState, SyncRejection } from '../remote/sync/engine';
 
 /**
@@ -11,13 +13,14 @@ const CURSOR_SCHEMA_KEY = 'perde.sync.cursorSchema';
 const LAST_SUCCESS_KEY = 'perde.sync.lastSuccessAt';
 const INITIAL_DONE_KEY = 'perde.sync.initialSyncDone';
 const REJECTIONS_KEY = 'perde.sync.rejections';
+const CONFLICTS_KEY = 'perde.sync.conflicts';
 
-function readRejections(): SyncRejection[] {
+function readList<T>(key: string): T[] {
   try {
-    const raw = KvStore.getItemSync(REJECTIONS_KEY);
+    const raw = KvStore.getItemSync(key);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SyncRejection[]) : [];
+    return Array.isArray(parsed) ? (parsed as T[]) : [];
   } catch {
     return [];
   }
@@ -37,7 +40,7 @@ export function readSyncCache(): SyncCacheState {
   } catch {
     // okunamayan depo = hiç eşitlenmemiş
   }
-  return { cursor, cursorSchema, lastSuccessAt, initialSyncDone, rejections: readRejections() };
+  return { cursor, cursorSchema, lastSuccessAt, initialSyncDone, rejections: readList<SyncRejection>(REJECTIONS_KEY), conflicts: readList<SyncConflict>(CONFLICTS_KEY) };
 }
 
 export function writeSyncCache(patch: Partial<SyncCacheState>): void {
@@ -55,6 +58,7 @@ export function writeSyncCache(patch: Partial<SyncCacheState>): void {
   }
   if (patch.initialSyncDone !== undefined) KvStore.setItemSync(INITIAL_DONE_KEY, patch.initialSyncDone ? '1' : '0');
   if (patch.rejections !== undefined) KvStore.setItemSync(REJECTIONS_KEY, JSON.stringify(patch.rejections));
+  if (patch.conflicts !== undefined) KvStore.setItemSync(CONFLICTS_KEY, JSON.stringify(patch.conflicts));
 }
 
 /** Çıkış Yap (K6): `initialSyncDone` EN SON kalkar; ortada hata olursa durum "ilk yükleme yapıldı"da kalır, veri korunur. */
@@ -63,6 +67,7 @@ export function clearSyncCache(): void {
   KvStore.removeItemSync(CURSOR_SCHEMA_KEY);
   KvStore.removeItemSync(LAST_SUCCESS_KEY);
   KvStore.removeItemSync(REJECTIONS_KEY);
+  KvStore.removeItemSync(CONFLICTS_KEY);
   KvStore.removeItemSync(INITIAL_DONE_KEY);
 }
 

@@ -7,9 +7,11 @@ import {
 } from '../../persistence/applyRowOps';
 import type { Db } from '@shared/persistence/db';
 import type { TableName } from '@shared/persistence/rows';
+import { parseSyncConflicts, type SyncConflict } from '@shared/sync/conflicts';
+import { withPushParents } from '@shared/sync/pushParents';
 import { buildPushPayload, type PushPayload } from '@shared/sync/pushPayload';
 import { CURRENT_SCHEMA_VERSION } from '../../persistence/migrations';
-import { hasLiveData, selectPendingRows } from '../../persistence/syncState';
+import { hasLiveData, readParentRow, selectPendingRows } from '../../persistence/syncState';
 import { toRemoteFailure } from '../errors';
 import {
   fromCloud,
@@ -62,6 +64,8 @@ export interface SyncCacheState {
   lastSuccessAt: string | null;
   initialSyncDone: boolean;
   rejections: SyncRejection[];
+  /** Son çekmedeki açık silme soruları ("Kalsın / Yine de Sil"). */
+  conflicts: SyncConflict[];
 }
 
 export interface SyncCachePort {
@@ -112,6 +116,14 @@ export class SyncAbort extends Error {
   }
 }
 
+/** Çekilen bazı satırların bağlı olduğu kayıt yerelde yok; kalanlar yazıldı. Metinde müşteri verisi yoktur. */
+export class OrphanRowsError extends SyncAbort {
+  constructor(tables: readonly string[]) {
+    super('error', `pull orphan rows: ${[...new Set(tables)].sort().join(', ')}`);
+    this.name = 'OrphanRowsError';
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Gönderim
 
@@ -156,7 +168,7 @@ export interface PushResult {
  * Bekleyen satırları gönderir. Ağ hatasında `SyncAbort` fırlatır; o ana kadar kabul edilen parçaların işareti
  * zaten kalkmıştır. Reddedilmiş (ve henüz "Tamam" denmemiş) satırlar yeniden gönderilmez.
  */
-export async function pushPending(deps: EngineDeps): Promise<PushResult> {
+export async function pushPending(deps: EngineDeps, restore = false): Promise<PushResult> {
   const { db, transport, cache, now } = deps;
   const rejections = [...cache.read().rejections];
   const skip = new Set(rejections.map((item) => `${item.table}:${item.id}`));
@@ -205,7 +217,13 @@ export async function pushPending(deps: EngineDeps): Promise<PushResult> {
   const saveRejections = () => cache.write({ rejections });
   try {
     for (const chunk of chunks) {
-      const payload = buildPushPayload(chunk.flatMap(({ entries }) => entries));
+      const payload: PushPayload = {
+        ...withPushParents(buildPushPayload(chunk.flatMap(({ entries }) => entries)), {
+          customer: (id) => readParentRow(db, 'customers', id),
+          room: (id) => readParentRow(db, 'rooms', id),
+        }),
+        ...(restore && { restore: true as const }),
+      };
 
       let response: PushResponse;
       try {
@@ -269,6 +287,8 @@ function normalizeReason(reason: string): RejectReason {
 /**
  * Bir çekme: `cursor` ile çeker, yerele uygular, en az bir satır değiştiyse store'ları yeniler, imleci YALNIZ
  * uygulama başarılıysa saklar (`keepCursor`: hiç saklamaz). Dönen sayı değişen yerel satır sayısı.
+ * Bağlı olduğu kayıt yerelde olmayan satır atlanır: kalanlar yazılır, imleç ilerlemez (satır kaybolmasın, sonraki tur
+ * yeniden denensin) ve tur hatayla biter.
  */
 export async function pullAndApply(deps: EngineDeps, cursor: string | null, keepCursor = false): Promise<number> {
   const { db, transport, cache, reload, now } = deps;
@@ -279,15 +299,25 @@ export async function pullAndApply(deps: EngineDeps, cursor: string | null, keep
     throw new SyncAbort(failureKind(error), failureMessage(error));
   }
   const touchedOrderIds = new Set<string>();
-  const changed = applyPulledRows(db, fromCloud(payload), now(), touchedOrderIds);
+  const orphans: string[] = [];
+  const changed = applyPulledRows(db, fromCloud(payload), now(), touchedOrderIds, orphans);
   if (changed > 0) reload(touchedOrderIds);
+  cache.write({ conflicts: parseSyncConflicts(payload.conflicts) });
+  if (orphans.length > 0) throw new OrphanRowsError(orphans);
   if (!keepCursor) cache.write({ cursor: payload.cursor, cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: now() });
   return changed;
 }
 
 /** Tam indirme: `cursor = null`; bitince bu cihaz bu firmayla ilk eşitlemeyi yapmış sayılır. */
 export async function downloadAll(deps: EngineDeps): Promise<number> {
-  const changed = await pullAndApply(deps, null);
+  let changed: number;
+  try {
+    changed = await pullAndApply(deps, null);
+  } catch (error) {
+    // Kayıtlar indi, yalnız bağlantısı eksik olanlar atlandı: "henüz gönderilmedi" durumuna düşmesin.
+    if (error instanceof OrphanRowsError) deps.cache.write({ initialSyncDone: true });
+    throw error;
+  }
   deps.cache.write({ initialSyncDone: true });
   return changed;
 }
@@ -348,7 +378,7 @@ export async function runInitialUpload(deps: EngineDeps): Promise<InitialUploadO
   try {
     deps.cache.write({ rejections: [] });
     markLiveRowsPending(deps.db, deps.now());
-    const pushed = await pushPending(deps);
+    const pushed = await pushPending(deps, true);
     if (pushed.rejected > 0) return { kind: 'rejected', count: pushed.rejected };
     await downloadAll(deps);
     return { kind: 'done' };

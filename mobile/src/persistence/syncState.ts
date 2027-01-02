@@ -32,6 +32,12 @@ export function selectPendingRows(db: Db, skip: ReadonlySet<string> = new Set())
   return out;
 }
 
+/** Gönderilen satırın bağlı olduğu canlı müşteri/oda (`withPushParents`). */
+export function readParentRow(db: Db, table: 'customers' | 'rooms', id: string): Record<string, unknown> | undefined {
+  const columns = table === 'customers' ? 'id, name, phone, address' : 'id, name';
+  return db.all<Record<string, unknown>>(`SELECT ${columns} FROM ${table} WHERE id = ? AND deleted = 0`, [id])[0];
+}
+
 /** Yerelde canlı (`deleted = 0`) satırı olan en az bir tablo var mı (§6 durum ayrımı). */
 export function hasLiveData(db: Db): boolean {
   return SYNC_TABLES.some((table) => db.all<{ one: number }>(`SELECT 1 AS one FROM ${table} WHERE deleted = 0 LIMIT 1`).length > 0);

@@ -1053,6 +1053,40 @@ export function mockRemoteEdit(table: CloudTable, id: string, patch: Partial<Clo
   if (row) Object.assign(row, patch)
 }
 
+/** Elle deneme için (yalnız mock modu): ilk müşteri için silme sorusu açar. `__perdeMock.conflict()`. */
+export function mockOpenConflict(): void {
+  const cloud = currentCloud()
+  const order = (cloud.tables.orders ?? []).find((row) => row.deleted !== true)
+  const customer = (cloud.tables.customers ?? []).find((row) => row.id === order?.customer_id)
+  if (!order || !customer) return
+  cloud.conflicts = [
+    {
+      id: crypto.randomUUID(),
+      kind: 'customer',
+      name: customer.name,
+      customer_id: customer.id,
+      order_id: order.id,
+      order_number: order.number,
+    },
+  ]
+}
+
+/** `sync_conflict_resolve` karşılığı: soru kapanır; `remove` müşteriyi işleriyle siler. */
+export async function mockResolveConflict(id: string, remove: boolean): Promise<void> {
+  await delay()
+  const cloud = currentCloud()
+  const open = (cloud.conflicts ?? []) as { id: string; customer_id: string }[]
+  const conflict = open.find((item) => item.id === id)
+  cloud.conflicts = open.filter((item) => item.id !== id)
+  if (!conflict || !remove) return
+  for (const row of cloud.tables.orders ?? []) {
+    if (row.customer_id === conflict.customer_id) row.deleted = true
+  }
+  for (const row of cloud.tables.customers ?? []) {
+    if (row.id === conflict.customer_id) row.deleted = true
+  }
+}
+
 function highestOrderNumber(payload: PulledPayload): number {
   return (payload.tables.orders ?? []).reduce(
     (max, row) => Math.max(max, Number(row.number) || 0),

@@ -21,6 +21,7 @@ import { EmptyCustomersState } from './components/EmptyCustomersState';
 import { NewCustomerBox } from './components/NewCustomerBox';
 import { SearchResultsList } from './components/SearchResultsList';
 import { SetupStartCard } from './components/SetupStartCard';
+import { ConflictBar } from '../sync/ConflictBar';
 import { SyncReminderBar } from './components/SyncReminderBar';
 import { useArchiveSearch } from './useArchiveSearch';
 
@@ -93,6 +94,7 @@ export function CustomersScreen() {
     <View className="flex-1">
       <ScreenTopBar title="Müşteriler" />
       {syncMode ? <SyncReminderBar /> : <BackupReminderBar />}
+      <ConflictBar inset />
       {setup.cardVisible && <SetupStartCard card={setup.card} onClose={setup.closeCard} onNewCustomer={openNewCustomer} />}
 
       {emptyMessage !== null ? (

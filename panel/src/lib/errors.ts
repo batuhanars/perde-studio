@@ -21,6 +21,7 @@ export type ApiErrorKind =
   | 'invalid_input'
   | 'update_required'
   | 'no_recipients'
+  | 'conflict_busy'
   | 'company_without_owner'
   | 'edit_held'
   | 'order_cancelled'
@@ -91,6 +92,7 @@ const BILLING_MESSAGE_KINDS: Record<string, ApiErrorKind> = {
   invalid_input: 'invalid_input',
   // duyuru alıcıları
   no_recipients: 'no_recipients',
+  conflict_busy: 'conflict_busy',
   company_without_owner: 'company_without_owner',
   // destek talebi günlük/saatlik sınırı
   too_many: 'rate_limited',

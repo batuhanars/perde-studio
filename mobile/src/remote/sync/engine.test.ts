@@ -85,7 +85,7 @@ function fakeServer() {
 }
 
 function memoryCache(initial: Partial<SyncCacheState> = {}) {
-  let state: SyncCacheState = { cursor: null, cursorSchema: null, lastSuccessAt: null, initialSyncDone: false, rejections: [], ...initial };
+  let state: SyncCacheState = { cursor: null, cursorSchema: null, lastSuccessAt: null, initialSyncDone: false, rejections: [], conflicts: [], ...initial };
   return {
     read: () => state,
     write: (patch: Partial<SyncCacheState>) => {
@@ -435,15 +435,66 @@ describe('çekme (test 6)', () => {
     expect(cache.read().cursor).toBe('0');
   });
 
-  it('uygulama hatası (FK): işlem geri sarılır, imleç ilerlemez, tur "error"', async () => {
+  it('yetim satır atlanır: öbürleri yazılır, imleç ilerlemez, tur "error"; üst kayıt gelince toparlanır', async () => {
     const { db, server, cache } = synced();
-    await server.transport.push({
-      tables: { rooms: [{ id: 'aaaaaaaa-0000-4000-8000-0000000000aa', order_id: 'yok-sipariş', sort_index: 5, name: 'Yetim', deleted: false }] },
-    });
+    const orphan = { id: 'aaaaaaaa-0000-4000-8000-0000000000aa', order_id: 'yok-sipariş', sort_index: 5, name: 'Yetim', deleted: false };
+    const healthy = { ...orphan, id: 'aaaaaaaa-0000-4000-8000-0000000000bb', order_id: IDS.order, name: 'Sağlam' };
+    await server.transport.push({ tables: { rooms: [orphan, healthy] } });
+
     const outcome = await runTurn(depsFor(db, server, cache));
-    expect(outcome.kind).toBe('error');
+
+    expect(outcome).toEqual({ kind: 'error', message: 'pull orphan rows: rooms' });
     expect(cache.read().cursor).toBe('0');
-    expect(db.all('SELECT id FROM rooms')).toHaveLength(1);
+    expect(db.all('SELECT name FROM rooms WHERE id = ?', [healthy.id])).toEqual([{ name: 'Sağlam' }]);
+    expect(db.all('SELECT id FROM rooms WHERE id = ?', [orphan.id])).toHaveLength(0);
+
+    await server.transport.push({ tables: { rooms: [{ ...orphan, deleted: true }] } });
+    expect(await runTurn(depsFor(db, server, cache))).toEqual({ kind: 'done' });
+    expect(cache.read().cursor).not.toBe('0');
+  });
+
+  it('açık silme soruları saklanır; cevapta alan yoksa liste boşalır', async () => {
+    const { db, server, cache } = synced();
+    const pull = server.transport.pull;
+    const raw = { id: 'q1', kind: 'customer', name: 'Ayşe', order_id: 'o1', order_number: 12 };
+    server.transport.pull = async (cursor) => ({ ...(await pull(cursor)), conflicts: [raw, { id: 'bozuk' }] });
+    await runTurn(depsFor(db, server, cache));
+    expect(cache.read().conflicts).toEqual([{ id: 'q1', kind: 'customer', name: 'Ayşe', orderId: 'o1', orderNumber: 12 }]);
+    server.transport.pull = pull;
+    await runTurn(depsFor(db, server, cache));
+    expect(cache.read().conflicts).toEqual([]);
+  });
+});
+
+describe('üst kayıt bilgisi ve geri getirme', () => {
+  it('ilk yükleme `restore` ve üst kayıt adlarını gönderir, normal tur `restore` göndermez', async () => {
+    const db = freshDb();
+    seedFixture(db);
+    const server = fakeServer();
+    const cache = memoryCache();
+    await runInitialUpload(depsFor(db, server, cache));
+    const first = server.pushes[0];
+    expect(first.restore).toBe(true);
+    expect(first.parents?.customers?.[0]).toMatchObject({ id: first.tables.orders?.[0].customer_id, name: first.tables.customers?.[0].name });
+    expect(first.parents?.rooms?.[0].id).toBe(first.tables.windows?.[0].room_id);
+
+    db.run('UPDATE orders SET sync_pending = 1', []);
+    await runTurn(depsFor(db, server, cache));
+    expect(server.pushes.at(-1)).not.toHaveProperty('restore');
+    expect(server.pushes.at(-1)?.parents?.customers).toHaveLength(1);
+  });
+
+  it('ilk indirmede yetim satır "henüz gönderilmedi" durumuna düşürmez, sonraki tur yine tam çeker', async () => {
+    const db = freshDb();
+    const server = fakeServer();
+    const cache = memoryCache();
+    await server.transport.push({
+      tables: { rooms: [{ id: 'aaaaaaaa-0000-4000-8000-0000000000aa', order_id: 'yok', sort_index: 0, name: 'Yetim', deleted: false }] },
+    });
+    expect((await runTurn(depsFor(db, server, cache))).kind).toBe('error');
+    expect(cache.read()).toMatchObject({ initialSyncDone: true, cursor: null });
+    await runTurn(depsFor(db, server, cache));
+    expect(server.pulls).toEqual([null, null]);
   });
 });
 

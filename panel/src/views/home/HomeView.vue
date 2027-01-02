@@ -18,6 +18,8 @@ const showSteps = useWelcomeSteps()
 
     <DeletionPendingNotice v-if="deletion.data.value" :request="deletion.data.value" />
 
+    <SyncConflictNotice />
+
     <div v-if="statusState === 'loading'" class="space-y-6">
       <Skeleton class="h-8 w-64 max-w-full" />
       <LoadingSkeleton variant="report" />

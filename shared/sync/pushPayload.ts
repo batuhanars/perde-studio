@@ -1,4 +1,5 @@
 import type { TableName, TableRowEntry } from '../persistence/rows';
+import type { PushParents } from './pushParents';
 import { toCloud, type CloudEntry, type CloudRow, type CloudTable, type LocalRow, type ToCloudResult } from './mapping';
 
 /**
@@ -9,6 +10,10 @@ export interface PushPayload {
   company_settings?: CloudRow;
   /** `suppliers` yalnız web panelinden yazılır (TD). */
   tables: Partial<Record<CloudTable | 'suppliers', CloudRow[]>>;
+  /** Üst kayıtların adı (`withPushParents`). */
+  parents?: PushParents;
+  /** Yalnız ilk toplu gönderim (yedekten gelen kayıtlar dahil): bulutta silinmiş iş geri gelebilir. */
+  restore?: true;
 }
 
 /** Sunucunun beklediği tam yük: `client_schema` (K5 kapısı) ve `client_id` (D2 kapısı, tutuş denetimi) zorunlu. */

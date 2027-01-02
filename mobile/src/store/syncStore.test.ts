@@ -64,6 +64,11 @@ jest.mock('../remote/sync/transport', () => ({
   createRemoteTransport: () => ({ push: (p: PushPayload) => mockPush(p), pull: (c: string | null) => mockPull(c) }),
 }));
 
+const mockReport = jest.fn();
+jest.mock('../remote/reportClientError', () => ({ reportSyncError: (message: string) => mockReport(message) }));
+const mockResolve = jest.fn();
+jest.mock('../remote/sync/resolveConflict', () => ({ resolveSyncConflict: (id: string, remove: boolean) => mockResolve(id, remove) }));
+
 // Web D1: syncStore düzenleme tutuşu store'unu bağlar; tutuş RPC'leri bu testte ağa çıkmaz.
 jest.mock('../remote/editHold', () => ({
   claimOrderEdit: jest.fn().mockResolvedValue({ heldByMe: false, holder: null }),
@@ -479,6 +484,40 @@ describe('sürüm kapısı (K5-2)', () => {
     await useSyncStore.getState().syncNow();
     expect(useSyncStore.getState().status).toBe('idle');
     expect(useSyncStore.getState().pendingOrderCount).toBe(0);
+  });
+});
+
+describe('silme sorusu', () => {
+  const raw = { id: 'q1', kind: 'customer', name: 'Ayşe', order_id: 'o1', order_number: 12 };
+
+  it('çekmeyle gelir; cevap kabul edilince listeden çıkar ve eşitler', async () => {
+    markSynced();
+    mockPull.mockResolvedValueOnce({ ...EMPTY_PULL, conflicts: [raw] });
+    await useSyncStore.getState().syncNow();
+    expect(useSyncStore.getState().conflicts.map((item) => item.name)).toEqual(['Ayşe']);
+
+    mockResolve.mockResolvedValueOnce('done');
+    await expect(useSyncStore.getState().resolveConflict('q1', true)).resolves.toBe('done');
+    expect(mockResolve).toHaveBeenCalledWith('q1', true);
+    expect(useSyncStore.getState().conflicts).toEqual([]);
+    expect(mockPull).toHaveBeenCalledTimes(2);
+  });
+
+  it('cevap ulaşmazsa soru durur', async () => {
+    markSynced();
+    mockPull.mockResolvedValueOnce({ ...EMPTY_PULL, conflicts: [raw] });
+    await useSyncStore.getState().syncNow();
+    mockResolve.mockResolvedValueOnce('busy');
+    await expect(useSyncStore.getState().resolveConflict('q1', true)).resolves.toBe('busy');
+    expect(useSyncStore.getState().conflicts).toHaveLength(1);
+  });
+
+  it('tur hatayla biterse hata bildirilir', async () => {
+    markSynced();
+    mockPull.mockRejectedValueOnce(new Error('bozuk'));
+    await useSyncStore.getState().syncNow();
+    expect(useSyncStore.getState().status).toBe('error');
+    expect(mockReport).toHaveBeenCalledWith('bozuk');
   });
 });
 

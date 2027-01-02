@@ -24,10 +24,12 @@ import * as mockBilling from '@/lib/mocks/billing'
 import {
   mockCompanyDataPull,
   mockCompanyDataPush,
+  mockResolveConflict,
   mockReserveOrderNumber,
 } from '@/lib/mocks/companyData'
 import { mockNotificationsList, mockNotificationsMarkRead } from '@/lib/mocks/notifications'
 import { mockEditHoldClaim, mockEditHoldRelease, mockEditHoldStatus } from '@/lib/mocks/editHold'
+import { queryClient } from '@/lib/query-client'
 import { getPanelClientId } from '@/lib/clientId'
 import { calendarApi } from '@/lib/calendarApi'
 import { mockPushApi, pushApi } from '@/lib/pushApi'
@@ -41,8 +43,9 @@ import {
   type EditClaimResult,
   type EditHoldHolder,
 } from '@shared/domain/editHold'
-import type { PulledPayload } from '@shared/sync/mapping'
+import type { CloudRow, PulledPayload } from '@shared/sync/mapping'
 import { parseLiveSignal, type LiveSignal } from '@shared/sync/liveSignal'
+import { withPushParents } from '@shared/sync/pushParents'
 import { withPushEnvelope, type PushPayload } from '@shared/sync/pushPayload'
 import { CLOUD_SCHEMA_VERSION } from '@shared/sync/schemaVersion'
 import {
@@ -409,12 +412,36 @@ const realCompanyData = {
   async pushPartial(payload: PushPayload): Promise<PushRejection[]> {
     return pushRejections(await pushRaw(payload))
   },
+  /** Silme sorusunun cevabı: `remove` false "Kalsın", true "Yine de Sil". */
+  async resolveConflict(id: string, remove: boolean): Promise<void> {
+    try {
+      const { error } = await getSupabase().rpc('sync_conflict_resolve', {
+        p_id: id,
+        p_delete: remove,
+        p_client_id: getPanelClientId(),
+      })
+      if (error) throw error
+    } catch (error) {
+      throw toApiError(error)
+    }
+  },
+}
+
+/** Ekrandaki firma verisinden üst kayıt adları: müşteri/oda bu arada silindiyse sunucu adıyla geri getirir. */
+function withParents(payload: PushPayload): PushPayload {
+  const tables = queryClient.getQueryData<PulledPayload>(['company-data'])?.tables
+  const find = (rows: CloudRow[] | undefined, id: string) =>
+    rows?.find((row) => row.id === id && row.deleted !== true)
+  return withPushParents(payload, {
+    customer: (id) => find(tables?.customers, id),
+    room: (id) => find(tables?.rooms, id),
+  })
 }
 
 async function pushRaw(payload: PushPayload): Promise<unknown> {
   try {
     const { data, error } = await getSupabase().rpc('sync_push', {
-      p_payload: withPushEnvelope(payload, {
+      p_payload: withPushEnvelope(withParents(payload), {
         clientSchema: CLOUD_SCHEMA_VERSION,
         clientId: getPanelClientId(),
       }),
@@ -700,6 +727,7 @@ async function mockPushRaw(payload: PushPayload): Promise<unknown> {
 }
 
 const mockCompanyData = {
+  resolveConflict: mockResolveConflict,
   pull: mockCompanyDataPull,
   push: async (payload: PushPayload): Promise<void> => throwIfRejected(await mockPushRaw(payload)),
   pushPartial: async (payload: PushPayload): Promise<PushRejection[]> =>

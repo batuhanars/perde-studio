@@ -54,7 +54,7 @@ function renumberingServer() {
 }
 
 function memoryCache() {
-  let state: SyncCacheState = { cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: null, initialSyncDone: true, rejections: [] };
+  let state: SyncCacheState = { cursor: '0', cursorSchema: CURRENT_SCHEMA_VERSION, lastSuccessAt: null, initialSyncDone: true, rejections: [], conflicts: [] };
   return { read: () => state, write: (patch: Partial<SyncCacheState>) => { state = { ...state, ...patch }; } };
 }
 

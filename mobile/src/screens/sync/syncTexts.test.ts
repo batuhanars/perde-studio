@@ -80,7 +80,7 @@ describe('syncRailLine (K5 §4.2: kısa metinler ve öncelik)', () => {
     expect(syncRailLine({ ...base, pendingSettings: true }, NOW).text).toBe('Değişiklik bekliyor');
   });
   it('hata, bekleyen yoksa', () => {
-    expect(syncRailLine({ ...base, status: 'error' }, NOW)).toEqual({ text: 'Tekrar denenecek', tone: 'warn' });
+    expect(syncRailLine({ ...base, status: 'error' }, NOW)).toEqual({ text: 'Alınamadı', tone: 'warn' });
   });
   it('internet yok ama bekleyen yok: sıradaki satıra düşer', () => {
     expect(syncRailLine({ ...base, status: 'offline' }, NOW).text).toBe('Gönderildi · 14:41');
@@ -125,7 +125,7 @@ describe('syncPanelLine (uzun metinler, K4c §2 + K5)', () => {
     expect(syncPanelLine({ ...base, status: 'offline', pendingOrderCount: 1 }, NOW).text).toBe('İnternet yok · 1 iş bekliyor');
     expect(syncPanelLine({ ...base, status: 'offline', pendingCustomerCount: 1 }, NOW).text).toBe('İnternet yok · değişiklik bekliyor');
     expect(syncPanelLine({ ...base, pendingOrderCount: 3 }, NOW).text).toBe('3 işte değişiklik bekliyor');
-    expect(syncPanelLine({ ...base, status: 'error' }, NOW).text).toBe('Gönderilemedi, tekrar denenecek');
+    expect(syncPanelLine({ ...base, status: 'error' }, NOW).text).toBe('Yeni kayıtlar alınamadı, tekrar denenecek');
     expect(syncPanelLine(base, NOW).text).toBe('Gönderildi · 14:41');
   });
 });

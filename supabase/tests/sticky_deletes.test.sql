@@ -206,25 +206,33 @@ select is(t.cust(md5('A:c1')::uuid), 'Ayşe/0532/false', '8a: musteri bilgileriy
 select is(t.cust(md5('A:c3')::uuid), 'İsimsiz Müşteri/-/false', '8b: bilgi yoksa yer tutucu ad');
 
 -- 9. Sorular: yalniz gercek cakismalar
-select is((select string_agg(x ->> 'kind' || ':' || (x ->> 'name'), ',' order by x ->> 'kind', x ->> 'name' collate "C") from jsonb_array_elements(public.sync_conflicts_list()) x),
+select is((select string_agg(x ->> 'kind' || ':' || (x ->> 'name'), ',' order by x ->> 'kind', x ->> 'name' collate "C") from jsonb_array_elements((public.sync_pull(null, 35) -> 'conflicts')) x),
   'customer:Ayşe,customer:İsimsiz Müşteri,room:Mutfak,room:Salon', '9a: dort soru');
-select public.sync_conflict_keep((select (x ->> 'id')::uuid from jsonb_array_elements(public.sync_conflicts_list()) x where x ->> 'name' = 'Mutfak'));
-select is(jsonb_array_length(public.sync_conflicts_list()), 3, '9b: Kalsin soruyu kapatir');
+select public.sync_conflict_resolve((select (x ->> 'id')::uuid from jsonb_array_elements((public.sync_pull(null, 35) -> 'conflicts')) x where x ->> 'name' = 'Mutfak'), false, '99999999-9999-9999-9999-999999999999');
+select is(jsonb_array_length((public.sync_pull(null, 35) -> 'conflicts')), 3, '9b: Kalsin soruyu kapatir');
 select is(t.room(md5('S:odayeni:room')::uuid), 'Mutfak/false', '9c: Kalsin kayda dokunmaz');
-insert into r select '9', t.push(jsonb_build_object(
-  'rooms', jsonb_build_array(jsonb_build_object('id', md5('S:oda:room')::uuid, 'order_id', md5('S:oda')::uuid, 'deleted', true)),
-  'windows', jsonb_build_array(jsonb_build_object('id', md5('yeni pencere')::uuid, 'order_id', md5('S:oda')::uuid, 'deleted', true))));
+select public.sync_conflict_resolve((select (x ->> 'id')::uuid from jsonb_array_elements((public.sync_pull(null, 35) -> 'conflicts')) x where x ->> 'kind' = 'room'), true, '99999999-9999-9999-9999-999999999999');
 select is(t.room(md5('S:oda:room')::uuid), '/true', '9d: Yine de Sil odayi siler');
-select is(jsonb_array_length(public.sync_conflicts_list()), 2, '9e: silinen kaydin sorusu duser');
+select is(jsonb_array_length((public.sync_pull(null, 35) -> 'conflicts')), 2, '9e: silinen kaydin sorusu duser');
+
+select ok(t.dead('windows', md5('yeni pencere')::uuid), '9f: odanin yeni penceresi de silindi');
+select public.sync_conflict_resolve((select (x ->> 'id')::uuid from jsonb_array_elements((public.sync_pull(null, 35) -> 'conflicts')) x where x ->> 'name' = 'Ayşe'), true, '99999999-9999-9999-9999-999999999999');
+select is(t.cust(md5('A:c1')::uuid), '/-/true', '9g: Yine de Sil musteriyi siler');
+select ok(t.dead('orders', md5('yeni is')::uuid), '9h: yeni isi de silinir');
+select is(t.cust(md5('A:c3')::uuid), 'İsimsiz Müşteri/-/false', '9i: oteki musteriye dokunulmaz');
+create temp table c3 as select (public.sync_pull(null, 35) -> 'conflicts' -> 0 ->> 'id')::uuid as id;
+select lives_ok('select public.sync_conflict_resolve(gen_random_uuid(), true, gen_random_uuid())', '9j: kapanmis soru sessizce gecer');
 
 -- 10. Yetki
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000001","role":"authenticated"}', true);
-select is(public.sync_conflicts_list(), '[]'::jsonb, '10a: baska firma soru gormez');
+select is((public.sync_pull(null, 35) -> 'conflicts'), '[]'::jsonb, '10a: baska firma soru gormez');
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000002","role":"authenticated"}', true);
-select is(public.sync_conflicts_list(), '[]'::jsonb, '10b: sorumlusu olmayan uye gormez');
+select is((public.sync_pull(null, 35) -> 'conflicts'), '[]'::jsonb, '10b: sorumlusu olmayan uye gormez');
+select public.sync_conflict_resolve((select id from c3), true, gen_random_uuid());
+select is(t.cust(md5('A:c3')::uuid), 'İsimsiz Müşteri/-/false', '10e: sorumlusu olmayan uye cevaplayamaz');
 select throws_ok('select * from public.sync_conflicts', '42501', null, '10c: tablo dogrudan okunmaz');
 reset role;
-select ok(not has_function_privilege('anon', 'public.sync_conflicts_list()', 'execute') and not has_function_privilege('anon', 'public.sync_conflict_keep(uuid)', 'execute')
+select ok(not has_function_privilege('anon', 'public.sync_conflict_resolve(uuid,boolean,uuid)', 'execute')
   and not has_function_privilege('authenticated', 'app.settle_deletions(uuid,uuid[],uuid[],jsonb,jsonb)', 'execute'), '10d: izinler');
 
 select * from finish();

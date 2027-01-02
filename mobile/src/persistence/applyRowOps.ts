@@ -129,9 +129,17 @@ function pulledUpsertSql(table: TableName): string {
  *   (yeni satırda 0).
  * - `touchedOrderIds` verilirse değişen satırların bağlı olduğu sipariş kimlikleri oraya eklenir (K5-4: açık
  *   ölçü ekranı yalnız kendi siparişi değiştiyse sıfırlanır).
+ * - Bağlı olduğu kayıt yerelde olmayan satır atlanır ve `skippedOrphans`a `tablo` olarak yazılır: tek bozuk satır
+ *   bütün eşitlemeyi durdurmaz. Liste verilmezse hata atılır ve işlem geri sarılır.
  * - `PULL_PRESERVED` sütunlar (kumaşta `last_used_at`) yerelde kalır.
  */
-export function applyPulledRows(db: Db, pulled: PulledRows, now: string, touchedOrderIds?: Set<string>): number {
+export function applyPulledRows(
+  db: Db,
+  pulled: PulledRows,
+  now: string,
+  touchedOrderIds?: Set<string>,
+  skippedOrphans?: string[],
+): number {
   let changed = 0;
   /** Değişen satır bir siparişe aitse (siparişin kendisi ya da `order_id`si) o sipariş "dokunuldu" sayılır. */
   const touch = (table: TableName, row: Record<string, SqlValue>) => {
@@ -171,7 +179,14 @@ export function applyPulledRows(db: Db, pulled: PulledRows, now: string, touched
         ) {
           continue;
         }
-        db.run(pulledUpsertSql(table), [...columns.map((column) => row[column]), now, 0, 0, 0, null]);
+        try {
+          db.run(pulledUpsertSql(table), [...columns.map((column) => row[column]), now, 0, 0, 0, null]);
+        } catch (error) {
+          // SQLite yalnız bu komutu geri alır, işlem sürer.
+          if (skippedOrphans === undefined || !/FOREIGN KEY/i.test(String(error))) throw error;
+          skippedOrphans.push(table);
+          continue;
+        }
         changed += 1;
         touch(table, row);
       }

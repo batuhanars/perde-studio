@@ -80,7 +80,8 @@ export function syncRailLine(state: SyncLineState, now: Date): SyncLine {
     return { text: state.pendingOrderCount > 0 ? `İnternet yok · ${state.pendingOrderCount} bekliyor` : 'İnternet yok', tone: 'warn' };
   }
   if (pending) return { text: state.pendingOrderCount > 0 ? `${state.pendingOrderCount} iş bekliyor` : 'Değişiklik bekliyor', tone: 'neutral' };
-  if (state.status === 'error') return { text: 'Tekrar denenecek', tone: 'warn' };
+  // Bekleyen yokken hata = gönderim bitti, çekme başarısız.
+  if (state.status === 'error') return { text: 'Alınamadı', tone: 'warn' };
   if (state.lastSuccessAt !== null) return { text: `Gönderildi · ${formatSyncTime(state.lastSuccessAt, now)}`, tone: 'neutral' };
   return { text: null, tone: 'neutral' };
 }
@@ -102,7 +103,7 @@ export function syncPanelLine(state: SyncLineState, now: Date): SyncLine {
       tone: 'neutral',
     };
   }
-  if (state.status === 'error') return { text: 'Gönderilemedi, tekrar denenecek', tone: 'warn' };
+  if (state.status === 'error') return { text: 'Yeni kayıtlar alınamadı, tekrar denenecek', tone: 'warn' };
   if (state.lastSuccessAt !== null) return { text: `Gönderildi · ${formatSyncTime(state.lastSuccessAt, now)}`, tone: 'neutral' };
   return { text: null, tone: 'neutral' };
 }

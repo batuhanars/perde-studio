@@ -6,7 +6,12 @@ import {
 } from '@shared/domain/editHold'
 import { getPanelClientId } from '@/lib/clientId'
 import { ApiError } from '@/lib/errors'
-import { mockCompanyDataPull, mockOrderLocked, mockRemoteEdit } from './companyData'
+import {
+  mockCompanyDataPull,
+  mockOpenConflict,
+  mockOrderLocked,
+  mockRemoteEdit,
+} from './companyData'
 import { delay } from './delay'
 
 /**
@@ -132,5 +137,6 @@ if (import.meta.env.VITE_USE_MOCKS === 'true' && typeof window !== 'undefined') 
     tabletTakeover: mockTabletTakeover,
     remoteEdit: mockRemoteEdit,
     pull: mockCompanyDataPull,
+    conflict: mockOpenConflict,
   }
 }

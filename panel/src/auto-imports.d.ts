@@ -364,6 +364,7 @@ declare global {
   const useSupportThread: typeof import('./composables/useSupport').useSupportThread
   const useSupported: typeof import('@vueuse/core').useSupported
   const useSwipe: typeof import('@vueuse/core').useSwipe
+  const useSyncConflicts: typeof import('./composables/useSyncConflicts').useSyncConflicts
   const useTemplateRef: typeof import('vue').useTemplateRef
   const useTemplateRefsList: typeof import('@vueuse/core').useTemplateRefsList
   const useTextDirection: typeof import('@vueuse/core').useTextDirection
@@ -833,6 +834,7 @@ declare module 'vue' {
     readonly useSupportThread: UnwrapRef<typeof import('./composables/useSupport')['useSupportThread']>
     readonly useSupported: UnwrapRef<typeof import('@vueuse/core')['useSupported']>
     readonly useSwipe: UnwrapRef<typeof import('@vueuse/core')['useSwipe']>
+    readonly useSyncConflicts: UnwrapRef<typeof import('./composables/useSyncConflicts')['useSyncConflicts']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
     readonly useTemplateRefsList: UnwrapRef<typeof import('@vueuse/core')['useTemplateRefsList']>
     readonly useTextDirection: UnwrapRef<typeof import('@vueuse/core')['useTextDirection']>

@@ -41,6 +41,8 @@ const mockPull = jest.fn<Promise<PulledPayload>, [string | null]>();
 jest.mock('../remote/sync/transport', () => ({
   createRemoteTransport: () => ({ push: (p: PushPayload) => mockPush(p), pull: (c: string | null) => mockPull(c) }),
 }));
+jest.mock('../remote/reportClientError', () => ({ reportSyncError: jest.fn() }));
+jest.mock('../remote/sync/resolveConflict', () => ({ resolveSyncConflict: jest.fn() }));
 jest.mock('../remote/editHold', () => ({
   claimOrderEdit: jest.fn().mockResolvedValue({ heldByMe: true, holder: null }),
   releaseOrderEdit: jest.fn().mockResolvedValue(undefined),
