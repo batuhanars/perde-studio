@@ -1,22 +1,14 @@
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query'
-import { api } from '@/lib/api'
 import HomeExpiryNotice from '@/views/home/components/HomeExpiryNotice.vue'
 import HomeInactiveBanner from '@/views/home/components/HomeInactiveBanner.vue'
 import HomeStateNotice from '@/views/home/components/HomeStateNotice.vue'
 
-/** Ana sayfadaki uyarılar (aynı bileşenler) + bekleyen ödeme. */
+/** Ana sayfadaki uyarılar (aynı bileşenler). */
 const auth = useAuthStore()
 const { status, usage, statusState } = storeToRefs(auth)
 const { t } = useI18n()
 const { current: deletion } = useAccountDeletion()
 const { days, expiring } = useExpiryNotice(status, usage)
-
-const { pending } = usePayments()
-const plans = useQuery({ queryKey: ['plans', 'list'], queryFn: () => api.plans.list() })
-const planName = computed(
-  () => plans.data.value?.find((p) => p.code === pending.value?.planCode)?.name ?? '',
-)
 </script>
 
 <template>
@@ -37,6 +29,5 @@ const planName = computed(
 
     <HomeExpiryNotice v-if="status && expiring" :status="status" :days="days" />
     <HomeStateNotice v-if="status && usage" :status="status" :usage="usage" />
-    <PendingPaymentNotice v-if="pending" :notice="pending" :plan-name="planName" />
   </div>
 </template>

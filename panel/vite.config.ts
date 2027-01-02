@@ -31,6 +31,8 @@ export default defineConfig({
         },
       ],
       dts: 'src/auto-imports.d.ts',
+      // 'append' (varsayılan) silinen dosyaların adını tutar; tip denetimi kalan çağrıyı göremez.
+      dtsMode: 'overwrite',
       dirs: ['src/composables', 'src/stores'],
       vueTemplate: true,
     }),

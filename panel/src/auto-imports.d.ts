@@ -148,8 +148,6 @@ declare global {
   const useActivityLog: typeof import('./composables/useAdminLogs').useActivityLog
   const useAdminDeletions: typeof import('./composables/useAdminDeletions').useAdminDeletions
   const useAdminLiveSignals: typeof import('./composables/useLiveSignals').useAdminLiveSignals
-  const useAdminNotices: typeof import('./composables/useAdminPayments').useAdminNotices
-  const useAdminPaymentDecisions: typeof import('./composables/useAdminPayments').useAdminPaymentDecisions
   const useAdminSupportActions: typeof import('./composables/useSupport').useAdminSupportActions
   const useAdminSupportList: typeof import('./composables/useSupport').useAdminSupportList
   const useAdminSupportThread: typeof import('./composables/useSupport').useAdminSupportThread
@@ -267,7 +265,6 @@ declare global {
   const useLink: typeof import('vue-router').useLink
   const useLiveSignals: typeof import('./composables/useLiveSignals').useLiveSignals
   const useLocalStorage: typeof import('@vueuse/core').useLocalStorage
-  const useLocale: typeof import('./composables/useLocale').useLocale
   const useMagicKeys: typeof import('@vueuse/core').useMagicKeys
   const useManualRefHistory: typeof import('@vueuse/core').useManualRefHistory
   const useMeasureEditor: typeof import('./composables/useMeasureEditor').useMeasureEditor
@@ -305,11 +302,9 @@ declare global {
   const usePanelView: typeof import('./composables/usePanelView').usePanelView
   const useParallax: typeof import('@vueuse/core').useParallax
   const useParentElement: typeof import('@vueuse/core').useParentElement
-  const usePayments: typeof import('./composables/usePayments').usePayments
   const usePendingDeletionCount: typeof import('./composables/useAdminDeletions').usePendingDeletionCount
   const usePendingMeasureSender: typeof import('./composables/usePendingMeasures').usePendingMeasureSender
   const usePendingMeasures: typeof import('./composables/usePendingMeasures').usePendingMeasures
-  const usePendingPaymentCount: typeof import('./composables/useAdminPayments').usePendingPaymentCount
   const usePerformanceObserver: typeof import('@vueuse/core').usePerformanceObserver
   const usePermission: typeof import('@vueuse/core').usePermission
   const usePointer: typeof import('@vueuse/core').usePointer
@@ -395,7 +390,6 @@ declare global {
   const useUnreadSupportReplies: typeof import('./composables/useNotifications').useUnreadSupportReplies
   const useUrlSearchParams: typeof import('@vueuse/core').useUrlSearchParams
   const useUserMedia: typeof import('@vueuse/core').useUserMedia
-  const useUsersList: typeof import('./composables/useUsersList').useUsersList
   const useVModel: typeof import('@vueuse/core').useVModel
   const useVModels: typeof import('@vueuse/core').useVModels
   const useVariantEdits: typeof import('./composables/useVariantEdits').useVariantEdits
